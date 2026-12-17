@@ -1,0 +1,23 @@
+# CookCC C++ front end
+
+Write lexers and LALR(1) parsers for C++ the way [CookCC](https://github.com/coconut2015/cookcc)
+does for Java: patterns and grammar rules are tags on the member functions that act on them, so
+the grammar is ordinary C++ code.
+
+```cpp
+[[cookcc::lex(R"([0-9]+)", token = INTEGER)]]
+int parseInt () { return std::stoi (std::string (yyText ())); }
+
+[[cookcc::rule(expr, "expr '+' expr", args = (1, 3))]]
+int add (int a, int b) { return a + b; }
+```
+
+The tool reads the tags with Clang, runs CookCC to compute the tables and writes a header-only
+lexer and parser with no runtime dependencies.
+
+**Status: design stage. Nothing is implemented yet.** It depends on the XML Table Exchange format of
+CookCC ([cookcc#93](https://github.com/coconut2015/cookcc/issues/93)). See [DESIGN.md](DESIGN.md).
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
