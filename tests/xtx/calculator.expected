@@ -11,8 +11,8 @@ token SUB=262
 token MUL=263
 token DIV=264
 token UMINUS=265
-lexer table=compressed unicode=false eob=true backup=true bol=false bolstates=false linemode=false yywrap=false position=false
-  stats cases=11 classes=19 eobcase=12 eof=256 maxsymbol=256 states=25
+lexer table=compressed unicode=false eob=false backup=true bol=false bolstates=false linemode=false yywrap=false position=false
+  stats cases=11 classes=18 eof=256 maxsymbol=256 states=24
   state INITIAL begin=0
   state COMMENT begin=19
   case 1 l0 calculator.hpp:18:15 number newline=false
@@ -26,14 +26,13 @@ lexer table=compressed unicode=false eob=true backup=true bol=false bolstates=fa
   case 7 l8 calculator.hpp:42:15 eof newline=false
   case 8 internal=default newline=true
   case 9 internal=eof newline=false
-  array accept size=25 min=0 max=12
-  array ecs size=257 min=0 max=18
-  array base size=28 min=0 max=54
-  array next size=56 min=0 max=24
-  array check size=56 min=0 max=27
-  array default size=28 min=1 max=27
-  array meta size=19 min=0 max=1
-  array nul size=25 min=0 max=20
+  array accept size=24 min=0 max=11
+  array ecs size=257 min=0 max=17
+  array base size=27 min=0 max=52
+  array next size=54 min=0 max=23
+  array check size=54 min=0 max=26
+  array default size=27 min=1 max=26
+  array meta size=18 min=0 max=1
 parser table=ecs recovery=true parseerror=true ignore=true capture=true
   stats cases=14 maxterminal=265 nonterminals=5 reducereduce=0 rules=14 shiftreduce=0 states=26 usedterminals=16
   rule 2 r0 calculator.hpp:45:15 program: program -> @1

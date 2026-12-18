@@ -18,8 +18,8 @@ so the example uses `long` for its values.
 The tool reads the tags with Clang, runs CookCC to compute the tables and writes a header-only
 lexer and parser with no runtime dependencies.
 
-**Status: design stage. Nothing is implemented yet.** It uses the XML Table Exchange format of
-CookCC (`-lang xtx`, [cookcc#93](https://github.com/coconut2015/cookcc/issues/93)). See
+**Status: the lexer is generated; the parser is next.** It uses the XML Table Exchange format
+of CookCC (`-lang xtx`, [cookcc#93](https://github.com/coconut2015/cookcc/issues/93)). See
 [DESIGN.md](DESIGN.md) for the design and [PLAN.md](PLAN.md) for the order of work.
 
 The tags have three planned spellings: C++17 attributes (shown above) first, C++20 `static constexpr`
@@ -47,17 +47,48 @@ with its `.expected` file. Those in `tests/xtx/` run CookCC, so they need its ja
 before committing. `-DCOOKCC_COVERAGE=ON` builds with `--coverage` for
 [gcovr](https://gcovr.com).
 
+The tests in `tests/lexer/` generate a lexer from each grammar in every table format, compile it
+with `-Wall -Wextra -Werror` and compare what it prints with what CookCC's Java lexer printed for
+the same grammar and input. `-DCOOKCC_TEST_CXXFLAGS=-stdlib=libc++` compiles them with libc++.
+
 ## Usage
 
-Code generation is not written yet. For now the tool reads a grammar header, runs CookCC on it and
-prints the tables, or the errors with their `file:line:column`:
+The grammar class names its generated base class and derives from it:
 
-```sh
-cookcc-cpp --dump-xtx --cookcc-jar cookcc.jar calculator.hpp -I include -std=c++20
+```cpp
+#include "calc_lexer.hpp"   // written by cookcc-cpp
+
+class [[cookcc::option (base = CalcLexer)]] Calc : public CalcLexer<Calc>
+{
+public:
+    enum class [[cookcc::tokens]] Token { NUMBER, NAME };
+
+    [[cookcc::lex ("[0-9]+", token = NUMBER)]]
+    long number () { return std::stol (std::string (yyText ())); }
+
+    [[cookcc::lex ("[ \t\n]+")]]
+    void space () {}
+};
 ```
 
-`--dump-model` stops after reading the header and `--dump-xcc` prints the `.xcc` written for
-CookCC. The CookCC jar (1.0.0 or newer) comes from `--cookcc-jar` or the `COOKCC_JAR` environment
+```sh
+cookcc-cpp -o calc_lexer.hpp --cookcc-jar cookcc.jar calc.hpp -I include -std=c++20
+```
+
+The first run writes a stand-in `calc_lexer.hpp` before it parses `calc.hpp`, so the include
+resolves; then it writes the real header, a class template with the tables and the lexer. Call
+`setInput ()` with a `std::istream` or a `std::string_view` (for `std::cin`, call
+`std::ios::sync_with_stdio (false)` first, or it is read a char at a time), then `yyLex ()`, which returns
+CookCC's number of each token (`yyTokenValue (Token::NUMBER)`) and 0 at the end of the input;
+`yyValue ()` holds the value an action returned. Actions call `yyText ()`, `yyLength ()`,
+`yyLess ()`, `begin ()`, `echo ()`, `yyPushInput ()` and the other members of CookCC's Java
+lexers. The actions are called through the base class, so they must be public, or the class must
+befriend `CalcLexer<Calc>`. The compiler warns about the tags it does not know; turn that off for
+the grammar headers (`-Wno-unknown-attributes` with Clang, `-Wno-attributes` with GCC).
+`--lexer-table` overrides the grammar's table format. The parser is not generated yet.
+
+`--dump-model` stops after reading the header, `--dump-xcc` prints the `.xcc` written for CookCC
+and `--dump-xtx` runs CookCC and prints the tables it computed. The CookCC jar (1.0.0 or newer) comes from `--cookcc-jar` or the `COOKCC_JAR` environment
 variable, and Java from `JAVA_HOME` or the `PATH`. CookCC's errors and warnings are shown at the
 tags they are about; an error in a pattern is shown at its character in the C++ string.
 

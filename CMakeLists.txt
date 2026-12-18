@@ -58,6 +58,8 @@ configure_file (src/version.hpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/versio
 
 # everything but main (), so that the tests can link it
 add_library (cookcc_core STATIC
+    src/codegen/header.cpp
+    src/codegen/lexer_runtime.cpp
     src/cookcc/mapping.cpp
     src/cookcc/runner.cpp
     src/cookcc/xml.cpp

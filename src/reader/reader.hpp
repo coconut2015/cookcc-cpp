@@ -41,4 +41,11 @@ namespace cookcc::reader
      * -std=c++17 before them unless they set one, and the reader's own flags after them.
      */
     std::vector<std::string> clangCommandLine (const std::vector<std::string>& userArgs);
+
+    /**
+     * The base class name in the file's [[cookcc::option (base = Name)]], found from its tokens
+     * alone, before the file can be parsed: its #include of the generated header may not resolve
+     * yet. Empty if there is none.
+     */
+    std::string findBaseOption (const std::string& file, const std::vector<std::string>& clangArgs);
 }

@@ -1,8 +1,8 @@
 # cookcc-cpp: implementation plan
 
 Status: decisions made (section 2), M0 done ([SPIKES.md](SPIKES.md)), M1 done (CI green), M2 done
-(`--dump-model`, golden tests in `tests/grammar/`) and M3 done (`--dump-xcc`, `--dump-xtx`, golden
-tests in `tests/xtx/`), 2026-12-18; M4 is next.
+(`--dump-model`, golden tests in `tests/grammar/`), M3 done (`--dump-xcc`, `--dump-xtx`, golden
+tests in `tests/xtx/`) and M4 done (the lexer, tests in `tests/lexer/`), 2026-12-18; M5 is next.
 [DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
 how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
@@ -60,7 +60,7 @@ annotations (D7), positions (`position` option), AST nodes, Unicode input
 
 ```
 CMakeLists.txt
-include/cookcc/cookcc.hpp        public header: placeholder base for the tool's parse (D5), tag types later
+include/cookcc/cookcc.hpp        public header: tag types later (the placeholder base is in each -o file)
 src/
     main.cpp                     command line
     reader/                      libclang: find the grammar class, methods, types, token enum
@@ -170,6 +170,19 @@ Done 2026-12-18:
 
 ### M4. Lexer code
 
+Decided by the owner, 2026-12-18:
+
+- The generated base class is named by `[[cookcc::option (base = CalcBase)]]`, so the output file
+  can have any name (`-o`). The user includes that file and derives from `CalcBase<Calc>`. When the
+  file does not exist yet, the tool writes a stub first. The stub, and every generated header, holds
+  a placeholder base under `__COOKCC__`, so the tool's own parse never needs the real header and
+  never sees stale code. The placeholder is an empty class template. That is enough because the
+  reader skips function bodies (`CXTranslationUnit_SkipFunctionBodies`). Only a use outside a body,
+  such as a `decltype` in a return type, would need it to declare the members.
+- The lexer tests copy each CookCC test's `.input` and the Java lexer's `.output` from
+  `tests/java/lexer` into `tests/lexer/<name>/`. The C++ lexer must print the same, and no javac is
+  needed at test time.
+
 - Header with the CRTP base, tables as `static constexpr` arrays with the element type chosen from
   each array's `max`, the pre-multiplied layout for `ecs` and `full` (as cookcc PR 85).
 - Driver: longest match, backup, BOL states, `<<EOF>>`, trailing context (`<trail>` and
@@ -182,6 +195,30 @@ Done 2026-12-18:
 
 Done when: those tests pass with all three table formats, compiled with clang-22 (libc++ and
 libstdc++) and gcc 15, with `-Wall -Wextra -Werror` on the generated code.
+
+Done 2026-12-18, except the pre-multiplied table layout:
+
+- `cookcc-cpp -o <file>` writes the header. The parts that do not depend on the grammar
+  (`src/codegen/lexer_runtime.cpp`) follow CookCC's Java template and use `if constexpr` on the
+  lexer's features. The tool emits the tables, with each element type picked from the array's
+  `max`, plus `yyNext ()` for the table format and a `yyAction ()` switch that calls the actions.
+- CookCC runs with `-eob off`: the end-of-buffer marker is for later (section 3).
+- An action that returns the token enum is turned into CookCC's number by the generated
+  `yyTokenValue ()`. `yyLex ()` returns CookCC's numbers, as the Java lexer does. The value of a
+  token is a `std::variant` named through `decltype` on the actions, in a struct that is defined
+  after the class (SPIKES.md, spike 2).
+- New options: `base`, `bol`, `yywrap`, and `--lexer-table` on the command line. The default input
+  is empty, not the standard input, and `yyText ()` at the end of the input is empty, not null.
+- `tests/lexer/` holds the ten grammars rewritten as C++ classes, with CookCC's inputs and outputs.
+  Only `vartrail/unicodetrail` is left out, since it needs a Unicode lexer. CookCC has no input or
+  output for `c`, so its lexer has a Java twin, `c_java.xcc`, whose output on a new `test.input`
+  is `c.output`. CI runs these tests with libstdc++ for both compilers, and with libc++ for clang.
+- A stream is read as far as its buffer goes (`in_avail ()`), so that an interactive input does
+  not wait. `std::cin` synchronized with stdio has no buffer and is read a char at a time; the
+  README says to call `std::ios::sync_with_stdio (false)`. Check this before the benchmarks of
+  DESIGN.md section 9.
+- Not done: the pre-multiplied layout for `ecs` and `full` (cookcc PR 85). The tables are plain
+  rows for now.
 
 ### M5. Parser code
 

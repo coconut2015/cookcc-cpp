@@ -50,6 +50,96 @@ if (COOKCC_JAR)
                       -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/xtx -DJAR=${COOKCC_JAR}
                       -DWORK=${CMAKE_CURRENT_BINARY_DIR}/old_cookcc
                       -P ${CMAKE_CURRENT_SOURCE_DIR}/xtx/old_cookcc.cmake)
+
+    # generated lexers against the output of CookCC's Java lexers (tests/lexer/README.md), in
+    # each table format: <dir> <grammar> <class> <input>
+    set (COOKCC_TEST_CXXFLAGS "" CACHE STRING
+         "Extra flags for compiling the generated code in the tests, such as -stdlib=libc++")
+    if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        set (unknown_attributes -Wno-unknown-attributes)
+    else ()
+        set (unknown_attributes -Wno-attributes)
+    endif ()
+    set (lexer_tests
+        "api api Api test.input"
+        "c c CLexer test.input"
+        "trail trail1 Trail1 test.input"
+        "trail trail2 Trail2 test.input"
+        "trail trail3 Trail3 test.input"
+        "states fileheader FileHeader test.input"
+        "states tight Tight test.input"
+        "vartrail vartrail VarTrail vartrail.input"
+        "vartrail emptyhead EmptyHead emptyhead.input"
+        "group group Group test.input"
+        "bol bol1 Bol1 test.input"
+        "bol bol2 Bol2 test.input"
+        "bol bol3 Bol3 test.input"
+        "eof eof1 Eof1 test.input"
+        "eof eof2 Eof2 test.input"
+        "linemode linemode1 LineMode1 linemode1.input"
+        "linemode linemode2 LineMode2 linemode2.input"
+        "linemode linemode3 LineMode3 linemode3.input"
+        "yywrap yywrap YyWrap test.input"
+        "pushinput pushinput PushInput test.input"
+        "pushinput linemode LineModePush linemode.input"
+        "pushinput popinput PopInput popinput.input"
+        "pushinput pushfirst PushFirst pushfirst.input")
+    foreach (entry ${lexer_tests})
+        separate_arguments (entry)
+        list (GET entry 0 dir)
+        list (GET entry 1 name)
+        list (GET entry 2 class)
+        list (GET entry 3 input)
+        foreach (table full ecs compressed)
+            add_test (NAME lexer.${name}.${table}
+                      COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
+                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER}
+                              "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
+                              -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/lexer/${dir} -DNAME=${name}
+                              -DCLASS=${class} -DINPUT=${input} -DTABLE=${table}
+                              -DWORK=${CMAKE_CURRENT_BINARY_DIR}/lexer/${name}.${table}
+                              -P ${CMAKE_CURRENT_SOURCE_DIR}/lexer/run_lexer.cmake)
+        endforeach ()
+    endforeach ()
+
+    # a few grammars again with a buffer of 1 and 3 chars, so that tokens cross refills, and
+    # from memory: <dir> <grammar> <class> <input>
+    set (lexer_buffer_tests
+        "c c CLexer test.input"
+        "states tight Tight test.input"
+        "vartrail vartrail VarTrail vartrail.input"
+        "linemode linemode2 LineMode2 linemode2.input"
+        "group group Group test.input"
+        "bol bol2 Bol2 test.input")
+    foreach (entry ${lexer_buffer_tests})
+        separate_arguments (entry)
+        list (GET entry 0 dir)
+        list (GET entry 1 name)
+        list (GET entry 2 class)
+        list (GET entry 3 input)
+        foreach (variant buf1 buf3 mem)
+            if (variant STREQUAL "mem")
+                set (args "0 mem")
+            else ()
+                string (SUBSTRING "${variant}" 3 -1 args)
+            endif ()
+            add_test (NAME lexer.${name}.${variant}
+                      COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
+                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER}
+                              "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
+                              -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/lexer/${dir} -DNAME=${name}
+                              -DCLASS=${class} -DINPUT=${input} -DTABLE=compressed
+                              "-DARGS=${args}"
+                              -DWORK=${CMAKE_CURRENT_BINARY_DIR}/lexer/${name}.${variant}
+                              -P ${CMAKE_CURRENT_SOURCE_DIR}/lexer/run_lexer.cmake)
+        endforeach ()
+    endforeach ()
+
+    add_test (NAME lexer.output_errors
+              COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
+                      -DTESTS=${CMAKE_CURRENT_SOURCE_DIR}
+                      -DWORK=${CMAKE_CURRENT_BINARY_DIR}/lexer/output_errors
+                      -P ${CMAKE_CURRENT_SOURCE_DIR}/lexer/output_errors.cmake)
 else ()
     message (WARNING "COOKCC_JAR is not set: the tests that run CookCC are left out")
 endif ()
@@ -68,6 +158,14 @@ set_tests_properties (cli.no_args PROPERTIES WILL_FAIL ON)
 
 add_test (NAME cli.unknown_option COMMAND cookcc-cpp --no-such-option)
 set_tests_properties (cli.unknown_option PROPERTIES WILL_FAIL ON)
+
+add_test (NAME cli.no_output COMMAND cookcc-cpp grammar.hpp)
+set_tests_properties (cli.no_output PROPERTIES
+    PASS_REGULAR_EXPRESSION "no output file: give -o <file>")
+
+add_test (NAME cli.bad_lexer_table COMMAND cookcc-cpp --lexer-table dense -o x.hpp grammar.hpp)
+set_tests_properties (cli.bad_lexer_table PROPERTIES
+    PASS_REGULAR_EXPRESSION "the lexer table format is full, ecs or compressed, not 'dense'")
 
 add_test (NAME cli.unknown_option_message COMMAND cookcc-cpp --no-such-option)
 set_tests_properties (cli.unknown_option_message PROPERTIES

@@ -1,0 +1,25 @@
+# Lexer tests
+
+Each directory is one of CookCC's `tests/java/lexer` tests, with its grammars rewritten as C++
+classes. Its inputs and the outputs of CookCC's Java lexers are copied as they are. For each grammar
+and each table format (`full`, `ecs`, `compressed`), [run_lexer.cmake](run_lexer.cmake) does this:
+
+1. generates the lexer with `cookcc-cpp -o <name>_lexer.hpp --lexer-table <format>`;
+2. compiles it with [driver.cpp](driver.cpp) and `-Wall -Wextra -Werror`;
+3. runs it on the input, in the test's directory;
+4. compares what it prints with `<name>.output`.
+
+`driver.cpp` calls `yyLex ()` once, as the `main ()` of a generated Java lexer does. A grammar
+that defines `GRAMMAR_HAS_MAIN` runs its own `testMain ()` instead. After the input, the driver
+takes a buffer size for `setBufferSize ()`, and `mem` to read the input through
+`setInput (std::string_view)` ([driver_input.hpp](driver_input.hpp)). Six grammars also run with
+buffers of 1 and 3 chars and from memory (`lexer.<name>.buf1`, `.buf3`, `.mem`).
+
+`api/` is not from CookCC. It covers the errors of `yyLess ()`, `yyPopInput ()`,
+`yyPopLexerState ()` and `setBufferSize ()`, and its `api.output` was checked by hand.
+
+CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with a `main ()` that
+prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,
+built from cookcc a27317b with `-class Lexer`.
+
+[output_errors.cmake](output_errors.cmake) checks how the tool treats the file given with `-o`.

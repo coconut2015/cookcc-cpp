@@ -1,7 +1,7 @@
 exit 0
 --- stdout
 grammar calc::Calculator calculator.hpp:14:81
-option lexer_table=ecs parser_table=compressed line_mode=false warn_backup=false start=-
+option lexer_table=ecs parser_table=compressed line_mode=false bol=false warn_backup=false yywrap=false base=- start=-
 tokens calc::Calculator::Token scoped calculator.hpp:17:39
   nonassoc calculator.hpp:19:32: VARIABLE=0 INTEGER=1 WHILE=2 IF=3 PRINT=4 ASSIGN=5 SEMICOLON=6
   nonassoc calculator.hpp:20:32: IFX=7

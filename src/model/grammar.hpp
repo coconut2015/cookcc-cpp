@@ -216,7 +216,13 @@ namespace cookcc::model
         std::string lexerTable = "compressed";
         std::string parserTable = "compressed";
         bool lineMode = false;
+        /** track the beginning of a line even when no pattern uses ^ */
+        bool bol = false;
         bool warnBackup = false;
+        /** call yyWrap () at the end of each input */
+        bool yywrap = false;
+        /** the name of the generated base class; empty if not given */
+        std::string base;
         /** the start symbol; empty means the LHS of the first rule */
         std::string start;
     };

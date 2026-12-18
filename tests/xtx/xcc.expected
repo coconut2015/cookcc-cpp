@@ -6,7 +6,7 @@ exit 0
 	<tokens id="t0">WORD SPACE</tokens>
 	<tokens id="t1" type="left">LT AMP</tokens>
 	<tokens id="t2" type="right">NEG</tokens>
-	<lexer table="full" linemode="true" warnbackup="true">
+	<lexer table="full" linemode="true" bol="false" warnbackup="true" yywrap="false">
 		<!-- xcc.hpp:16:15 shortcut ws -->
 		<shortcut name="ws" id="s0">[ \t\r\n\x0B]</shortcut>
 		<!-- xcc.hpp:17:15 space -->

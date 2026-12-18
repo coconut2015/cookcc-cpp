@@ -184,7 +184,10 @@ namespace cookcc::model
         r += "option lexer_table=" + g.options.lexerTable +
              " parser_table=" + g.options.parserTable +
              " line_mode=" + (g.options.lineMode ? "true" : "false") +
+             " bol=" + (g.options.bol ? "true" : "false") +
              " warn_backup=" + (g.options.warnBackup ? "true" : "false") +
+             " yywrap=" + (g.options.yywrap ? "true" : "false") +
+             " base=" + (g.options.base.empty () ? "-" : g.options.base) +
              " start=" + (g.options.start.empty () ? "-" : g.options.start) + "\n";
 
         if (!g.tokenEnum.empty ())

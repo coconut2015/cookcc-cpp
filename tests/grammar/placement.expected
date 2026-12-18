@@ -1,7 +1,7 @@
 exit 0
 --- stdout
 grammar calc::Placement placement.hpp:5:11
-option lexer_table=compressed parser_table=compressed line_mode=false warn_backup=false start=-
+option lexer_table=compressed parser_table=compressed line_mode=false bol=false warn_backup=false yywrap=false base=- start=-
 tokens calc::Placement::Token scoped placement.hpp:8:39
   none: A=0 B=1
   left placement.hpp:11:25: C=5 D=6

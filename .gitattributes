@@ -1,0 +1,4 @@
+# The lexer tests compare bytes: keep their inputs and outputs exactly as they are.
+tests/lexer/**/*.input  -text
+tests/lexer/**/*.output -text
+tests/lexer/**/*.txt    -text

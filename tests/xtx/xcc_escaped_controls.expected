@@ -3,7 +3,7 @@ exit 0
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- written by cookcc-cpp from xcc_escaped_controls.hpp, class EscapedControls -->
 <cookcc>
-	<lexer table="compressed" linemode="false" warnbackup="false">
+	<lexer table="compressed" linemode="false" bol="false" warnbackup="false" yywrap="false">
 		<!-- xcc_escaped_controls.hpp:9:15 tab -->
 		<rule id="l0">
 			<pattern>a\tb</pattern>

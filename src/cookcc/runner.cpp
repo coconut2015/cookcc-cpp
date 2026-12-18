@@ -187,7 +187,7 @@ namespace cookcc::runner
         }
 
         std::string java = javaCommand ();
-        std::string command = quote (java) + " -jar " + quote (jar) + " -lang xtx -o " +
+        std::string command = quote (java) + " -jar " + quote (jar) + " -lang xtx -eob off -o " +
                               quote (out.string ()) + " " + quote (in.string ()) + " 2>&1";
         std::FILE* pipe = ::popen (command.c_str (), "r");
         if (!pipe)

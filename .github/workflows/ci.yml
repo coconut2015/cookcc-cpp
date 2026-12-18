@@ -85,7 +85,8 @@ jobs:
         run: |
           wget -q https://apt.llvm.org/llvm.sh
           sudo bash llvm.sh "$LLVM_VERSION"
-          sudo apt-get install -y "libclang-$LLVM_VERSION-dev" ninja-build
+          sudo apt-get install -y "libclang-$LLVM_VERSION-dev" "libc++-$LLVM_VERSION-dev" \
+            "libc++abi-$LLVM_VERSION-dev" ninja-build
 
       - name: Set up JDK 8
         uses: actions/setup-java@v6
@@ -118,7 +119,14 @@ jobs:
         run: cmake --build build
 
       - name: Test
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build --output-on-failure -j "$(nproc)"
+
+      # PLAN.md M4: the generated code on both standard libraries with clang
+      - name: Test the generated lexers on libc++
+        if: matrix.name == 'clang'
+        run: |
+          cmake build -DCOOKCC_TEST_CXXFLAGS=-stdlib=libc++
+          ctest --test-dir build --output-on-failure -j "$(nproc)" -R '^lexer\.'
 
       - name: Coverage report
         if: matrix.coverage == 'ON'

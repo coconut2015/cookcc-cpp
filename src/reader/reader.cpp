@@ -978,13 +978,25 @@ namespace cookcc::reader
                 {
                     m_values.boolean (v, name, g.options.lineMode);
                 }
+                else if (name == "bol")
+                {
+                    m_values.boolean (v, name, g.options.bol);
+                }
                 else if (name == "warn_backup")
                 {
                     m_values.boolean (v, name, g.options.warnBackup);
                 }
+                else if (name == "yywrap")
+                {
+                    m_values.boolean (v, name, g.options.yywrap);
+                }
                 else if (name == "start")
                 {
                     m_values.name (v, name, g.options.start);
+                }
+                else if (name == "base")
+                {
+                    m_values.name (v, name, g.options.base);
                 }
                 else if (name == "unicode" || name == "position" || name == "token_class" ||
                          name == "rt")
@@ -996,8 +1008,8 @@ namespace cookcc::reader
                 {
                     m_diags.error (arg.namePos,
                                    "unknown option '" + name +
-                                       "'; the options are lexer_table, parser_table, line_mode, "
-                                       "start and warn_backup");
+                                       "'; the options are base, bol, lexer_table, parser_table, "
+                                       "line_mode, start, warn_backup and yywrap");
                 }
             }
         }
@@ -1375,5 +1387,91 @@ namespace cookcc::reader
     {
         Reader reader (diags);
         return reader.read (file, clangArgs, grammar);
+    }
+}
+
+namespace cookcc::reader
+{
+    std::string
+    findBaseOption (const std::string& file, const std::vector<std::string>& clangArgs)
+    {
+        std::vector<std::string> args = clangCommandLine (clangArgs);
+        std::vector<const char*> argv;
+        for (const std::string& a : args)
+        {
+            argv.push_back (a.c_str ());
+        }
+        CXIndex index = clang_createIndex (0, 0);
+        CXTranslationUnit tu = nullptr;
+        // only the tokens of the file are needed, and its #include of the generated header may
+        // not resolve yet
+        clang_parseTranslationUnit2 (
+            index, file.c_str (), argv.data (), (int)argv.size (), nullptr, 0,
+            CXTranslationUnit_SingleFileParse | CXTranslationUnit_SkipFunctionBodies, &tu);
+        std::string base;
+        CXFile f = tu ? clang_getFile (tu, file.c_str ()) : nullptr;
+        if (f)
+        {
+            std::size_t size = 0;
+            clang_getFileContents (tu, f, &size);
+            CXSourceRange range =
+                clang_getRange (clang_getLocationForOffset (tu, f, 0),
+                                clang_getLocationForOffset (tu, f, (unsigned)size));
+            CXToken* toks = nullptr;
+            unsigned n = 0;
+            clang_tokenize (tu, range, &toks, &n);
+            std::vector<std::string> t;
+            t.reserve (n);
+            for (unsigned i = 0; i < n; ++i)
+            {
+                t.push_back (toString (clang_getTokenSpelling (tu, toks[i])));
+            }
+            clang_disposeTokens (tu, toks, n);
+
+            for (std::size_t i = 0; i + 1 < t.size () && base.empty (); ++i)
+            {
+                if (t[i] != "option" || t[i + 1] != "(")
+                {
+                    continue;
+                }
+                // cookcc::option, or option in [[using cookcc: ...]]
+                bool tag = i >= 2 && t[i - 1] == "::" && t[i - 2] == "cookcc";
+                for (std::size_t j = i; !tag && j > 0 && t[j] != "[" && t[j] != "]"; --j)
+                {
+                    tag = t[j] == ":" && j >= 2 && t[j - 1] == "cookcc" && t[j - 2] == "using";
+                }
+                if (!tag)
+                {
+                    continue;
+                }
+                int depth = 0;
+                for (std::size_t j = i + 1; j < t.size (); ++j)
+                {
+                    if (t[j] == "(")
+                    {
+                        ++depth;
+                    }
+                    else if (t[j] == ")" && --depth == 0)
+                    {
+                        break;
+                    }
+                    else if (depth == 1 && t[j] == "base" && j + 2 < t.size () && t[j + 1] == "=")
+                    {
+                        base = t[j + 2];
+                        if (base.size () >= 2 && base.front () == '"' && base.back () == '"')
+                        {
+                            base = base.substr (1, base.size () - 2);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        if (tu)
+        {
+            clang_disposeTranslationUnit (tu);
+        }
+        clang_disposeIndex (index);
+        return base;
     }
 }

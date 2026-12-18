@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "codegen/header.hpp"
 #include "cookcc/mapping.hpp"
 #include "cookcc/runner.hpp"
 #include "cookcc/xtx.hpp"
@@ -24,6 +25,8 @@
 #include "xcc/writer.hpp"
 
 #include <cstdio>
+#include <fstream>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -31,12 +34,19 @@
 namespace
 {
     const char* const USAGE =
-        "Usage: cookcc-cpp [options] <grammar header> [compiler flags] [-- compiler flags]\n"
+        "Usage: cookcc-cpp [options] -o <output> <grammar header> [compiler flags]\n"
+        "                  [-- compiler flags]\n"
         "\n"
         "Reads a C++ class whose members carry [[cookcc::...]] tags, runs CookCC to compute\n"
         "the lexer and parser tables, and writes a header-only lexer and parser.\n"
         "\n"
         "Options:\n"
+        "  -o <file>      The header to write. The grammar class names its base class\n"
+        "                 with [[cookcc::option (base = Name)]], includes this file and\n"
+        "                 derives from Name<Class>. If the file does not exist yet, a\n"
+        "                 stand-in is written first, so that the class can be parsed.\n"
+        "  --lexer-table <full|ecs|compressed>\n"
+        "                 Use this lexer table format instead of the grammar's.\n"
         "  --help         Print this help message.\n"
         "  --version      Print the version of cookcc-cpp and of the libclang it uses.\n"
         "  --dump-model   Print the grammar read from the header, and stop.\n"
@@ -66,6 +76,50 @@ namespace
     }
 
     bool
+    readFile (const std::string& name, std::string& text)
+    {
+        std::ifstream in (name, std::ios::binary);
+        if (!in)
+        {
+            return false;
+        }
+        std::ostringstream s;
+        s << in.rdbuf ();
+        text = s.str ();
+        return true;
+    }
+
+    bool
+    writeFile (const std::string& name, const std::string& text)
+    {
+        std::ofstream out (name, std::ios::binary);
+        out << text;
+        out.close ();
+        return static_cast<bool> (out);
+    }
+
+    // Writes text unless the file already holds it, so that its time stamp moves only when it
+    // changes. Refuses to replace a file cookcc-cpp did not write.
+    std::string
+    updateFile (const std::string& name, const std::string& text)
+    {
+        std::string old;
+        if (readFile (name, old))
+        {
+            if (old == text)
+            {
+                return "";
+            }
+            if (old.find ("\n// cookcc-cpp base: ") == std::string::npos)
+            {
+                return "'" + name +
+                       "' exists and was not written by cookcc-cpp; it is not replaced";
+            }
+        }
+        return writeFile (name, text) ? "" : "cannot write '" + name + "'";
+    }
+
+    bool
     startsWith (std::string_view s, std::string_view prefix)
     {
         return s.substr (0, prefix.size ()) == prefix;
@@ -92,6 +146,8 @@ main (int argc, char** argv)
     };
     Dump dump = Dump::None;
     std::string jarOption;
+    std::string output;
+    std::string lexerTable;
     for (int i = 1; i < argc; ++i)
     {
         std::string_view arg = argv[i];
@@ -124,6 +180,27 @@ main (int argc, char** argv)
                 return usageError ("missing file after '--cookcc-jar'");
             }
             jarOption = argv[++i];
+        }
+        else if (arg == "--lexer-table")
+        {
+            if (i + 1 >= argc)
+            {
+                return usageError ("missing table format after '--lexer-table'");
+            }
+            lexerTable = argv[++i];
+            if (lexerTable != "full" && lexerTable != "ecs" && lexerTable != "compressed")
+            {
+                return usageError ("the lexer table format is full, ecs or compressed, not '" +
+                                   lexerTable + "'");
+            }
+        }
+        else if (arg == "-o")
+        {
+            if (i + 1 >= argc)
+            {
+                return usageError ("missing file after '-o'");
+            }
+            output = argv[++i];
         }
         else if (arg == "--")
         {
@@ -165,6 +242,10 @@ main (int argc, char** argv)
     {
         return usageError ("no grammar header");
     }
+    if (dump == Dump::None && output.empty ())
+    {
+        return usageError ("no output file: give -o <file>");
+    }
 
     std::string versionError = cookcc::checkLibclangVersion (cookcc::libclangVersion ());
     if (!versionError.empty ())
@@ -183,10 +264,32 @@ main (int argc, char** argv)
         return 1;
     };
 
+    if (dump == Dump::None)
+    {
+        // the grammar includes the output; without it, the class cannot be parsed
+        std::string base = cookcc::reader::findBaseOption (header, clangArgs);
+        std::string old;
+        if (!base.empty () &&
+            (!readFile (output, old) ||
+             old.find (cookcc::codegen::baseMarker (base) + "\n") == std::string::npos))
+        {
+            std::string error = updateFile (output, cookcc::codegen::writeStub (base));
+            if (!error.empty ())
+            {
+                std::fprintf (stderr, "cookcc-cpp: error: %s\n", error.c_str ());
+                return 1;
+            }
+        }
+    }
+
     cookcc::model::Grammar grammar;
     if (!cookcc::reader::readGrammar (header, clangArgs, grammar, diags))
     {
         return fail ();
+    }
+    if (!lexerTable.empty ())
+    {
+        grammar.options.lexerTable = lexerTable;
     }
     if (dump == Dump::Model)
     {
@@ -240,7 +343,31 @@ main (int argc, char** argv)
         std::fputs (cookcc::mapping::dump (xtx, grammar, xcc).c_str (), stdout);
         return 0;
     }
-    std::fputs ("cookcc-cpp: error: generating code is not implemented yet; use --dump-xtx\n",
-                stderr);
-    return 1;
+    // the messages so far are printed; collect the ones of writing the code apart
+    diags = cookcc::Diagnostics ();
+    if (grammar.options.base.empty ())
+    {
+        diags.error (grammar.options.pos.file.empty () ? grammar.pos : grammar.options.pos,
+                     "the generated base class needs a name: [[cookcc::option (base = " +
+                         grammar.className + "Base)]], and " + grammar.className +
+                         " derives from " + grammar.className + "Base<" + grammar.className + ">");
+        return fail ();
+    }
+    if (xtx.parser)
+    {
+        std::fputs ("cookcc-cpp: warning: the parser is not generated yet; only the lexer is\n",
+                    stderr);
+    }
+    std::string text = cookcc::codegen::writeHeader (grammar, xtx, xcc, header, diags);
+    if (text.empty ())
+    {
+        return fail ();
+    }
+    error = updateFile (output, text);
+    if (!error.empty ())
+    {
+        std::fprintf (stderr, "cookcc-cpp: error: %s\n", error.c_str ());
+        return 1;
+    }
+    return 0;
 }

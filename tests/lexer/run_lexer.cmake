@@ -1,0 +1,68 @@
+# Copyright (c) 2026, Heng Yuan
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# One lexer test: generates the lexer of <DIR>/<NAME>.hpp with the TABLE format, compiles it with
+# driver.cpp, runs it on <DIR>/<INPUT> in DIR, and compares what it prints with <DIR>/<NAME>.output,
+# the output of CookCC's Java lexer for the same grammar.
+#
+#   cmake -DTOOL=<cookcc-cpp> -DJAR=<jar> -DCXX=<compiler> [-DCXXFLAGS=<flags>] -DDIR=<dir>
+#         -DNAME=<name> -DCLASS=<class> -DINPUT=<input> -DTABLE=<table> -DWORK=<dir>
+#         [-DARGS=<buffer size> [mem]] -P run_lexer.cmake
+#
+# ARGS go to driver.cpp after the input: a buffer size, and "mem" to read from memory.
+
+file (REMOVE_RECURSE "${WORK}")
+file (MAKE_DIRECTORY "${WORK}")
+
+execute_process (
+    COMMAND "${TOOL}" -o "${WORK}/${NAME}_lexer.hpp" --lexer-table ${TABLE} --cookcc-jar "${JAR}"
+            "${DIR}/${NAME}.hpp" "-I${WORK}"
+    RESULT_VARIABLE exit_code
+    OUTPUT_VARIABLE out
+    ERROR_VARIABLE err)
+if (NOT exit_code EQUAL 0)
+    message (FATAL_ERROR "cookcc-cpp failed (${exit_code}):\n${out}${err}")
+endif ()
+
+# The tags are unknown attributes to the compiler; DESIGN.md section 6. Everything else, the
+# generated code included, compiles with -Wall -Wextra -Werror.
+separate_arguments (flags UNIX_COMMAND "${CXXFLAGS}")
+separate_arguments (run_args UNIX_COMMAND "${ARGS}")
+execute_process (
+    COMMAND "${CXX}" -std=c++17 -Wall -Wextra -Werror ${flags} "-I${WORK}" "-I${DIR}"
+            "-DGRAMMAR_HEADER=\"${NAME}.hpp\"" -DGRAMMAR_CLASS=${CLASS}
+            "${CMAKE_CURRENT_LIST_DIR}/driver.cpp" -o "${WORK}/lexer"
+    RESULT_VARIABLE exit_code
+    OUTPUT_VARIABLE out
+    ERROR_VARIABLE err)
+if (NOT exit_code EQUAL 0)
+    message (FATAL_ERROR "the generated lexer does not compile:\n${out}${err}")
+endif ()
+
+execute_process (
+    COMMAND "${WORK}/lexer" "${INPUT}" ${run_args}
+    WORKING_DIRECTORY "${DIR}"
+    RESULT_VARIABLE exit_code
+    OUTPUT_VARIABLE actual
+    ERROR_VARIABLE err)
+if (NOT exit_code EQUAL 0)
+    message (FATAL_ERROR "the lexer failed (${exit_code}):\n${actual}${err}")
+endif ()
+
+file (READ "${DIR}/${NAME}.output" expected)
+if (NOT actual STREQUAL expected)
+    file (WRITE "${WORK}/actual.output" "${actual}")
+    message (FATAL_ERROR "output differs from ${NAME}.output; see ${WORK}/actual.output\n"
+                         "=== expected\n${expected}=== actual\n${actual}")
+endif ()

@@ -197,8 +197,9 @@ namespace cookcc::xcc
         {
             const model::Options& o = m_g.options;
             line ("\t<lexer table=\"" + o.lexerTable + "\" linemode=\"" +
-                  (o.lineMode ? "true" : "false") + "\" warnbackup=\"" +
-                  (o.warnBackup ? "true" : "false") + "\">");
+                  (o.lineMode ? "true" : "false") + "\" bol=\"" + (o.bol ? "true" : "false") +
+                  "\" warnbackup=\"" + (o.warnBackup ? "true" : "false") + "\" yywrap=\"" +
+                  (o.yywrap ? "true" : "false") + "\">");
             for (std::size_t i = 0; i < m_g.shortcuts.size (); ++i)
             {
                 const model::Shortcut& s = m_g.shortcuts[i];
