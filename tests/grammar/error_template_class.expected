@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_template_class.hpp:4:7: error: a grammar class cannot be a template
+1 error.

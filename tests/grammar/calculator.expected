@@ -1,0 +1,39 @@
+exit 0
+--- stdout
+grammar calc::Calculator calculator.hpp:14:81
+option lexer_table=ecs parser_table=compressed line_mode=false warn_backup=false start=-
+tokens calc::Calculator::Token scoped calculator.hpp:17:39
+  nonassoc calculator.hpp:19:32: VARIABLE=0 INTEGER=1 WHILE=2 IF=3 PRINT=4 ASSIGN=5 SEMICOLON=6
+  nonassoc calculator.hpp:20:32: IFX=7
+  nonassoc calculator.hpp:21:32: ELSE=8
+  left calculator.hpp:22:32: GE=9 LE=10 EQ=11 NE=12 LT=13 GT=14
+  left calculator.hpp:23:32: ADD=15 SUB=16
+  left calculator.hpp:24:32: MUL=17 DIV=18
+  left calculator.hpp:25:32: UMINUS=19
+shortcut ws calculator.hpp:28:19 pattern="[ \\t\\r\\n]"
+method ignoreWhiteSpace calculator.hpp:30:14: void ()
+method parseInt calculator.hpp:33:13: int ()
+method parseKeyword calculator.hpp:39:14: void ()
+method parseVariable calculator.hpp:42:21: std::string ()
+method parseEOF calculator.hpp:45:14: void ()
+method parseProgram calculator.hpp:49:13: int ()
+method parseAssign calculator.hpp:52:17: calc::NodePtr (const std::string& var, calc::NodePtr&& expr)
+method parseNegate calculator.hpp:55:17: calc::NodePtr (calc::NodePtr e)
+method parseBinary calculator.hpp:59:17: calc::NodePtr (calc::NodePtr a, calc::NodePtr b)
+method parseStatements calculator.hpp:62:14: void ()
+lex l0 calculator.hpp:29:19 method=ignoreWhiteSpace pattern="{ws}+" states=INITIAL nocase=false token=- action=continue
+lex l1 calculator.hpp:32:19 method=parseInt pattern="[0-9]+" states=INITIAL nocase=false token=INTEGER action=token-value
+lex l2 calculator.hpp:35:19 method=parseKeyword pattern="while" states=INITIAL nocase=false token=WHILE action=token
+lex l3 calculator.hpp:36:19 method=parseKeyword pattern="if" states=INITIAL nocase=false token=IF action=token
+lex l4 calculator.hpp:37:19 method=parseKeyword pattern="else" states=INITIAL nocase=false token=ELSE action=token
+lex l5 calculator.hpp:38:19 method=parseKeyword pattern="print" states=INITIAL nocase=false token=PRINT action=token
+lex l6 calculator.hpp:41:19 method=parseVariable pattern="[a-z]+" states=INITIAL nocase=true token=VARIABLE action=token-value
+lex l7 calculator.hpp:44:19 method=parseEOF pattern="<<EOF>>" states=INITIAL nocase=false token=$ action=token
+rule r0 calculator.hpp:47:19 method=parseProgram lhs=program rhs="stmt_list" args=- precedence=- action=end-parse
+rule r1 calculator.hpp:51:19 method=parseAssign lhs=stmt rhs="VARIABLE ASSIGN expr SEMICOLON" args=1,3 precedence=- action=value
+rule r2 calculator.hpp:54:19 method=parseNegate lhs=expr rhs="'-' expr" args=2 precedence=UMINUS action=value
+rule r3 calculator.hpp:57:19 method=parseBinary lhs=expr rhs="expr '+' expr" args=1,3 precedence=- action=value
+rule r4 calculator.hpp:58:19 method=parseBinary lhs=expr rhs="expr '-' expr" args=1,3 precedence=- action=value
+rule r5 calculator.hpp:61:19 method=parseStatements lhs=stmt_list rhs="stmt*" args=- precedence=- action=no-value
+ignore calculator.hpp:48:19 list=SPACE,COMMENT capture=COMMENT
+--- stderr

@@ -18,9 +18,20 @@ target_include_directories (doctest SYSTEM INTERFACE "${PROJECT_SOURCE_DIR}/thir
 # unit tests (doctest), all in one executable
 add_executable (unit_tests
     unit/main.cpp
-    unit/libclang_test.cpp)
+    unit/libclang_test.cpp
+    unit/tags_test.cpp)
 target_link_libraries (unit_tests PRIVATE cookcc_core doctest cookcc_warnings)
 add_test (NAME unit COMMAND unit_tests)
+
+# golden tests: each grammar/<name>.hpp against grammar/<name>.expected
+file (GLOB golden_headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/grammar/*.hpp")
+foreach (header ${golden_headers})
+    get_filename_component (name "${header}" NAME_WE)
+    add_test (NAME grammar.${name}
+              COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
+                      -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/grammar -DNAME=${name}
+                      -P ${CMAKE_CURRENT_SOURCE_DIR}/grammar/run_golden.cmake)
+endforeach ()
 
 # the command line
 add_test (NAME cli.version COMMAND cookcc-cpp --version)

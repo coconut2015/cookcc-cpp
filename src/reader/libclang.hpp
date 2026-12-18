@@ -36,4 +36,14 @@ namespace cookcc
      * The major version number in a libclang version string, or 0 if there is none.
      */
     int libclangMajorVersion (const std::string& version);
+
+    /** the oldest libclang the tool supports (PLAN.md decision 2) */
+    inline constexpr int MIN_LIBCLANG_MAJOR = 22;
+
+    /**
+     * Checks a libclang version string against MIN_LIBCLANG_MAJOR.
+     *
+     * @return  an empty string if the version is supported, otherwise the error message.
+     */
+    std::string checkLibclangVersion (const std::string& version);
 }

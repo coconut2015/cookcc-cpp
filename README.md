@@ -37,6 +37,23 @@ ctest --test-dir build
 `LIBCLANG_ROOT` can be left out when LLVM 22 is in `/usr/lib/llvm-22`. Source files follow
 [.clang-format](.clang-format), which carries CookCC's code style over to C++.
 
+The golden tests in `tests/grammar/` compare the tool's output on each header with its
+`.expected` file. After a deliberate change, `COOKCC_UPDATE_GOLDEN=1 ctest --test-dir build -R
+grammar` rewrites them; review the diff before committing. `-DCOOKCC_COVERAGE=ON` builds with
+`--coverage` for [gcovr](https://gcovr.com).
+
+## Usage
+
+Code generation is not written yet. For now the tool reads a grammar header and prints what it
+found, or the errors with their `file:line:column`:
+
+```sh
+cookcc-cpp --dump-model calculator.hpp -I include -std=c++20
+```
+
+Compiler flags (`-I`, `-D`, `-U`, `-std=`, `-isystem`, `-iquote`, `-include`) go after the
+header, and anything after `--` is passed to Clang as is. The default standard is C++17.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).

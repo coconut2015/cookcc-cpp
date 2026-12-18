@@ -72,8 +72,11 @@ jobs:
         include:
           - name: clang
             cxx: clang++-22
+            coverage: 'OFF'
+          # pinned: PLAN.md M4 compiles generated code with gcc 15
           - name: gcc
-            cxx: g++
+            cxx: g++-15
+            coverage: 'ON'
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -108,6 +111,7 @@ jobs:
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
           -DCMAKE_BUILD_TYPE=Debug
           -DCOOKCC_WERROR=ON
+          -DCOOKCC_COVERAGE=${{ matrix.coverage }}
           -DLIBCLANG_ROOT=/usr/lib/llvm-${{ env.LLVM_VERSION }}
 
       - name: Build
@@ -115,3 +119,20 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+      - name: Coverage report
+        if: matrix.coverage == 'ON'
+        run: |
+          pipx install gcovr
+          gcovr --root . --gcov-executable gcov-15 \
+            --exclude 'third_party/' --exclude 'tests/' --exclude 'spikes/' \
+            --xml coverage.xml --print-summary build
+
+      - name: Upload coverage to Codecov
+        if: matrix.coverage == 'ON'
+        uses: codecov/codecov-action@v5
+        with:
+          files: coverage.xml
+          flags: unit
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false

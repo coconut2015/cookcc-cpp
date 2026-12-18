@@ -1,7 +1,7 @@
 # cookcc-cpp: implementation plan
 
-Status: decisions made (section 2) and M0 done ([SPIKES.md](SPIKES.md)); M1 built and tested in
-WSL, waiting for CI, 2026-12-18.
+Status: decisions made (section 2), M0 done ([SPIKES.md](SPIKES.md)), M1 done (CI green) and M2
+done (`--dump-model`, golden tests in `tests/grammar/`), 2026-12-18; M3 is next.
 [DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
 how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
@@ -106,6 +106,12 @@ Done when: CI is green with an empty test suite plus one smoke test that loads l
 
 ### M2. Reader and tags to the model
 
+- Code coverage, with plain flags and gcovr (no CMake module): a `COOKCC_COVERAGE` option adds
+  `--coverage` to the tool's code; the gcc job in CI turns it on, runs `gcovr --xml` after `ctest`
+  (`third_party/`, `tests/` and `spikes/` left out) and uploads the report to Codecov with
+  `codecov/codecov-action`, flag `unit`, as cookcc does. Needs the `CODECOV_TOKEN` secret.
+- At startup, refuse a libclang older than 22 (decision 2) with a clear message, such as
+  "cookcc-cpp needs libclang 22 or newer; found 21.1.8", tested through the version check alone.
 - Find classes with `[[cookcc::option]]` or any `cookcc::` tag on a member.
 - Tag parser over Clang tokens: positional and `name = value` arguments, raw strings, bare
   identifiers, `(1, 3)` lists, `$`. Unknown tag names and arguments are errors at their position.
@@ -124,6 +130,11 @@ Done when: CI is green with an empty test suite plus one smoke test that loads l
 
 Done when: golden tests turn C++ grammars into models and report every error above with
 `file:line:column`.
+
+Done 2026-12-18: `cookcc-cpp --dump-model` prints the model; each `tests/grammar/<name>.hpp` is
+checked against `<name>.expected` (exit code, model, messages), and `COOKCC_UPDATE_GOLDEN=1 ctest
+-R grammar` rewrites the expected files for review. A deduced `auto` return type is spelled as its
+canonical type, since its sugar can name a member typedef of another class.
 
 ### M3. `.xcc` out, XTX in
 
@@ -187,6 +198,8 @@ Done when: the example builds on all three platforms in CI, and the owner says t
 - Every feature gets negative tests (bad input that must be an error, input that must not match, edge
   cases: empty input, end of input, buffer boundaries), as in cookcc.
 - Generated code is compiled with warnings as errors on both clang and gcc.
+- Coverage of the tool's own code is measured from M2 on (gcc, gcovr, Codecov); new code comes with
+  the tests that cover it.
 - Expected outputs are LF; tests run on Linux (WSL here, CI). Windows checks come with M6.
 - When a CookCC bug turns up, the fix goes to cookcc with its own test there, not a workaround here.
 

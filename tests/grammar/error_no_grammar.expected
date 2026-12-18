@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_no_grammar.hpp: error: no grammar class: put [[cookcc::option]] on the class, or cookcc tags on its members
+1 error.

@@ -1,0 +1,23 @@
+exit 0
+--- stdout
+grammar calc::inner::Types types.hpp:21:69
+option lexer_table=full parser_table=ecs line_mode=true warn_backup=true start=list
+tokens calc::inner::Types::Token unscoped types.hpp:28:37
+  none: NUMBER=0 WORD=1
+method number types.hpp:35:19: calc::inner::Types::Token ()
+method word types.hpp:38:17: int ()
+method text types.hpp:41:18: calc::Text ()
+method view types.hpp:44:30: std::string_view ()
+method makeItem types.hpp:47:18: calc::inner::Types::Item (const calc::Text& word)
+method makeList types.hpp:50:31: std::vector<calc::inner::Types::Item> (std::vector<calc::inner::Types::Item>&& items)
+method makeNode types.hpp:53:18: calc::NodePtr (int number)
+method first types.hpp:57:18: calc::inner::Types::Item (const std::vector<calc::inner::Types::Item>& list)
+lex l0 types.hpp:34:23 method=number pattern="[0-9]+" states=INITIAL nocase=false token=- action=return-token
+lex l1 types.hpp:37:23 method=word pattern="[a-z]+" states=INITIAL nocase=false token=- action=return-token
+lex l2 types.hpp:40:23 method=text pattern="x" states=INITIAL nocase=false token=WORD action=token-value
+lex l3 types.hpp:43:23 method=view pattern="y" states=INITIAL nocase=false token=WORD action=token-value
+rule r0 types.hpp:46:23 method=makeItem lhs=item rhs="WORD" args=1 precedence=- action=value
+rule r1 types.hpp:49:23 method=makeList lhs=list rhs="item+" args=1 precedence=- action=value
+rule r2 types.hpp:52:23 method=makeNode lhs=node rhs="NUMBER" args=1 precedence=- action=value
+rule r3 types.hpp:56:23 method=first lhs=first rhs="list" args=1 precedence=- action=value
+--- stderr

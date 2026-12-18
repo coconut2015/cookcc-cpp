@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_macro_flags.hpp:10:5: error: a cookcc tag written by the macro 'LEX' cannot be read; write the [[cookcc::...]] tag itself
+1 error.

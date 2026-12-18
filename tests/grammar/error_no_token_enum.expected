@@ -1,0 +1,6 @@
+exit 1
+--- stdout
+--- stderr
+error_no_token_enum.hpp:11:33: error: token = A needs a token enum with [[cookcc::tokens]]
+error_no_token_enum.hpp:14:42: error: precedence = A needs a token enum with [[cookcc::tokens]]
+2 errors.

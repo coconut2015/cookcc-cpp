@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_parse.hpp:7:5: error: unknown type name 'Missing'
+1 error.

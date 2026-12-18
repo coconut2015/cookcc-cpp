@@ -1,0 +1,9 @@
+exit 1
+--- stdout
+--- stderr
+error_options.hpp:3:39: error: 'lexer_table' must be ecs, full or compressed, not 'huge'
+error_options.hpp:3:62: error: 'parser_table' must be ecs or compressed, not 'full'
+error_options.hpp:3:80: error: 'line_mode' must be true or false
+error_options.hpp:3:87: error: the arguments of [[cookcc::option]] are named, such as lexer_table = "ecs"
+error_options.hpp:4:17: error: a second [[cookcc::option]]; the first is at error_options.hpp:3:17
+5 errors.

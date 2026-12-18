@@ -41,6 +41,20 @@ TEST_CASE ("libclangMajorVersion")
     CHECK (cookcc::libclangMajorVersion ("clang version x.1") == 0);
 }
 
+TEST_CASE ("checkLibclangVersion refuses libclang older than 22")
+{
+    CHECK (cookcc::checkLibclangVersion ("Ubuntu clang version 22.1.8 (++2026)") == "");
+    CHECK (cookcc::checkLibclangVersion ("clang version 23.0.0") == "");
+    CHECK (cookcc::checkLibclangVersion ("Ubuntu clang version 21.1.8 (++2025)") ==
+           "cookcc-cpp needs libclang 22 or newer; found 21.1.8");
+    CHECK (cookcc::checkLibclangVersion ("clang version 17.0.6") ==
+           "cookcc-cpp needs libclang 22 or newer; found 17.0.6");
+    CHECK (cookcc::checkLibclangVersion ("something else") ==
+           "cookcc-cpp needs libclang 22 or newer; found something else");
+    CHECK (cookcc::checkLibclangVersion ("") ==
+           "cookcc-cpp needs libclang 22 or newer; found an unknown version");
+}
+
 namespace
 {
     struct Found

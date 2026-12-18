@@ -1,0 +1,10 @@
+exit 1
+--- stdout
+--- stderr
+error_args.hpp:8:38: error: args position 3 is out of range: the rule's right hand side has 2 symbols
+error_args.hpp:11:38: error: args position 0 is out of range: the rule's right hand side has 2 symbols
+error_args.hpp:14:38: error: 'tooFewParameters' takes 1 parameter but args gives 2
+error_args.hpp:17:38: error: 'tooManyParameters' takes 2 parameters but args gives 1
+error_args.hpp:21:15: error: 'defaultArgs' has 3 parameters but the rule has 2 symbols; without args =, the symbols are passed in order
+error_args.hpp:28:45: error: args position 4 is out of range: the rule's right hand side has 3 symbols
+6 errors.

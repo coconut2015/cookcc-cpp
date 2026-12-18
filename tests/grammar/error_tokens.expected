@@ -1,0 +1,9 @@
+exit 1
+--- stdout
+--- stderr
+error_tokens.hpp:8:38: error: a second precedence tag on 'A'
+error_tokens.hpp:12:35: error: a second token enum 'Tokens::Other'; the first is 'Tokens::Token' at error_tokens.hpp:6:35
+error_tokens.hpp:19:21: error: 'cookcc::left' is on an enumerator of an enum without [[cookcc::tokens]]
+error_tokens.hpp:22:33: error: 'INTEGER' is not a token of Tokens::Token
+error_tokens.hpp:31:42: error: 'UMINUS' is not a token of Tokens::Token
+5 errors.

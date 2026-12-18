@@ -21,6 +21,7 @@ set (CMAKE_CXX_STANDARD_REQUIRED ON)
 set (CMAKE_CXX_EXTENSIONS OFF)
 
 option (COOKCC_WERROR "Treat compiler warnings as errors" OFF)
+option (COOKCC_COVERAGE "Build the tool's code with --coverage (gcc or clang), for gcovr" OFF)
 
 # libclang: the C API header and library. LIBCLANG_ROOT points at an LLVM install, such as
 # /usr/lib/llvm-22; without it, LLVM 22 in its Debian/Ubuntu place is tried, then the default paths.
@@ -57,12 +58,26 @@ configure_file (src/version.hpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/versio
 
 # everything but main (), so that the tests can link it
 add_library (cookcc_core STATIC
-    src/reader/libclang.cpp)
+    src/model/diagnostics.cpp
+    src/model/grammar.cpp
+    src/reader/libclang.cpp
+    src/reader/reader.cpp
+    src/tags/args.cpp
+    src/tags/string_literal.cpp
+    src/tags/tag_parser.cpp)
 target_include_directories (cookcc_core PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_link_libraries (cookcc_core PUBLIC libclang PRIVATE cookcc_warnings)
+if (COOKCC_COVERAGE)
+    # the library holds all of the tool's code but main (); the tests and the tool link it
+    target_compile_options (cookcc_core PRIVATE --coverage -O0)
+    target_link_options (cookcc_core INTERFACE --coverage)
+endif ()
 
 add_executable (cookcc-cpp src/main.cpp)
 target_link_libraries (cookcc-cpp PRIVATE cookcc_core cookcc_warnings)
+if (COOKCC_COVERAGE)
+    target_compile_options (cookcc-cpp PRIVATE --coverage -O0)
+endif ()
 
 include (CTest)
 if (BUILD_TESTING)

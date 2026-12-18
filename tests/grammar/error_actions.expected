@@ -1,0 +1,13 @@
+exit 1
+--- stdout
+--- stderr
+error_actions.hpp:8:15: error: 'cookcc::lex' goes on a member function, not on a constructor
+error_actions.hpp:11:15: error: 'cookcc::lex' goes on a member function, not on a destructor
+error_actions.hpp:14:15: error: 'cookcc::lex' goes on a member function, not on a data member
+error_actions.hpp:17:15: error: 'cookcc::rule' goes on a member function, not on a data member
+error_actions.hpp:20:27: error: 'cookcc::lex' goes on a member function, not on a type alias
+error_actions.hpp:22:15: error: 'cookcc::rule' goes on a member function, not on a conversion function
+error_actions.hpp:26:32: error: the lex action 'lexWithParameter' takes parameters; a lex action takes none
+error_actions.hpp:29:17: error: the lex action 'lexWithoutToken' returns 'std::string' but its tag at error_actions.hpp:28:15 has no token =; without token =, a lex action returns void, int or the token enum
+error_actions.hpp:33:7: error: an action cannot be a template: 'templated'
+9 errors.

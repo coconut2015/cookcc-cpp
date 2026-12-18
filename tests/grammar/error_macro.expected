@@ -1,0 +1,7 @@
+exit 1
+--- stdout
+--- stderr
+error_macro.hpp:11:5: error: a cookcc tag written by the macro 'LEX' cannot be read; write the [[cookcc::...]] tag itself
+error_macro.hpp:14:5: error: a cookcc tag written by the macro 'TAGS' cannot be read; write the [[cookcc::...]] tag itself
+error_macro.hpp:17:20: error: 'pattern' must be a string literal; 'PATTERN' is a macro, and cookcc-cpp does not expand macros in tags
+3 errors.

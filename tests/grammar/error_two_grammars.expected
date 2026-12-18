@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_two_grammars.hpp:10:7: error: a second grammar class 'Second'; one file holds one grammar class, and the first is 'First' at error_two_grammars.hpp:3:7
+1 error.

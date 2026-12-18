@@ -1,0 +1,9 @@
+exit 1
+--- stdout
+--- stderr
+error_outside.hpp:13:15: error: cookcc tags go on the declaration inside the class, not on an out-of-line definition
+error_outside.hpp:16:15: error: 'cookcc::lex' is outside a class; cookcc tags go on a grammar class and its members
+error_outside.hpp:19:26: error: 'cookcc::tokens' is outside a class; cookcc tags go on a grammar class and its members
+error_outside.hpp:21:21: error: 'cookcc::left' does not go on an enumerator outside a class
+error_outside.hpp:24:21: error: 'cookcc::option' does not go on a class declaration; put it on the class definition
+5 errors.
