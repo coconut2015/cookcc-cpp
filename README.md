@@ -6,11 +6,14 @@ the grammar is ordinary C++ code.
 
 ```cpp
 [[cookcc::lex(R"([0-9]+)", token = INTEGER)]]
-int parseInt () { return std::stoi (std::string (yyText ())); }
+long parseInt () { return std::stol (std::string (yyText ())); }
 
 [[cookcc::rule(expr, "expr '+' expr", args = (1, 3))]]
-int add (int a, int b) { return a + b; }
+long add (long a, long b) { return a + b; }
 ```
+
+As in CookCC's Java front end, a rule action that returns `int` ends the parse with that value,
+so the example uses `long` for its values.
 
 The tool reads the tags with Clang, runs CookCC to compute the tables and writes a header-only
 lexer and parser with no runtime dependencies.
