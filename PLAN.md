@@ -1,6 +1,6 @@
 # cookcc-cpp: implementation plan
 
-Status: decisions made (section 2) and M0 done ([SPIKES.md](SPIKES.md)), 2026-12-17; M1 is next.
+Status: decisions made (section 2) and M0 done ([SPIKES.md](SPIKES.md)), 2026-12-18; M1 is next.
 [DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
 how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
