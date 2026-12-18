@@ -22,4 +22,4 @@ CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with 
 prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,
 built from cookcc a27317b with `-class Lexer`.
 
-[output_errors.cmake](output_errors.cmake) checks how the tool treats the file given with `-o`.
+`tests/output/` checks how the tool writes the output file and adds its `#include`.

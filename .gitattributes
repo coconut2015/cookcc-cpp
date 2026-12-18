@@ -2,3 +2,4 @@
 tests/lexer/**/*.input  -text
 tests/lexer/**/*.output -text
 tests/lexer/**/*.txt    -text
+tests/output/**        -text

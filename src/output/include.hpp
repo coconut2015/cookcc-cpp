@@ -1,0 +1,56 @@
+/*
+ * Copyright (c) 2026, Heng Yuan
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#pragma once
+
+#include <string>
+
+/**
+ * The #include of the generated header in the file of the grammar class. All of it works on the
+ * text of the file, with no preprocessor: what the user wrote is what counts.
+ */
+namespace cookcc::output
+{
+    /**
+     * Whether the text has an #include "..." or #include <...> line whose last path component is
+     * fileName. An include inside #if counts too.
+     */
+    bool includes (const std::string& text, const std::string& fileName);
+
+    /** The text with an #include added, and where. */
+    struct AddedInclude
+    {
+        std::string text;
+        /** the line of the #include, from 1 */
+        unsigned line = 0;
+    };
+
+    /**
+     * Adds #include "path" to the text: right after the last #include before the line of the
+     * class, or right above that line (and the comments just above it) when that #include is in
+     * #if, #ifdef or #ifndef, or there is none. A header guard does not count as #if. Keeps the
+     * line endings (CRLF if the file has one) and a UTF-8 byte order mark.
+     *
+     * @param   classLine   the line where the declaration that holds the class starts: the class,
+     *                      or its outermost namespace or extern block. From 1.
+     */
+    AddedInclude addInclude (const std::string& text, const std::string& path, unsigned classLine);
+
+    /**
+     * The value of the line of a generated header that starts with marker, without the line
+     * end; empty if there is none.
+     */
+    std::string markerValue (const std::string& text, const std::string& marker);
+}

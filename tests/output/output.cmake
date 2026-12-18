@@ -1,0 +1,171 @@
+# Copyright (c) 2026, Heng Yuan
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# One case of how cookcc-cpp writes the output and adds its #include to the grammar file. The
+# grammars are copied to WORK first: the tool edits them.
+#
+#   cmake -DTOOL=<cookcc-cpp> -DJAR=<jar> -DTESTS=<tests dir> -DWORK=<dir> -DCASE=<case>
+#         -P output.cmake
+#
+# CASE is the name of a <case>.hpp with a <case>.expected (the file after the #include is added),
+# or one of: other_path, other_class, moved, not_ours, old_header, dash_o, read_only, no_base.
+
+file (REMOVE_RECURSE "${WORK}")
+file (MAKE_DIRECTORY "${WORK}")
+set (dir "${TESTS}/output")
+
+# runs the tool on WORK/<grammar>; ARGN are more arguments
+function (run grammar expect_code expect_message)
+    execute_process (
+        COMMAND "${TOOL}" --cookcc-jar "${JAR}" ${ARGN} "${grammar}"
+        WORKING_DIRECTORY "${WORK}"
+        RESULT_VARIABLE code
+        OUTPUT_VARIABLE out
+        ERROR_VARIABLE err)
+    if (NOT code EQUAL expect_code)
+        message (FATAL_ERROR "exit code ${code}, not ${expect_code}:\n${out}${err}")
+    endif ()
+    if (NOT "${out}${err}" MATCHES "${expect_message}")
+        message (FATAL_ERROR "no '${expect_message}' in:\n${out}${err}")
+    endif ()
+    set (output "${out}${err}" PARENT_SCOPE)
+endfunction ()
+
+function (same_file actual expected)
+    execute_process (COMMAND "${CMAKE_COMMAND}" -E compare_files "${actual}" "${expected}"
+                     RESULT_VARIABLE different)
+    if (different)
+        file (READ "${actual}" text)
+        message (FATAL_ERROR "${actual} differs from ${expected}:\n${text}")
+    endif ()
+endfunction ()
+
+function (read_only file)
+    file (CHMOD "${file}" PERMISSIONS OWNER_READ GROUP_READ WORLD_READ)
+endfunction ()
+
+function (copy name as)
+    file (COPY_FILE "${dir}/${name}" "${WORK}/${as}")
+endfunction ()
+
+set (header "${WORK}/calc_lexer.h")
+
+if (EXISTS "${dir}/${CASE}.expected")
+    # the #include is added; a second run changes nothing, so it writes nothing
+    copy (${CASE}.hpp ${CASE}.hpp)
+    run (${CASE}.hpp 0 "${CASE}.hpp:[0-9]+:1: note: added #include \"calc_lexer.h\"")
+    same_file ("${WORK}/${CASE}.hpp" "${dir}/${CASE}.expected")
+    file (READ "${header}" text)
+    if (NOT text MATCHES "\n// cookcc-cpp class: (outer::inner::)?Calc\n// cookcc-cpp source: ${CASE}.hpp\n")
+        message (FATAL_ERROR "the header does not name the class and its source:\n${text}")
+    endif ()
+    read_only ("${WORK}/${CASE}.hpp")
+    read_only ("${header}")
+    run (${CASE}.hpp 0 "")
+    if (output MATCHES "note:")
+        message (FATAL_ERROR "the second run changed something:\n${output}")
+    endif ()
+    same_file ("${WORK}/${CASE}.hpp" "${dir}/${CASE}.expected")
+
+elseif (CASE STREQUAL "other_path")
+    # #include <x/calc_lexer.h> counts as including gen/x/calc_lexer.h
+    file (MAKE_DIRECTORY "${WORK}/gen/x")
+    copy (other_path.hpp other_path.hpp)
+    run (other_path.hpp 0 "" "-I${WORK}/gen")
+    same_file ("${WORK}/other_path.hpp" "${dir}/other_path.hpp")
+    if (NOT EXISTS "${WORK}/gen/x/calc_lexer.h")
+        message (FATAL_ERROR "no gen/x/calc_lexer.h")
+    endif ()
+
+elseif (CASE STREQUAL "other_class")
+    # two grammar classes cannot share one output
+    copy (after_include.expected calc.hpp)
+    run (calc.hpp 0 "")
+    file (READ "${header}" before)
+    copy (other_class.hpp other.hpp)
+    run (other.hpp 1
+         "other.hpp:4:[0-9]+: error: 'calc_lexer.h' was generated for class 'Calc' from calc.hpp; two grammar classes cannot share one output")
+    file (READ "${header}" after)
+    if (NOT before STREQUAL after)
+        message (FATAL_ERROR "the header was replaced")
+    endif ()
+    same_file ("${WORK}/other.hpp" "${dir}/other_class.hpp")
+
+elseif (CASE STREQUAL "moved")
+    # the same class from another file is only a warning, and once
+    copy (after_include.expected calc.hpp)
+    run (calc.hpp 0 "")
+    file (RENAME "${WORK}/calc.hpp" "${WORK}/moved.hpp")
+    run (moved.hpp 0 "moved.hpp:[0-9]+:[0-9]+: warning: 'calc_lexer.h' was generated from calc.hpp, now from moved.hpp")
+    run (moved.hpp 0 "")
+    if (output MATCHES "generated from")
+        message (FATAL_ERROR "the warning came again:\n${output}")
+    endif ()
+
+elseif (CASE STREQUAL "not_ours")
+    # a file cookcc-cpp did not write stays as it is, and so does the grammar
+    file (WRITE "${header}" "// my own file\n")
+    copy (no_include.hpp calc.hpp)
+    run (calc.hpp 1 "calc.hpp:[0-9]+:[0-9]+: error: '[^']*calc_lexer.h' exists and was not written by cookcc-cpp")
+    file (READ "${header}" text)
+    if (NOT text STREQUAL "// my own file\n")
+        message (FATAL_ERROR "the file was replaced:\n${text}")
+    endif ()
+    same_file ("${WORK}/calc.hpp" "${dir}/no_include.hpp")
+
+elseif (CASE STREQUAL "old_header")
+    # a header of cookcc-cpp that names no class, from before, is replaced
+    file (WRITE "${header}" "// cookcc-cpp\n// cookcc-cpp base: OldName\n#error old\n")
+    copy (after_include.expected calc.hpp)
+    run (calc.hpp 0 "")
+    file (READ "${header}" text)
+    if (NOT text MATCHES "\n// cookcc-cpp base: CalcLexer\n" OR NOT text MATCHES "yyLex")
+        message (FATAL_ERROR "not the generated header:\n${text}")
+    endif ()
+
+elseif (CASE STREQUAL "dash_o")
+    # -o names the output instead of the option
+    file (MAKE_DIRECTORY "${WORK}/sub")
+    copy (no_include.hpp calc.hpp)
+    run (calc.hpp 0 "calc.hpp:3:1: note: added #include \"sub/mine.h\"" -o sub/mine.h)
+    if (NOT EXISTS "${WORK}/sub/mine.h" OR EXISTS "${header}")
+        message (FATAL_ERROR "not written to sub/mine.h alone")
+    endif ()
+    file (READ "${WORK}/calc.hpp" text)
+    if (NOT text MATCHES "\n#include \"sub/mine.h\"\nclass ")
+        message (FATAL_ERROR "no #include of sub/mine.h:\n${text}")
+    endif ()
+
+elseif (CASE STREQUAL "read_only")
+    # the header is written; the grammar cannot be changed
+    copy (no_include.hpp calc.hpp)
+    read_only ("${WORK}/calc.hpp")
+    run (calc.hpp 1 "calc.hpp:3:1: error: cannot add #include \"calc_lexer.h\" here: [^;]+; add it yourself")
+    if (NOT EXISTS "${header}")
+        message (FATAL_ERROR "the header was not written")
+    endif ()
+    same_file ("${WORK}/calc.hpp" "${dir}/no_include.hpp")
+
+elseif (CASE STREQUAL "no_base")
+    # writing code needs the base class name
+    run ("${TESTS}/xtx/calculator.hpp" 1
+         "calculator.hpp:6:[0-9]+: error: the generated base class needs a name: \\[\\[cookcc::option \\(base = CalcBase\\)\\]\\]"
+         -o "${WORK}/calculator.hpp")
+    if (EXISTS "${WORK}/calculator.hpp")
+        message (FATAL_ERROR "a header was written without a base class name")
+    endif ()
+
+else ()
+    message (FATAL_ERROR "unknown case '${CASE}'")
+endif ()

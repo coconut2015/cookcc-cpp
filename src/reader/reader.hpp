@@ -19,6 +19,7 @@
 #include "model/grammar.hpp"
 
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cookcc::reader
@@ -31,10 +32,13 @@ namespace cookcc::reader
      *                      flags after them.
      * @param   grammar     receives the grammar.
      * @param   diags       receives the errors.
+     * @param   unsaved     files given to libclang in memory, as (path, contents): they take
+     *                      the place of the files on disk, or of files that do not exist.
      * @return  true if the file holds one grammar class and there were no errors.
      */
     bool readGrammar (const std::string& file, const std::vector<std::string>& clangArgs,
-                      model::Grammar& grammar, Diagnostics& diags);
+                      model::Grammar& grammar, Diagnostics& diags,
+                      const std::vector<std::pair<std::string, std::string>>& unsaved = {});
 
     /**
      * The flags the reader passes to libclang: the user's flags, with -x c++ and a default
@@ -42,10 +46,19 @@ namespace cookcc::reader
      */
     std::vector<std::string> clangCommandLine (const std::vector<std::string>& userArgs);
 
+    /** The options that are needed before the grammar can be parsed. */
+    struct EarlyOptions
+    {
+        /** base = Name; empty if not given */
+        std::string base;
+        /** output = "file", as written; empty if not given */
+        std::string output;
+    };
+
     /**
-     * The base class name in the file's [[cookcc::option (base = Name)]], found from its tokens
-     * alone, before the file can be parsed: its #include of the generated header may not resolve
-     * yet. Empty if there is none.
+     * The base and output in the file's [[cookcc::option (...)]], found from its tokens alone,
+     * before the file can be parsed: its #include of the generated header may not resolve yet.
      */
-    std::string findBaseOption (const std::string& file, const std::vector<std::string>& clangArgs);
+    EarlyOptions findEarlyOptions (const std::string& file,
+                                   const std::vector<std::string>& clangArgs);
 }

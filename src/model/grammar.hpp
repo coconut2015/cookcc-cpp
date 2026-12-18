@@ -223,6 +223,8 @@ namespace cookcc::model
         bool yywrap = false;
         /** the name of the generated base class; empty if not given */
         std::string base;
+        /** the generated header, relative to the file of the class; empty if not given */
+        StringValue output;
         /** the start symbol; empty means the LHS of the first rule */
         std::string start;
     };
@@ -233,6 +235,11 @@ namespace cookcc::model
         std::string className;
         std::string qualifiedName;
         SourcePos pos;
+        /**
+         * Where the declaration that holds the class starts: the class itself, or its outermost
+         * enclosing namespace, extern block or class. An #include goes above it.
+         */
+        SourcePos topLevelPos;
         Options options;
 
         /** the token enum; empty if the class has none */

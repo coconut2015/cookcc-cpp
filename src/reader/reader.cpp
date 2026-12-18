@@ -113,7 +113,8 @@ namespace cookcc::reader
             }
 
             bool read (const std::string& file, const std::vector<std::string>& clangArgs,
-                       model::Grammar& grammar);
+                       model::Grammar& grammar,
+                       const std::vector<std::pair<std::string, std::string>>& unsaved);
 
         private:
             // --- positions and tokens
@@ -601,7 +602,8 @@ namespace cookcc::reader
 
         bool
         Reader::read (const std::string& file, const std::vector<std::string>& clangArgs,
-                      model::Grammar& grammar)
+                      model::Grammar& grammar,
+                      const std::vector<std::pair<std::string, std::string>>& unsaved)
         {
             m_fileName = file;
             std::vector<std::string> args = clangCommandLine (clangArgs);
@@ -610,9 +612,16 @@ namespace cookcc::reader
             {
                 argv.push_back (a.c_str ());
             }
+            std::vector<CXUnsavedFile> files;
+            for (const auto& [path, contents] : unsaved)
+            {
+                files.push_back (
+                    {path.c_str (), contents.c_str (), (unsigned long)contents.size ()});
+            }
             m_index = clang_createIndex (0, 0);
             CXErrorCode err = clang_parseTranslationUnit2 (
-                m_index, file.c_str (), argv.data (), (int)argv.size (), nullptr, 0,
+                m_index, file.c_str (), argv.data (), (int)argv.size (), files.data (),
+                (unsigned)files.size (),
                 CXTranslationUnit_DetailedPreprocessingRecord |
                     CXTranslationUnit_SkipFunctionBodies,
                 &m_tu);
@@ -691,6 +700,17 @@ namespace cookcc::reader
             if (g.qualifiedName.empty ())
             {
                 g.qualifiedName = g.className;
+            }
+            {
+                CXCursor top = c;
+                for (CXCursor p = clang_getCursorLexicalParent (c);
+                     !clang_Cursor_isNull (p) && p.kind != CXCursor_TranslationUnit &&
+                     p.kind != CXCursor_InvalidFile;
+                     p = clang_getCursorLexicalParent (p))
+                {
+                    top = p;
+                }
+                g.topLevelPos = posOf (clang_getRangeStart (clang_getCursorExtent (top)));
             }
             if (c.kind != CXCursor_ClassDecl && c.kind != CXCursor_StructDecl)
             {
@@ -998,6 +1018,10 @@ namespace cookcc::reader
                 {
                     m_values.name (v, name, g.options.base);
                 }
+                else if (name == "output")
+                {
+                    m_values.string (v, name, g.options.output);
+                }
                 else if (name == "unicode" || name == "position" || name == "token_class" ||
                          name == "rt")
                 {
@@ -1008,8 +1032,8 @@ namespace cookcc::reader
                 {
                     m_diags.error (arg.namePos,
                                    "unknown option '" + name +
-                                       "'; the options are base, bol, lexer_table, parser_table, "
-                                       "line_mode, start, warn_backup and yywrap");
+                                       "'; the options are base, bol, lexer_table, line_mode, "
+                                       "output, parser_table, start, warn_backup and yywrap");
                 }
             }
         }
@@ -1383,17 +1407,18 @@ namespace cookcc::reader
 
     bool
     readGrammar (const std::string& file, const std::vector<std::string>& clangArgs,
-                 model::Grammar& grammar, Diagnostics& diags)
+                 model::Grammar& grammar, Diagnostics& diags,
+                 const std::vector<std::pair<std::string, std::string>>& unsaved)
     {
         Reader reader (diags);
-        return reader.read (file, clangArgs, grammar);
+        return reader.read (file, clangArgs, grammar, unsaved);
     }
 }
 
 namespace cookcc::reader
 {
-    std::string
-    findBaseOption (const std::string& file, const std::vector<std::string>& clangArgs)
+    EarlyOptions
+    findEarlyOptions (const std::string& file, const std::vector<std::string>& clangArgs)
     {
         std::vector<std::string> args = clangCommandLine (clangArgs);
         std::vector<const char*> argv;
@@ -1408,7 +1433,7 @@ namespace cookcc::reader
         clang_parseTranslationUnit2 (
             index, file.c_str (), argv.data (), (int)argv.size (), nullptr, 0,
             CXTranslationUnit_SingleFileParse | CXTranslationUnit_SkipFunctionBodies, &tu);
-        std::string base;
+        EarlyOptions options;
         CXFile f = tu ? clang_getFile (tu, file.c_str ()) : nullptr;
         if (f)
         {
@@ -1428,7 +1453,24 @@ namespace cookcc::reader
             }
             clang_disposeTokens (tu, toks, n);
 
-            for (std::size_t i = 0; i + 1 < t.size () && base.empty (); ++i)
+            auto unquote = [] (const std::string& s)
+            {
+                if (s.size () < 2 || s.front () != '"' || s.back () != '"')
+                {
+                    return s;
+                }
+                std::string out;
+                for (std::size_t k = 1; k + 1 < s.size (); ++k)
+                {
+                    if (s[k] == '\\' && k + 2 < s.size ())
+                    {
+                        ++k;
+                    }
+                    out += s[k];
+                }
+                return out;
+            };
+            for (std::size_t i = 0; i + 1 < t.size (); ++i)
             {
                 if (t[i] != "option" || t[i + 1] != "(")
                 {
@@ -1455,14 +1497,16 @@ namespace cookcc::reader
                     {
                         break;
                     }
-                    else if (depth == 1 && t[j] == "base" && j + 2 < t.size () && t[j + 1] == "=")
+                    else if (depth == 1 && j + 2 < t.size () && t[j + 1] == "=")
                     {
-                        base = t[j + 2];
-                        if (base.size () >= 2 && base.front () == '"' && base.back () == '"')
+                        if (t[j] == "base" && options.base.empty ())
                         {
-                            base = base.substr (1, base.size () - 2);
+                            options.base = unquote (t[j + 2]);
                         }
-                        break;
+                        else if (t[j] == "output" && options.output.empty ())
+                        {
+                            options.output = unquote (t[j + 2]);
+                        }
                     }
                 }
             }
@@ -1472,6 +1516,6 @@ namespace cookcc::reader
             clang_disposeTranslationUnit (tu);
         }
         clang_disposeIndex (index);
-        return base;
+        return options;
     }
 }

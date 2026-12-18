@@ -135,11 +135,15 @@ if (COOKCC_JAR)
         endforeach ()
     endforeach ()
 
-    add_test (NAME lexer.output_errors
-              COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
-                      -DTESTS=${CMAKE_CURRENT_SOURCE_DIR}
-                      -DWORK=${CMAKE_CURRENT_BINARY_DIR}/lexer/output_errors
-                      -P ${CMAKE_CURRENT_SOURCE_DIR}/lexer/output_errors.cmake)
+    # the output file and the #include of it that the tool adds; tests/output/output.cmake
+    foreach (case after_include crlf bom ifdef no_include namespace other_path other_class
+                  moved not_ours old_header dash_o read_only no_base)
+        add_test (NAME output.${case}
+                  COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
+                          -DTESTS=${CMAKE_CURRENT_SOURCE_DIR} -DCASE=${case}
+                          -DWORK=${CMAKE_CURRENT_BINARY_DIR}/output/${case}
+                          -P ${CMAKE_CURRENT_SOURCE_DIR}/output/output.cmake)
+    endforeach ()
 else ()
     message (WARNING "COOKCC_JAR is not set: the tests that run CookCC are left out")
 endif ()
@@ -161,7 +165,7 @@ set_tests_properties (cli.unknown_option PROPERTIES WILL_FAIL ON)
 
 add_test (NAME cli.no_output COMMAND cookcc-cpp grammar.hpp)
 set_tests_properties (cli.no_output PROPERTIES
-    PASS_REGULAR_EXPRESSION "no output file: give -o <file>")
+    PASS_REGULAR_EXPRESSION "no output file: name it with \\[\\[cookcc::option \\(output = \"<file>\"\\)\\]\\] on the grammar class, or with -o <file>")
 
 add_test (NAME cli.bad_lexer_table COMMAND cookcc-cpp --lexer-table dense -o x.hpp grammar.hpp)
 set_tests_properties (cli.bad_lexer_table PROPERTIES

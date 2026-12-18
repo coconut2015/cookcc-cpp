@@ -352,11 +352,13 @@ find is a tag written by a macro or put on an out-of-line definition (SPIKES.md,
 ### The placeholder problem
 
 In Java, the user's class extends a parent class that does not exist until CookCC runs, so the docs
-tell users to write a placeholder extending `CookCCByte`. C++ has the same chicken and egg. Proposed
-fix: when `__COOKCC__` is defined, `cookcc.hpp` provides a `cookcc::placeholder<Derived>` template
-declaring `yyText ()`, `yyLength ()`, `yyGetValue ()` and so on (the C++ `CookCCByte`), and the
-generated header is guarded with `__has_include`. Users write no placeholder file at all, which is an
-improvement on Java.
+tell users to write a placeholder extending `CookCCByte`. C++ has the same chicken and egg. Decided
+(PLAN.md M4): the option names the base class and the output,
+`[[cookcc::option (base = CalcLexer, output = "calclexer.h")]]`. A first parse that skips includes
+reads them; the full parse gets a placeholder base for the output in memory (libclang's unsaved
+files), and every generated header has the same placeholder under `__COOKCC__`. The tool adds the
+`#include` of the output to the class's file when it is missing. Users write no placeholder file
+and no include, which is an improvement on Java.
 
 ## 6. Unknown-attribute warnings across compilers
 

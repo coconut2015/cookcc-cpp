@@ -30,9 +30,15 @@ namespace cookcc::codegen
      */
     std::string baseMarker (const std::string& base);
 
+    /** The start of the line that names the grammar class a generated header was written for. */
+    inline constexpr const char* CLASS_MARKER = "// cookcc-cpp class: ";
+    /** The start of the line that names the file of that class, relative to the header. */
+    inline constexpr const char* SOURCE_MARKER = "// cookcc-cpp source: ";
+
     /**
-     * The header to write before the first run: only the placeholder base class that the tool
-     * parses the grammar class with (under __COOKCC__), and an #error for the compiler.
+     * The stand-in for the generated header that the tool parses the grammar class with, given
+     * to libclang in memory: only the placeholder base class (under __COOKCC__), and an #error
+     * for a compiler.
      */
     std::string writeStub (const std::string& base);
 
@@ -40,10 +46,13 @@ namespace cookcc::codegen
      * Writes the generated header: the placeholder for the tool's own parse, then the CRTP base
      * class with the lexer tables and driver.
      *
-     * @param   source  the grammar header's name, for the comment at the top.
+     * @param   source  the file of the grammar class, relative to the header.
+     * @param   addedLine   the line of the grammar file where the tool adds an #include of the
+     *                      header after writing it, from 1; 0 if none. The lines the header
+     *                      names count it.
      * @return  the header, or an empty string if there were errors (in diags).
      */
     std::string writeHeader (const model::Grammar& g, const xtx::Document& xtx,
                              const xcc::XccDocument& xcc, const std::string& source,
-                             Diagnostics& diags);
+                             Diagnostics& diags, unsigned addedLine = 0);
 }

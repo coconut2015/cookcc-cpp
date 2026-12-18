@@ -19,32 +19,38 @@
 #include "cookcc/xtx.hpp"
 #include "model/diagnostics.hpp"
 #include "model/grammar.hpp"
+#include "output/include.hpp"
 #include "reader/libclang.hpp"
 #include "reader/reader.hpp"
 #include "version.hpp"
 #include "xcc/writer.hpp"
 
+#include <cerrno>
 #include <cstdio>
+#include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <unistd.h>
 #include <vector>
 
 namespace
 {
     const char* const USAGE =
-        "Usage: cookcc-cpp [options] -o <output> <grammar header> [compiler flags]\n"
+        "Usage: cookcc-cpp [options] <grammar file> [compiler flags]\n"
         "                  [-- compiler flags]\n"
         "\n"
         "Reads a C++ class whose members carry [[cookcc::...]] tags, runs CookCC to compute\n"
         "the lexer and parser tables, and writes a header-only lexer and parser.\n"
         "\n"
         "Options:\n"
-        "  -o <file>      The header to write. The grammar class names its base class\n"
-        "                 with [[cookcc::option (base = Name)]], includes this file and\n"
-        "                 derives from Name<Class>. If the file does not exist yet, a\n"
-        "                 stand-in is written first, so that the class can be parsed.\n"
+        "  -o <file>      The header to write, instead of the grammar's\n"
+        "                 [[cookcc::option (output = \"<file>\")]]. The grammar class names\n"
+        "                 its base with [[cookcc::option (base = Name)]] and derives from\n"
+        "                 Name<Class>. If the grammar file does not include the header,\n"
+        "                 an #include is added to it.\n"
         "  --lexer-table <full|ecs|compressed>\n"
         "                 Use this lexer table format instead of the grammar's.\n"
         "  --help         Print this help message.\n"
@@ -117,6 +123,33 @@ namespace
             }
         }
         return writeFile (name, text) ? "" : "cannot write '" + name + "'";
+    }
+
+    // Writes text over the file through a temporary file, keeping the file's permissions.
+    std::string
+    replaceFile (const std::string& name, const std::string& text)
+    {
+        namespace fs = std::filesystem;
+        if (::access (name.c_str (), W_OK) != 0)
+        {
+            return std::strerror (errno);
+        }
+        std::string temp = name + ".cookcc-tmp";
+        if (!writeFile (temp, text))
+        {
+            std::error_code ec;
+            fs::remove (temp, ec);
+            return "cannot write '" + temp + "'";
+        }
+        std::error_code ec;
+        fs::permissions (temp, fs::status (name).permissions (), ec);
+        fs::rename (temp, name, ec);
+        if (ec)
+        {
+            fs::remove (temp, ec);
+            return ec.message ();
+        }
+        return "";
     }
 
     bool
@@ -242,10 +275,6 @@ main (int argc, char** argv)
     {
         return usageError ("no grammar header");
     }
-    if (dump == Dump::None && output.empty ())
-    {
-        return usageError ("no output file: give -o <file>");
-    }
 
     std::string versionError = cookcc::checkLibclangVersion (cookcc::libclangVersion ());
     if (!versionError.empty ())
@@ -264,28 +293,92 @@ main (int argc, char** argv)
         return 1;
     };
 
-    if (dump == Dump::None)
+    // The output, relative to the grammar file unless -o names it. The grammar file includes
+    // it, but it may not exist yet, and an old one may not match the grammar: the parse gets a
+    // stand-in in memory, and -include of it when the grammar file does not include it yet.
+    namespace fs = std::filesystem;
+    cookcc::reader::EarlyOptions early = cookcc::reader::findEarlyOptions (header, clangArgs);
+    fs::path headerDir = fs::absolute (fs::path (header)).lexically_normal ().parent_path ();
+    fs::path outPath;
+    if (!output.empty ())
     {
-        // the grammar includes the output; without it, the class cannot be parsed
-        std::string base = cookcc::reader::findBaseOption (header, clangArgs);
-        std::string old;
-        if (!base.empty () &&
-            (!readFile (output, old) ||
-             old.find (cookcc::codegen::baseMarker (base) + "\n") == std::string::npos))
+        outPath = fs::absolute (fs::path (output)).lexically_normal ();
+    }
+    else if (!early.output.empty ())
+    {
+        outPath = (headerDir / fs::path (early.output)).lexically_normal ();
+    }
+    if (dump == Dump::None && outPath.empty ())
+    {
+        std::fprintf (stderr,
+                      "cookcc-cpp: error: no output file: name it with [[cookcc::option (output "
+                      "= \"<file>\")]] on the grammar class, or with -o <file>\n");
+        return 1;
+    }
+    std::string source;
+    if (!readFile (header, source))
+    {
+        std::fprintf (stderr, "cookcc-cpp: error: cannot read '%s'\n", header.c_str ());
+        return 1;
+    }
+    bool included =
+        !outPath.empty () && cookcc::output::includes (source, outPath.filename ().string ());
+    std::vector<std::pair<std::string, std::string>> unsaved;
+    if (!outPath.empty () && !early.base.empty ())
+    {
+        // clang names an included file after the includer: give it both names
+        std::string stub = cookcc::codegen::writeStub (early.base);
+        unsaved.emplace_back (outPath.string (), stub);
+        fs::path headerParent = fs::path (header).parent_path ();
+        fs::path relative = (headerParent.empty () ? fs::path (".") : headerParent) /
+                            outPath.lexically_relative (headerDir);
+        if (relative.lexically_normal () != outPath)
         {
-            std::string error = updateFile (output, cookcc::codegen::writeStub (base));
-            if (!error.empty ())
-            {
-                std::fprintf (stderr, "cookcc-cpp: error: %s\n", error.c_str ());
-                return 1;
-            }
+            unsaved.emplace_back (relative.string (), stub);
+        }
+        if (!included)
+        {
+            clangArgs.push_back ("-include");
+            clangArgs.push_back (outPath.string ());
         }
     }
 
     cookcc::model::Grammar grammar;
-    if (!cookcc::reader::readGrammar (header, clangArgs, grammar, diags))
+    if (!cookcc::reader::readGrammar (header, clangArgs, grammar, diags, unsaved))
     {
         return fail ();
+    }
+
+    // an output written for another class is not replaced: grammar classes get copied
+    std::string sourceName = fs::absolute (fs::path (header))
+                                 .lexically_normal ()
+                                 .lexically_relative (outPath.parent_path ())
+                                 .generic_string ();
+    std::string outName = outPath.empty () ? "" : outPath.filename ().string ();
+    std::string old;
+    if (dump == Dump::None && readFile (outPath.string (), old))
+    {
+        if (old.find ("\n// cookcc-cpp base: ") == std::string::npos)
+        {
+            diags.error (grammar.pos, "'" + outPath.string () +
+                                          "' exists and was not written by cookcc-cpp; it is "
+                                          "not replaced");
+            return fail ();
+        }
+        std::string oldClass = cookcc::output::markerValue (old, cookcc::codegen::CLASS_MARKER);
+        std::string oldSource = cookcc::output::markerValue (old, cookcc::codegen::SOURCE_MARKER);
+        if (!oldClass.empty () && oldClass != grammar.qualifiedName)
+        {
+            diags.error (grammar.pos, "'" + outName + "' was generated for class '" + oldClass +
+                                          "' from " + oldSource +
+                                          "; two grammar classes cannot share one output");
+            return fail ();
+        }
+        if (!oldSource.empty () && oldSource != sourceName)
+        {
+            diags.warning (grammar.pos, "'" + outName + "' was generated from " + oldSource +
+                                            ", now from " + sourceName);
+        }
     }
     if (!lexerTable.empty ())
     {
@@ -358,16 +451,40 @@ main (int argc, char** argv)
         std::fputs ("cookcc-cpp: warning: the parser is not generated yet; only the lexer is\n",
                     stderr);
     }
-    std::string text = cookcc::codegen::writeHeader (grammar, xtx, xcc, header, diags);
+    // the #include is added last, so that the lines of the messages still match the grammar
+    // file; the header counts it already
+    std::string includePath = outPath.lexically_relative (headerDir).generic_string ();
+    cookcc::output::AddedInclude added;
+    if (!included)
+    {
+        added = cookcc::output::addInclude (source, includePath, grammar.topLevelPos.line);
+    }
+    std::string text =
+        cookcc::codegen::writeHeader (grammar, xtx, xcc, sourceName, diags, added.line);
     if (text.empty ())
     {
         return fail ();
     }
-    error = updateFile (output, text);
+    error = updateFile (outPath.string (), text);
     if (!error.empty ())
     {
         std::fprintf (stderr, "cookcc-cpp: error: %s\n", error.c_str ());
         return 1;
+    }
+
+    if (!included)
+    {
+        const std::string& path = includePath;
+        cookcc::SourcePos pos{header, added.line, 1};
+        error = replaceFile (header, added.text);
+        if (!error.empty ())
+        {
+            diags.error (pos, "cannot add #include \"" + path + "\" here: " + error +
+                                  "; add it yourself");
+            return fail ();
+        }
+        diags.note (pos, "added #include \"" + path + "\"");
+        diags.print (stderr);
     }
     return 0;
 }

@@ -1,5 +1,10 @@
 # CookCC C++ front end
 
+[![CI](https://github.com/coconut2015/cookcc-cpp/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/coconut2015/cookcc-cpp/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/coconut2015/cookcc-cpp/branch/master/graph/badge.svg)](https://codecov.io/gh/coconut2015/cookcc-cpp)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.cppreference.com/w/cpp/17)
+
 Write lexers and LALR(1) parsers for C++ the way [CookCC](https://github.com/coconut2015/cookcc)
 does for Java: patterns and grammar rules are tags on the member functions that act on them, so
 the grammar is ordinary C++ code.
@@ -53,12 +58,11 @@ the same grammar and input. `-DCOOKCC_TEST_CXXFLAGS=-stdlib=libc++` compiles the
 
 ## Usage
 
-The grammar class names its generated base class and derives from it:
+The grammar class names its generated base class and the header to write it to, and derives
+from the base:
 
 ```cpp
-#include "calc_lexer.hpp"   // written by cookcc-cpp
-
-class [[cookcc::option (base = CalcLexer)]] Calc : public CalcLexer<Calc>
+class [[cookcc::option (base = CalcLexer, output = "calc_lexer.hpp")]] Calc : public CalcLexer<Calc>
 {
 public:
     enum class [[cookcc::tokens]] Token { NUMBER, NAME };
@@ -72,11 +76,15 @@ public:
 ```
 
 ```sh
-cookcc-cpp -o calc_lexer.hpp --cookcc-jar cookcc.jar calc.hpp -I include -std=c++20
+cookcc-cpp --cookcc-jar cookcc.jar calc.hpp -I include -std=c++20
 ```
 
-The first run writes a stand-in `calc_lexer.hpp` before it parses `calc.hpp`, so the include
-resolves; then it writes the real header, a class template with the tables and the lexer. Call
+This writes `calc_lexer.hpp` next to `calc.hpp`, a class template with the tables and the lexer
+(`-o` names another file). If `calc.hpp` does not include it yet, the tool adds
+`#include "calc_lexer.hpp"` after its last `#include`, or right above the class when that one is
+in `#if`; move it as you like, since any `#include` that ends in `calc_lexer.hpp` counts. The
+header records the class it was written for, so two grammar classes cannot overwrite each
+other's header, and the tool never replaces a file it did not write. Call
 `setInput ()` with a `std::istream` or a `std::string_view` (for `std::cin`, call
 `std::ios::sync_with_stdio (false)` first, or it is read a char at a time), then `yyLex ()`, which returns
 CookCC's number of each token (`yyTokenValue (Token::NUMBER)`) and 0 at the end of the input;

@@ -172,13 +172,29 @@ Done 2026-12-18:
 
 Decided by the owner, 2026-12-18:
 
-- The generated base class is named by `[[cookcc::option (base = CalcBase)]]`, so the output file
-  can have any name (`-o`). The user includes that file and derives from `CalcBase<Calc>`. When the
-  file does not exist yet, the tool writes a stub first. The stub, and every generated header, holds
-  a placeholder base under `__COOKCC__`, so the tool's own parse never needs the real header and
-  never sees stale code. The placeholder is an empty class template. That is enough because the
-  reader skips function bodies (`CXTranslationUnit_SkipFunctionBodies`). Only a use outside a body,
-  such as a `decltype` in a return type, would need it to declare the members.
+- The generated base class is named by `[[cookcc::option (base = CalcBase)]]`, and the class
+  derives from `CalcBase<Calc>`. Every generated header holds a placeholder base under
+  `__COOKCC__`, so the tool's own parse never sees stale code. The placeholder is an empty class
+  template. That is enough because the reader skips function bodies
+  (`CXTranslationUnit_SkipFunctionBodies`). Only a use outside a body, such as a `decltype` in a
+  return type, would need it to declare the members.
+- Replaced the same day by the owner: the output file is named in the option as well,
+  `[[cookcc::option (base = CalcLexer, output = "calclexer.h")]]`, relative to the file that holds
+  the class; `-o` overrides it. A quick first parse that skips includes (`SingleFileParse`) reads
+  `base` and `output` before the output exists. The full parse gets the placeholder in memory
+  through libclang's unsaved files, so nothing is written before the header; when the class's file
+  does not include the output yet, the parse adds `-include <output>`.
+- An existing output records the grammar class (`// cookcc-cpp class: calc::Calc`) and its source
+  (`// cookcc-cpp source: calc.cpp`, relative to the output). Another class is an error at the class
+  and nothing is written, since copied grammar classes can point at the same output. Another source
+  is a warning, so moving a file never fails. A file cookcc-cpp did not write is an error.
+- The tool adds the `#include`: the check is on the text only (no preprocessor), and an include
+  counts when its last path component is the output's file name, also inside `#if`. If there is
+  none, one line `#include "calclexer.h"` (relative to the class's file) goes after the last
+  `#include` before the class, or right above the class (above its outermost namespace or
+  `extern` block) when that include is inside `#if`, or there is none. The header is written
+  first and the source last, keeping its line endings and BOM, through a temporary file; the tool
+  prints a note at the added line.
 - The lexer tests copy each CookCC test's `.input` and the Java lexer's `.output` from
   `tests/java/lexer` into `tests/lexer/<name>/`. The C++ lexer must print the same, and no javac is
   needed at test time.
@@ -198,7 +214,8 @@ libstdc++) and gcc 15, with `-Wall -Wextra -Werror` on the generated code.
 
 Done 2026-12-18, except the pre-multiplied table layout:
 
-- `cookcc-cpp -o <file>` writes the header. The parts that do not depend on the grammar
+- `cookcc-cpp` writes the header named by the `output` option, or `-o <file>`, and adds its
+  `#include` to the grammar file (`tests/output/`). The parts that do not depend on the grammar
   (`src/codegen/lexer_runtime.cpp`) follow CookCC's Java template and use `if constexpr` on the
   lexer's features. The tool emits the tables, with each element type picked from the array's
   `max`, plus `yyNext ()` for the table format and a `yyAction ()` switch that calls the actions.
@@ -219,6 +236,11 @@ Done 2026-12-18, except the pre-multiplied table layout:
   DESIGN.md section 9.
 - Not done: the pre-multiplied layout for `ecs` and `full` (cookcc PR 85). The tables are plain
   rows for now.
+- Open: before the first run, an `#include` of the output spelled through `-I`
+  (`#include <myproj/calc_lexer.h>`) does not find the stand-in, which is given only at the
+  output's path and next to the grammar file; clang says "file not found". A clearer message would
+  help.
+- Open: the `#include` check compares file names case-sensitively. Revisit for Windows in M6.
 
 ### M5. Parser code
 
