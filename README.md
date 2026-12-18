@@ -23,6 +23,20 @@ The tags have three planned spellings: C++17 attributes (shown above) first, C++
 tag members that the compiler checks, and C++26 annotations once Clang supports them.
 [FLEX.md](FLEX.md) compares the lexer with flex: what each has that the other lacks.
 
+## Building
+
+The tool needs CMake 3.20+, a C++20 compiler and libclang 22 (on Debian and Ubuntu,
+`libclang-22-dev` from [apt.llvm.org](https://apt.llvm.org)). Running CookCC also needs Java 8+.
+
+```sh
+cmake -S . -B build -G Ninja -DLIBCLANG_ROOT=/usr/lib/llvm-22
+cmake --build build
+ctest --test-dir build
+```
+
+`LIBCLANG_ROOT` can be left out when LLVM 22 is in `/usr/lib/llvm-22`. Source files follow
+[.clang-format](.clang-format), which carries CookCC's code style over to C++.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).

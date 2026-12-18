@@ -1,0 +1,57 @@
+# cookcc's CODE_STYLE.md, carried over to C++: 4 spaces, no tabs, braces on their own line,
+# a space before every opening parenthesis, about 100 columns.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+ColumnLimit: 100
+IndentWidth: 4
+ContinuationIndentWidth: 4
+UseTab: Never
+TabWidth: 4
+
+BreakBeforeBraces: Allman
+SpaceBeforeParens: Always
+SpaceAfterCStyleCast: false
+SpaceBeforeCpp11BracedList: false
+SpacesInContainerLiterals: false
+
+# a function's return type on its own line, in definitions only
+BreakAfterReturnType: AllDefinitions
+
+# always braces (CODE_STYLE.md: required on every change); clang-format adds them where missing
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortLambdasOnASingleLine: Inline
+
+# case labels one level inside the switch, statements one level further
+IndentCaseLabels: true
+
+# namespaces indent their contents, as the declarations in DESIGN.md do
+NamespaceIndentation: All
+FixNamespaceComments: false
+
+AccessModifierOffset: -4
+PointerAlignment: Left
+ReferenceAlignment: Left
+BinPackArguments: true
+BinPackParameters: true
+AlignAfterOpenBracket: Align
+AlignOperands: Align
+BreakConstructorInitializers: BeforeComma
+
+# include groups: the file's own header, project headers, then system headers
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^"'
+    Priority: 1
+  - Regex: '^<clang-c/'
+    Priority: 2
+  - Regex: '^<doctest'
+    Priority: 2
+  - Regex: '^<'
+    Priority: 3

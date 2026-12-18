@@ -1,6 +1,7 @@
 # cookcc-cpp: implementation plan
 
-Status: decisions made (section 2) and M0 done ([SPIKES.md](SPIKES.md)), 2026-12-18; M1 is next.
+Status: decisions made (section 2) and M0 done ([SPIKES.md](SPIKES.md)); M1 built and tested in
+WSL, waiting for CI, 2026-12-18.
 [DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
 how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
@@ -192,7 +193,8 @@ Done when: the example builds on all three platforms in CI, and the owner says t
 ## 7. Working rules
 
 - Code style follows cookcc's CODE_STYLE.md where it fits C++ (4 spaces, braces on their own line, a
-  space before `(`), with the Apache 2.0 header on new files. To settle in M1: a `.clang-format`
-  that matches it.
+  space before `(`, always braces), with the Apache 2.0 header (`Copyright (c) <year>, Heng Yuan`)
+  on new files. [.clang-format](.clang-format) encodes it; run `clang-format-22 -i` on changed C++
+  files. Shell scripts indent with tabs, as in cookcc.
 - Commits and pushes go straight to master (owner, 2026-12-17), without `Claude-Session:` lines.
 - CookCC changes that the tool needs (new XTX data, fixes) are PRs in cookcc, following cookcc's rules.

@@ -1,0 +1,117 @@
+# Builds the CookCC jar at a pinned commit, then builds cookcc-cpp against libclang 22 with clang
+# and gcc and runs its tests.
+#
+# To move to a newer CookCC, change COOKCC_COMMIT; the jar is cached per commit.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # coconut2015/cookcc master with -lang xtx (PR 122)
+  COOKCC_COMMIT: 2ab49f147bae27a572545d1ac286f612f39187c3
+  LLVM_VERSION: '22'
+
+jobs:
+  cookcc:
+    name: CookCC jar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore the jar
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: cookcc-jar
+          key: cookcc-jar-${{ env.COOKCC_COMMIT }}
+
+      - name: Check out CookCC
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: coconut2015/cookcc
+          ref: ${{ env.COOKCC_COMMIT }}
+          path: cookcc
+
+      - name: Set up JDK 8
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+          cache-dependency-path: cookcc/**/pom.xml
+
+      - name: Build the jar
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          bash cookcc/make.sh package --skip-tests -B
+          mkdir -p cookcc-jar
+          cp cookcc/dist/cookcc-1.0.0-SNAPSHOT.jar cookcc-jar/cookcc.jar
+
+      - name: Upload the jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: cookcc-jar
+          path: cookcc-jar/cookcc.jar
+          if-no-files-found: error
+
+  build:
+    name: Build and test (${{ matrix.name }})
+    needs: cookcc
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: clang
+            cxx: clang++-22
+          - name: gcc
+            cxx: g++
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Install LLVM ${{ env.LLVM_VERSION }} and Ninja
+        run: |
+          wget -q https://apt.llvm.org/llvm.sh
+          sudo bash llvm.sh "$LLVM_VERSION"
+          sudo apt-get install -y "libclang-$LLVM_VERSION-dev" ninja-build
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Download the CookCC jar
+        uses: actions/download-artifact@v8
+        with:
+          name: cookcc-jar
+          path: cookcc-jar
+
+      - name: Check the CookCC jar
+        run: |
+          echo "COOKCC_JAR=$GITHUB_WORKSPACE/cookcc-jar/cookcc.jar" >> "$GITHUB_ENV"
+          java -jar cookcc-jar/cookcc.jar -help 2>&1 | tee cookcc-help.txt
+          grep -q xtx cookcc-help.txt
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCOOKCC_WERROR=ON
+          -DLIBCLANG_ROOT=/usr/lib/llvm-${{ env.LLVM_VERSION }}
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

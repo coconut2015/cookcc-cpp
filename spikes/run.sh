@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright 2026 Heng Yuan
+# Copyright (c) 2026, Heng Yuan
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ cd "$(dirname "$0")"
 LLVM=${LLVM:-/usr/lib/llvm-22}
 mkdir -p out
 clang++-22 -std=c++20 -Wall -Wextra -O0 -g -I"$LLVM/include" scan.cpp -o out/scan \
-    -L"$LLVM/lib" -lclang -Wl,-rpath,"$LLVM/lib"
+	-L"$LLVM/lib" -lclang -Wl,-rpath,"$LLVM/lib"
 out/scan placement.hpp > out/placement.txt
 out/scan --types types.hpp > out/types.txt
 out/scan macros.hpp > out/macros.txt
@@ -27,7 +27,7 @@ out/scan macros.hpp > out/macros.txt
 clang++-22 -std=c++17 -Wall -Wextra -Werror crtp.cpp -o out/crtp && out/crtp
 g++-15 -std=c++17 -Wall -Wextra -Werror crtp.cpp -o out/crtp && out/crtp
 if clang++-22 -std=c++17 -DAT_CLASS_SCOPE crtp.cpp -o out/crtp 2> /dev/null; then
-    echo "unexpected: AT_CLASS_SCOPE compiled"
-    exit 1
+	echo "unexpected: AT_CLASS_SCOPE compiled"
+	exit 1
 fi
 echo done
