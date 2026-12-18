@@ -1,12 +1,12 @@
 # cookcc-cpp: implementation plan
 
-Status: draft for review, 2026-12-18. [DESIGN.md](DESIGN.md) says what the tool is and why; this file
+Status: decisions made (section 2), 2026-12-17; M0 (spikes) is next. [DESIGN.md](DESIGN.md) says what the tool is and why; this file
 says in what order to build it and how to tell each step is done. Section numbers like "D5" refer to
 DESIGN.md.
 
 ## 1. Where things stand
 
-- **CookCC side is ready.** `-lang xtx` is on cookcc master (PR 122, 2026-12-18): `.xcc` takes `id`
+- **CookCC side is ready.** `-lang xtx` is on cookcc master (PR 122, 2026-12-17): `.xcc` takes `id`
   on patterns, rules and productions, `<action>` is optional, and the XTX output carries the tables,
   one case per pattern and one rule per production with their ids, and all warnings and errors with
   `id`, `offset` (pattern errors) and `line`. Format: cookcc `docs_src/output/xtx.rst` and `xtx.dtd`.
@@ -14,26 +14,26 @@ DESIGN.md.
 - **Machine.** WSL Ubuntu 26.04 on the MSI: LLVM/Clang 22.1.8 (`clang-22`, `libclang-22-dev`,
   libc++ 22), GCC 15.2, OpenJDK 8, Maven. Missing: CMake and Ninja
   (`sudo apt install -y cmake ninja-build`). The owner also has a Mac for checking Apple Clang.
-- **Spike result (2026-12-18).** With libclang 22, `[[cookcc::lex (...)]]` gives a
+- **Spike result (2026-12-17).** With libclang 22, `[[cookcc::lex (...)]]` gives a
   `-Wunknown-attributes` warning and is not in the AST, but the tokens are in `clang_tokenize`, just
   before the declaration: `[ [ cookcc :: lex ( "[0-9]+" ) ] ]`. That confirms the two-layer reader
   of D5.
 
-## 2. Decisions needed before coding
+## 2. Decisions
 
-Each has a recommendation; the owner decides.
+Decided by the owner, 2026-12-17.
 
-| # | Question (DESIGN.md) | Recommendation |
+| # | Question (DESIGN.md) | Decision |
 |---|---|---|
 | 1 | Tool language (D13 q11) | **C++20 on libclang's C API**, built with CMake. C++ contributors, no JNI, and the C API is stable across LLVM versions. |
-| 2 | Lowest Clang for the tool | Build and test with LLVM 22; accept any libclang that has the C API calls used (probably 17+). The tool parses with its own libclang, so new syntax needs a new enough one (D13 q6). |
+| 2 | Lowest Clang for the tool (D13 q6) | **libclang 22 only for now**: built and tested with LLVM 22. The tool parses with its own libclang, so new syntax needs a new enough one. A lower minimum can come later if users ask, with a CI job for it. |
 | 3 | C++ standard of the generated code | **C++17** (`std::variant`, `std::string_view`, `if constexpr`), so users need not move to C++20 to use it. |
-| 4 | Value type (D13 q3) | **`std::variant`** of the types the actions use, with typed `std::get`. |
+| 4 | Value type (D13 q3) | **`std::variant`** of the types the actions return and take (with `const` and references removed), with typed `std::get`. A user-supplied value type can come later. |
 | 5 | Option names (D13 q8) | **snake_case** (`lexer_table`), like the C++ standard library. |
 | 6 | Where grammars live (D13 q2) | **One class per grammar** in the first version, as in Java. |
 | 7 | Separate lexer and parser classes (D13 q5) | Later. First version: one class has both, or only one. |
 | 8 | Unit test library | **doctest**, one header vendored under `third_party/`, so the build needs nothing else. |
-| 9 | How the tool finds CookCC | `--cookcc <jar>`, else `COOKCC_JAR`, else next to the tool; Java from `JAVA_HOME`, else `java` on the PATH. |
+| 9 | How the tool finds CookCC | `--cookcc <jar>`, else the `COOKCC_JAR` environment variable, else next to the tool; Java from `JAVA_HOME`, else `java` on the PATH. `cookcc_generate` takes a `COOKCC_JAR` CMake cache variable and passes it as `--cookcc`. |
 
 ## 3. Scope of the first version (0.1)
 

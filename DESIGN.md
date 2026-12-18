@@ -2,7 +2,7 @@
 
 Status: design draft, 2026-12-17. Nothing is implemented yet; [PLAN.md](PLAN.md) gives the order of
 work. It depends on the XML Table Exchange (XTX) format of CookCC, which is on cookcc master since
-2026-12-18 (`-lang xtx`, https://github.com/coconut2015/cookcc/issues/93).
+2026-12-17 (`-lang xtx`, https://github.com/coconut2015/cookcc/issues/93).
 
 ## 1. Summary
 
@@ -530,7 +530,8 @@ The tool runs only when generating; the generated code needs nothing.
 | **C++26 route 2** (section 7) | No libclang at all | C++26 reflection only; two-step build |
 
 Either way, a JDK is needed to run the CookCC jar, as for C#, where the tool finds it through
-`JAVA_HOME`. Proposal: the tool in C++ on libclang (open question 11), route 2 later.
+`JAVA_HOME`. Proposal: the tool in C++ on libclang (open question 11), route 2 later. Decided: C++20 on
+libclang's C API, see [PLAN.md](PLAN.md) section 2.
 
 ### Build integration
 
@@ -559,7 +560,7 @@ dependency on the grammar header. Distributed so that `FetchContent` or `find_pa
 ## 12. Recommendation
 
 1. First spelling: `[[cookcc::...]]` attributes, read by libclang plus a token scan, with the flags
-   from section 6 applied by the CMake helper.
+   from section 6 applied by the CMake helper. Decided, see [PLAN.md](PLAN.md) section 2.
 2. Ship `cookcc.hpp` with the `COOKCC(...)` macro for users who cannot accept the warning flags, and
    as the path to C++26.
 3. Then the C++20 tag members (section 4): no warnings, compiler-checked token names, and no
@@ -572,23 +573,29 @@ dependency on the grammar header. Distributed so that `FetchContent` or `find_pa
 
 ## 13. Open questions
 
+Questions 2, 3, 5, 6, 8 and 11 were decided on 2026-12-17; [PLAN.md](PLAN.md) section 2 has the
+decisions.
+
 1. Can the token scan reliably find attributes that precede a declaration? Clang's source range for
    a declaration may not include leading attributes, so the scan needs a spike. Tags hidden behind
    macros cannot be found this way at all; is "no macros around tags" acceptable? (The C++20 tag
    members of section 4 avoid both problems.)
 2. Where do grammars live: one class per grammar (as in Java), or also free functions in a namespace?
+   **Decided:** one class per grammar.
 3. Value type: `std::variant` of the used types (proposed), `std::any`, or a user-supplied type?
+   **Decided:** `std::variant`; a user-supplied type may come later.
 4. Error recovery and `error` token semantics with move-only values on the stack.
 5. Separate lexer and parser classes sharing a token enum (Java's `tokenClass`): how is the shared
-   enum found, by attribute on the enum in another header?
+   enum found, by attribute on the enum in another header? **Decided:** not in the first version.
 6. Which Clang version does the tool need, and does it matter if it is older than the user's
-   compiler (new syntax it cannot parse)?
+   compiler (new syntax it cannot parse)? **Decided:** libclang 22 for now.
 7. Is a pure C target (structured comments on functions, a C output) worth considering, or C++ only?
 8. Naming: snake_case options (`lexer_table`) to fit C++, or the Java names (`lexerTable`) for one
-   vocabulary across languages?
+   vocabulary across languages? **Decided:** snake_case.
 9. With UTF-8 input, do `yyLength ()`, `yyLess (n)` and columns count bytes or characters?
 10. UTF-16 input: convert to UTF-8 in the input layer, or leave it to the user?
-11. Tool language: C++ on libclang (proposed) or Java on the Bytedeco presets?
+11. Tool language: C++ on libclang (proposed) or Java on the Bytedeco presets? **Decided:** C++20 on
+    libclang's C API.
 
 ## Sources
 
