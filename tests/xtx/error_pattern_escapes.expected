@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_pattern_escapes.hpp:7:28: error: pattern: \t\t[ab, Unexpected end of input.
+1 error.

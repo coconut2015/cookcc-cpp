@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+cookcc-cpp: error: CookCC failed (exit code 1):
+Error: Invalid or corrupt jarfile error_bad_jar.hpp

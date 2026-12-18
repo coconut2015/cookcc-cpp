@@ -1,0 +1,24 @@
+exit 0
+--- stdout
+xtx version=1
+token NUMBER=256
+parser table=compressed recovery=true parseerror=true ignore=false capture=false
+  stats cases=3 maxterminal=256 nonterminals=2 reducereduce=0 rules=3 shiftreduce=1 states=5 usedterminals=5
+  rule 2 r0 warning_conflict.hpp:11:15 add: expr -> expr '+' expr
+  rule 3 r1 warning_conflict.hpp:14:15 number: expr -> NUMBER
+  array ecs size=257 min=0 max=4
+  array reverse size=7 min=1 max=258
+  array rules size=4 min=0 max=3
+  array lhs size=4 min=0 max=6
+  array base size=12 min=0 max=9
+  array next size=11 min=-3 max=4
+  array check size=11 min=0 max=11
+  array default size=6 min=0 max=5
+--- stderr
+warning_conflict.hpp:11:15: warning: shift/reduce conflict on '+', resolved as a shift
+	shift:  expr : expr . '+' expr  (warning_conflict.hpp:11:15)
+	reduce: expr : expr '+' expr .  (warning_conflict.hpp:11:15)
+	example with two meanings: expr '+' expr . '+' expr
+		shift:  expr '+' [expr: expr . '+' expr]
+		reduce: [expr: expr '+' expr .] '+' expr
+	hint: declare the precedence and associativity of '+'

@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_non_ascii.hpp:6:24: error: characters outside ASCII cannot be used in a pattern yet; match their UTF-8 bytes with pattern escapes such as \xC3\xA9
+1 error.

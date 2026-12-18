@@ -13,11 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "cookcc/mapping.hpp"
+#include "cookcc/runner.hpp"
+#include "cookcc/xtx.hpp"
 #include "model/diagnostics.hpp"
 #include "model/grammar.hpp"
 #include "reader/libclang.hpp"
 #include "reader/reader.hpp"
 #include "version.hpp"
+#include "xcc/writer.hpp"
 
 #include <cstdio>
 #include <string>
@@ -36,6 +40,11 @@ namespace
         "  --help         Print this help message.\n"
         "  --version      Print the version of cookcc-cpp and of the libclang it uses.\n"
         "  --dump-model   Print the grammar read from the header, and stop.\n"
+        "  --dump-xcc     Print the grammar as CookCC's .xcc input, and stop.\n"
+        "  --dump-xtx     Run CookCC, print the tables it computed, and stop.\n"
+        "  --cookcc-jar <file>\n"
+        "                 The CookCC jar (1.0.0 or newer). Without it, the COOKCC_JAR\n"
+        "                 environment variable. Java comes from JAVA_HOME, else the PATH.\n"
         "\n"
         "Compiler flags, used to parse the header: -I<dir>, -D<macro>[=value], -U<macro>,\n"
         "-std=<standard>, -isystem <dir>, -iquote <dir>, -include <file>. Anything after\n"
@@ -74,7 +83,15 @@ main (int argc, char** argv)
 
     std::string header;
     std::vector<std::string> clangArgs;
-    bool dumpModel = false;
+    enum class Dump
+    {
+        None,
+        Model,
+        Xcc,
+        Xtx
+    };
+    Dump dump = Dump::None;
+    std::string jarOption;
     for (int i = 1; i < argc; ++i)
     {
         std::string_view arg = argv[i];
@@ -90,7 +107,23 @@ main (int argc, char** argv)
         }
         if (arg == "--dump-model")
         {
-            dumpModel = true;
+            dump = Dump::Model;
+        }
+        else if (arg == "--dump-xcc")
+        {
+            dump = Dump::Xcc;
+        }
+        else if (arg == "--dump-xtx")
+        {
+            dump = Dump::Xtx;
+        }
+        else if (arg == "--cookcc-jar")
+        {
+            if (i + 1 >= argc)
+            {
+                return usageError ("missing file after '--cookcc-jar'");
+            }
+            jarOption = argv[++i];
         }
         else if (arg == "--")
         {
@@ -141,22 +174,73 @@ main (int argc, char** argv)
     }
 
     cookcc::Diagnostics diags;
-    cookcc::model::Grammar grammar;
-    bool ok = cookcc::reader::readGrammar (header, clangArgs, grammar, diags);
-    diags.sort ();
-    diags.print (stderr);
-    if (!ok)
+    auto fail = [&diags] ()
     {
+        diags.sort ();
+        diags.print (stderr);
         std::fprintf (stderr, "%u error%s.\n", diags.errorCount (),
                       diags.errorCount () == 1 ? "" : "s");
         return 1;
-    }
-    if (dumpModel)
+    };
+
+    cookcc::model::Grammar grammar;
+    if (!cookcc::reader::readGrammar (header, clangArgs, grammar, diags))
     {
+        return fail ();
+    }
+    if (dump == Dump::Model)
+    {
+        diags.print (stderr);
         std::fputs (cookcc::model::dump (grammar).c_str (), stdout);
         return 0;
     }
-    std::fputs ("cookcc-cpp: error: generating code is not implemented yet; use --dump-model\n",
+
+    cookcc::xcc::XccDocument xcc;
+    if (!cookcc::xcc::writeXcc (grammar, xcc, diags))
+    {
+        return fail ();
+    }
+    if (dump == Dump::Xcc)
+    {
+        diags.print (stderr);
+        std::fputs (xcc.text.c_str (), stdout);
+        return 0;
+    }
+
+    std::string jar;
+    std::string error = cookcc::runner::findJar (jarOption, jar);
+    std::string xtxText;
+    if (error.empty ())
+    {
+        error = cookcc::runner::run (jar, xcc.text, xtxText);
+    }
+    cookcc::xtx::Document xtx;
+    if (error.empty ())
+    {
+        error = cookcc::xtx::read (xtxText, xtx);
+        if (!error.empty ())
+        {
+            error = "cannot read CookCC's XTX: " + error;
+        }
+    }
+    if (!error.empty ())
+    {
+        std::fprintf (stderr, "cookcc-cpp: error: %s\n", error.c_str ());
+        return 1;
+    }
+    cookcc::mapping::reportMessages (xtx, grammar, xcc, diags);
+    if (diags.hasErrors () || !cookcc::mapping::checkIds (xtx, grammar, xcc, diags))
+    {
+        return fail ();
+    }
+    diags.sort ();
+    diags.print (stderr);
+    if (dump == Dump::Xtx)
+    {
+        std::fputs (cookcc::mapping::dump (xtx, grammar, xcc).c_str (), stdout);
+        return 0;
+    }
+    std::fputs ("cookcc-cpp: error: generating code is not implemented yet; use --dump-xtx\n",
                 stderr);
     return 1;
 }

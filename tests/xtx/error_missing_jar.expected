@@ -1,0 +1,4 @@
+exit 1
+--- stdout
+--- stderr
+cookcc-cpp: error: the CookCC jar 'no-such-cookcc.jar' (from --cookcc-jar) does not exist

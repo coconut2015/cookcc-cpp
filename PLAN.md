@@ -1,7 +1,8 @@
 # cookcc-cpp: implementation plan
 
-Status: decisions made (section 2), M0 done ([SPIKES.md](SPIKES.md)), M1 done (CI green) and M2
-done (`--dump-model`, golden tests in `tests/grammar/`), 2026-12-18; M3 is next.
+Status: decisions made (section 2), M0 done ([SPIKES.md](SPIKES.md)), M1 done (CI green), M2 done
+(`--dump-model`, golden tests in `tests/grammar/`) and M3 done (`--dump-xcc`, `--dump-xtx`, golden
+tests in `tests/xtx/`), 2026-12-18; M4 is next.
 [DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
 how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
@@ -150,6 +151,21 @@ canonical type, since its sugar can name a member typedef of another class.
 
 Done when: errors in CookCC's tables show at the right C++ column, and a good grammar gives a parsed
 XTX model.
+
+Done 2026-12-18:
+
+- The `.xcc` ids are `l<n>` (lex), `r<n>` (rule), `s<n>` (shortcut) and `t<n>` (token group); a
+  comment before each element gives the C++ place, and a message without an id is matched by its
+  `.xcc` line. "(line N)" in CookCC's text (conflicts) becomes the C++ place.
+- Control characters in a pattern (from `"\t"` in an ordinary string) are written as pattern
+  escapes, since CookCC refuses a real new line in a character class; offsets are mapped back
+  through them. Characters outside ASCII in a pattern are an error until the UTF-8 question of
+  DESIGN.md section 9 is settled.
+- CookCC runs as `java -jar` through `/bin/sh`, so this part is POSIX only; Windows comes with M6.
+- The tests that run CookCC need the jar: `-DCOOKCC_JAR=<jar>`, or `COOKCC_JAR` in the environment
+  when configuring. Without it they are left out with a warning.
+- CookCC gaps found, for cookcc: "Missing production for non-terminal" has no id or line, so it is
+  shown at the class; the incomplete-state warning reads "Following states have do not have".
 
 ### M4. Lexer code
 

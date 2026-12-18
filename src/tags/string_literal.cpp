@@ -66,12 +66,19 @@ namespace cookcc::tags
     }
 
     std::string
-    decodeStringLiteral (std::string_view s, std::string& out)
+    decodeStringLiteral (std::string_view s, std::string& out, std::vector<std::size_t>* offsets)
     {
         out.clear ();
+        if (offsets)
+        {
+            offsets->clear ();
+        }
+        // the offset in the original spelling of s[0]
+        std::size_t base = 0;
         if (s.size () >= 2 && s[0] == 'u' && s[1] == '8')
         {
             s.remove_prefix (2);
+            base = 2;
         }
         else if (!s.empty () && (s[0] == 'L' || s[0] == 'u' || s[0] == 'U'))
         {
@@ -94,6 +101,13 @@ namespace cookcc::tags
                 return "a string literal cannot have a suffix";
             }
             out = std::string (s.substr (open + 1, s.size () - open - 1 - closing.size ()));
+            if (offsets)
+            {
+                for (std::size_t i = 0; i <= out.size (); ++i)
+                {
+                    offsets->push_back (base + open + 1 + i);
+                }
+            }
             return "";
         }
 
@@ -106,12 +120,19 @@ namespace cookcc::tags
             return "a string literal cannot have a suffix";
         }
         s = s.substr (1, s.size () - 2);
+        base += 1;
         for (std::size_t i = 0; i < s.size (); ++i)
         {
             char c = s[i];
+            std::size_t start = i;
+            std::size_t before = out.size ();
             if (c != '\\')
             {
                 out += c;
+                if (offsets)
+                {
+                    offsets->push_back (base + start);
+                }
                 continue;
             }
             if (++i >= s.size ())
@@ -202,7 +223,54 @@ namespace cookcc::tags
                     }
                     return std::string ("unknown escape sequence '\\") + c + "'";
             }
+            if (offsets)
+            {
+                // a \u escape can give several bytes, all at the escape
+                offsets->insert (offsets->end (), out.size () - before, base + start);
+            }
+        }
+        if (offsets)
+        {
+            offsets->push_back (base + s.size ());
         }
         return "";
+    }
+
+    SourcePos
+    positionInString (const model::StringValue& value, std::size_t offset)
+    {
+        std::size_t done = 0;
+        for (std::size_t p = 0; p < value.pieces.size (); ++p)
+        {
+            const model::StringPiece& piece = value.pieces[p];
+            std::string text;
+            std::vector<std::size_t> offsets;
+            if (!decodeStringLiteral (piece.spelling, text, &offsets).empty ())
+            {
+                return piece.pos;
+            }
+            bool last = p + 1 == value.pieces.size ();
+            if (offset - done < text.size () || (last && offset - done == text.size ()))
+            {
+                std::size_t at = offsets[offset - done];
+                SourcePos pos = piece.pos;
+                for (std::size_t i = 0; i < at; ++i)
+                {
+                    if (piece.spelling[i] == '\n')
+                    {
+                        ++pos.line;
+                        pos.column = 1;
+                    }
+                    else
+                    {
+                        ++pos.column;
+                    }
+                }
+                pos.offset += (unsigned)at;
+                return pos;
+            }
+            done += text.size ();
+        }
+        return value.pos;
     }
 }

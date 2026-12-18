@@ -40,19 +40,26 @@ ctest --test-dir build
 `LIBCLANG_ROOT` can be left out when LLVM 22 is in `/usr/lib/llvm-22`. Source files follow
 [.clang-format](.clang-format), which carries CookCC's code style over to C++.
 
-The golden tests in `tests/grammar/` compare the tool's output on each header with its
-`.expected` file. After a deliberate change, `COOKCC_UPDATE_GOLDEN=1 ctest --test-dir build -R
-grammar` rewrites them; review the diff before committing. `-DCOOKCC_COVERAGE=ON` builds with
-`--coverage` for [gcovr](https://gcovr.com).
+The golden tests in `tests/grammar/` and `tests/xtx/` compare the tool's output on each header
+with its `.expected` file. Those in `tests/xtx/` run CookCC, so they need its jar: configure with
+`-DCOOKCC_JAR=<path to cookcc.jar>` or with `COOKCC_JAR` set. After a deliberate change,
+`COOKCC_UPDATE_GOLDEN=1 ctest --test-dir build -R "grammar|xtx"` rewrites them; review the diff
+before committing. `-DCOOKCC_COVERAGE=ON` builds with `--coverage` for
+[gcovr](https://gcovr.com).
 
 ## Usage
 
-Code generation is not written yet. For now the tool reads a grammar header and prints what it
-found, or the errors with their `file:line:column`:
+Code generation is not written yet. For now the tool reads a grammar header, runs CookCC on it and
+prints the tables, or the errors with their `file:line:column`:
 
 ```sh
-cookcc-cpp --dump-model calculator.hpp -I include -std=c++20
+cookcc-cpp --dump-xtx --cookcc-jar cookcc.jar calculator.hpp -I include -std=c++20
 ```
+
+`--dump-model` stops after reading the header and `--dump-xcc` prints the `.xcc` written for
+CookCC. The CookCC jar (1.0.0 or newer) comes from `--cookcc-jar` or the `COOKCC_JAR` environment
+variable, and Java from `JAVA_HOME` or the `PATH`. CookCC's errors and warnings are shown at the
+tags they are about; an error in a pattern is shown at its character in the C++ string.
 
 Compiler flags (`-I`, `-D`, `-U`, `-std=`, `-isystem`, `-iquote`, `-include`) go after the
 header, and anything after `--` is passed to Clang as is. The default standard is C++17.

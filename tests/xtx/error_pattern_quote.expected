@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_pattern_quote.hpp:7:27: error: pattern: ab"cd, Unexpected end of input.
+1 error.

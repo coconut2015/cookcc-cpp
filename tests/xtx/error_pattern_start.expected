@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_pattern_start.hpp:6:21: error: unknown name: nosuch.
+1 error.

@@ -109,9 +109,20 @@ namespace cookcc::tags
                                           std::size_t end, Diagnostics& diags);
 
     /**
-     * Decodes one C++ string literal (ordinary, u8 or raw) as the compiler would.
+     * Decodes one C++ string literal (ordinary, u8 or raw) as the compiler would. With offsets,
+     * also gives for each byte of out the offset in spelling where its character or escape
+     * sequence starts, followed by the offset of the closing quote (of ")delim\"" for a raw
+     * string).
      *
      * @return  an empty string on success, otherwise the error.
      */
-    std::string decodeStringLiteral (std::string_view spelling, std::string& out);
+    std::string decodeStringLiteral (std::string_view spelling, std::string& out,
+                                     std::vector<std::size_t>* offsets = nullptr);
+
+    /**
+     * Where the byte at offset in a string value's text was written in the source: the start of
+     * the character or escape sequence that gave it. An offset at the end of the text is the
+     * closing quote of the last piece. Raw strings may span lines.
+     */
+    SourcePos positionInString (const model::StringValue& value, std::size_t offset);
 }

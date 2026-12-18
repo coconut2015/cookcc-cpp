@@ -12,15 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# One golden test: runs cookcc-cpp --dump-model on a grammar header and compares the exit code,
-# the model and the messages with <name>.expected.
+# One golden test: runs cookcc-cpp --dump-<MODE> on a grammar header and compares the exit code,
+# the output and the messages with <name>.expected.
 #
-#   cmake -DTOOL=<cookcc-cpp> -DDIR=<tests/grammar> -DNAME=<name> -P run_golden.cmake
+#   cmake -DTOOL=<cookcc-cpp> -DDIR=<dir> -DNAME=<name> [-DMODE=model|xcc|xtx] [-DJAR=<jar>]
+#         -P run_golden.cmake
 #
-# A first line "// args: ..." in the header gives extra command line arguments. With
+# MODE defaults to model. JAR, the CookCC jar, is passed as COOKCC_JAR. A first line
+# "// args: ..." in the header gives extra command line arguments; a later --dump-* option there
+# wins over MODE. With
 # -DUPDATE=ON (or COOKCC_UPDATE_GOLDEN=1 in the environment), the .expected file is rewritten
 # instead; review the change before committing it.
 
+if (NOT MODE)
+    set (MODE model)
+endif ()
+if (JAR)
+    set (ENV{COOKCC_JAR} "${JAR}")
+endif ()
 set (header "${NAME}.hpp")
 set (expected_file "${DIR}/${NAME}.expected")
 
@@ -31,7 +40,7 @@ if (first_line MATCHES "^// args: (.*)$")
 endif ()
 
 execute_process (
-    COMMAND "${TOOL}" --dump-model ${header} ${extra_args}
+    COMMAND "${TOOL}" --dump-${MODE} ${header} ${extra_args}
     WORKING_DIRECTORY "${DIR}"
     RESULT_VARIABLE exit_code
     OUTPUT_VARIABLE out

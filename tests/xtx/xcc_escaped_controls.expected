@@ -1,0 +1,25 @@
+exit 0
+--- stdout
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- written by cookcc-cpp from xcc_escaped_controls.hpp, class EscapedControls -->
+<cookcc>
+	<lexer table="compressed" linemode="false" warnbackup="false">
+		<!-- xcc_escaped_controls.hpp:9:15 tab -->
+		<rule id="l0">
+			<pattern>a\tb</pattern>
+		</rule>
+		<!-- xcc_escaped_controls.hpp:12:15 notNewLine -->
+		<rule id="l1">
+			<pattern>[^\n]+</pattern>
+		</rule>
+		<!-- xcc_escaped_controls.hpp:15:15 control -->
+		<rule id="l2">
+			<pattern>c\x01</pattern>
+		</rule>
+		<!-- xcc_escaped_controls.hpp:18:15 backslashThenTab -->
+		<rule id="l3">
+			<pattern>d\\\te</pattern>
+		</rule>
+	</lexer>
+</cookcc>
+--- stderr

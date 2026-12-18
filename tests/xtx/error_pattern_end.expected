@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_pattern_end.hpp:6:24: error: pattern: (ab, parse error.
+1 error.

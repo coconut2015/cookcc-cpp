@@ -1,0 +1,59 @@
+exit 0
+--- stdout
+xtx version=1
+token NUMBER=256
+token NAME=257
+token PRINT=258
+token SPACE=259
+token COMMENT=260
+token ADD=261
+token SUB=262
+token MUL=263
+token DIV=264
+token UMINUS=265
+lexer table=compressed unicode=false eob=true backup=true bol=false bolstates=false linemode=false yywrap=false position=false
+  stats cases=11 classes=19 eobcase=12 eof=256 maxsymbol=256 states=25
+  state INITIAL begin=0
+  state COMMENT begin=19
+  case 1 l0 calculator.hpp:18:15 number newline=false
+  case 2 l1 calculator.hpp:21:15 printKeyword newline=false
+  case 3 l2 calculator.hpp:24:15 name newline=false
+  case 4 l3 calculator.hpp:27:15 space newline=true
+  case 5 l4 calculator.hpp:30:15 startComment newline=false
+  case 10 l5 calculator.hpp:33:15 inComment newline=true
+  case 11 l6 calculator.hpp:36:15 endComment newline=false
+  case 6 l7 calculator.hpp:39:15 punctuation newline=false
+  case 7 l8 calculator.hpp:42:15 eof newline=false
+  case 8 internal=default newline=true
+  case 9 internal=eof newline=false
+  array accept size=25 min=0 max=12
+  array ecs size=257 min=0 max=18
+  array base size=28 min=0 max=54
+  array next size=56 min=0 max=24
+  array check size=56 min=0 max=27
+  array default size=28 min=1 max=27
+  array meta size=19 min=0 max=1
+  array nul size=25 min=0 max=20
+parser table=ecs recovery=true parseerror=true ignore=true capture=true
+  stats cases=14 maxterminal=265 nonterminals=5 reducereduce=0 rules=14 shiftreduce=0 states=26 usedterminals=16
+  rule 2 r0 calculator.hpp:45:15 program: program -> @1
+  rule 5 r1 calculator.hpp:49:15 print: stmt -> PRINT expr ';'
+  rule 6 r2 calculator.hpp:52:15 assign: stmt -> NAME '=' expr ';'
+  rule 7 r3 calculator.hpp:55:15 binary: expr -> expr ADD expr
+  rule 8 r4 calculator.hpp:56:15 binary: expr -> expr SUB expr
+  rule 9 r5 calculator.hpp:57:15 binary: expr -> expr MUL expr
+  rule 10 r6 calculator.hpp:58:15 binary: expr -> expr DIV expr
+  rule 11 r7 calculator.hpp:61:15 negate: expr -> SUB expr
+  rule 12 r8 calculator.hpp:64:15 value: expr -> '(' expr ')'
+  rule 13 r9 calculator.hpp:65:15 value: expr -> NUMBER
+  rule 14 r10 calculator.hpp:68:15 variable: expr -> NAME
+  rule 3 internal=*: @1 ->
+  rule 4 internal=*: @1 -> @1 stmt
+  array ecs size=266 min=0 max=15
+  array reverse size=21 min=1 max=270
+  array rules size=15 min=0 max=4
+  array lhs size=15 min=0 max=20
+  array next size=546 min=-14 max=25 rows=26 columns=21
+--- stderr
+calculator.hpp:6:94: warning: Following states have do not have patterns that cover all character sets:
+	[COMMENT, INITIAL]
