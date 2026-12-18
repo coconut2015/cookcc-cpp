@@ -314,11 +314,13 @@ So the front end works in two layers:
 1. **libclang for structure.** Find the class marked as a grammar, its methods, their return and
    parameter types (fully resolved through typedefs and templates), the token enum and its
    enumerators, and source locations for error messages.
-2. **Tokens for the tags.** For each method or enumerator, `clang_tokenize` the range just before the
-   declaration, find each `[[ cookcc :: name ( ... ) ]]`, and parse the balanced token list. Tokens
-   come pre-lexed by Clang, so raw strings, digraphs, comments and line splices are already handled.
-   Macros are the one gap: a tag produced by a macro expansion is invisible at the token level (open
-   question 1).
+2. **Tokens for the tags.** `clang_tokenize` the file once; for each method, class or enum, the tags
+   are the `[[ cookcc :: name ( ... ) ]]` groups between the start of its extent and its name (a
+   member declaration's extent includes its leading attributes), and for an enumerator the groups
+   right after its name. Parse each balanced token list. Tokens come pre-lexed by Clang, so raw
+   strings, digraphs, comments and line splices are already handled. Macros are the one gap: a tag
+   produced by a macro expansion is invisible at the token level, but the tool detects it and
+   reports it ([SPIKES.md](SPIKES.md), spike 3).
 
 A cheap way to remove the gap entirely is an opt-in header:
 
@@ -342,7 +344,10 @@ less natural than the attribute. It should be offered as an option, not as the m
 
 libclang must parse the file with the user's include paths, defines and `-std`. The tool takes a
 `compile_commands.json` (CMake and most build systems write one) or explicit `-I/-D/-std` options,
-then adds `-D__COOKCC__` and `-Wno-unknown-attributes`.
+then adds `-D__COOKCC__`, `-Wunknown-attributes` and `-Wno-error=unknown-attributes`, **after** the
+user's flags so that a `-Wno-unknown-attributes` or `-Werror` there cannot turn them off. It does not
+show those warnings: each one marks a `cookcc::` tag Clang parsed, so one that the token scan did not
+find is a tag written by a macro or put on an out-of-line definition (SPIKES.md, spike 3).
 
 ### The placeholder problem
 
@@ -463,6 +468,9 @@ Points worth noting:
   used and emit typed `get<>` calls. A mismatch between what a rule produces and what a consumer
   expects becomes a generation-time error instead of a runtime `ClassCastException`. This is where
   the full-type information from Clang pays for itself.
+- **Where the value type is named.** The sketch above puts `value_type` at class scope, which fails
+  when it names a type nested in the grammar class: the base is instantiated while `Derived` is
+  still incomplete. The value stack and its type live in `yyParse ()` instead (SPIKES.md, spike 2).
 - **Move semantics.** Values should be moved out of the parser stack into action parameters, so
   `std::unique_ptr` AST nodes work.
 - **Token text without copies.** `yyText ()` returns a `std::string_view` into the buffer, valid until
@@ -574,12 +582,15 @@ dependency on the grammar header. Distributed so that `FetchContent` or `find_pa
 ## 13. Open questions
 
 Questions 2, 3, 5, 6, 8 and 11 were decided on 2026-12-17; [PLAN.md](PLAN.md) section 2 has the
-decisions.
+decisions. Question 1 was answered by the M0 spikes and decided on 2026-12-18.
 
 1. Can the token scan reliably find attributes that precede a declaration? Clang's source range for
    a declaration may not include leading attributes, so the scan needs a spike. Tags hidden behind
    macros cannot be found this way at all; is "no macros around tags" acceptable? (The C++20 tag
-   members of section 4 avoid both problems.)
+   members of section 4 avoid both problems.) **Answered** by the M0 spikes ([SPIKES.md](SPIKES.md)):
+   yes, a member's extent includes its leading attributes, so the scan is reliable, and a tag from a
+   macro is always reported as an error, never missed. **Decided** by the owner (2026-12-18): no
+   macros around tags in 0.1. Users who need macros use the C++20 tag members of section 4.
 2. Where do grammars live: one class per grammar (as in Java), or also free functions in a namespace?
    **Decided:** one class per grammar.
 3. Value type: `std::variant` of the used types (proposed), `std::any`, or a user-supplied type?

@@ -1,8 +1,8 @@
 # cookcc-cpp: implementation plan
 
-Status: decisions made (section 2), 2026-12-17; M0 (spikes) is next. [DESIGN.md](DESIGN.md) says
-what the tool is and why; this file says in what order to build it and how to tell each step is done.
-Section numbers like "D5" refer to DESIGN.md.
+Status: decisions made (section 2) and M0 done ([SPIKES.md](SPIKES.md)), 2026-12-17; M1 is next.
+[DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
+how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
 ## 1. Where things stand
 
@@ -112,7 +112,14 @@ Done when: CI is green with an empty test suite plus one smoke test that loads l
 - Methods: return type and parameters give the action kind (void, int, value) as in Java.
 - Negative tests: unknown tag, missing pattern, `token =` naming no enumerator, `args` out of range,
   `args` count not matching the parameters, two token enums, tag on a non-method, tag hidden by a
-  macro.
+  macro (found both through macro expansions and through Clang's unknown-attribute warnings, see
+  SPIKES.md), a tag from a macro still reported when the user's flags have
+  `-Wno-unknown-attributes` (the tool adds `-Wunknown-attributes` after them), a tag on an
+  out-of-line definition ("cookcc tags go on the declaration inside the class"), a macro inside a
+  tag's arguments, an action that is a template, a libclang parse error.
+- Placement tests from SPIKES.md spike 1: an enumerator tag with and without `= value`, the
+  `[[using cookcc: ...]]` prefix, two tags in one group, a tag after the method name, comments
+  between tag and method.
 
 Done when: golden tests turn C++ grammars into models and report every error above with
 `file:line:column`.
@@ -155,6 +162,8 @@ libstdc++) and gcc 15, with `-Wall -Wextra -Werror` on the generated code.
   `@Ignore`.
 - `std::variant` value stack with move-only values (`std::unique_ptr`) moved into actions;
   generation-time error when a rule's value type does not match what a consumer's parameter takes.
+  The variant and the stack are named inside `yyParse ()`, not at class scope, so types nested in
+  the grammar class work (SPIKES.md, spike 2); alternatives are merged by canonical type.
 - Default syntax error message and `yyGetExpectedTokens`, with readable token names.
 - Differential tests: the calculator and `tests/java/parser` grammars (calc, error, ext, book,
   tokenname) against the Java parsers' output.

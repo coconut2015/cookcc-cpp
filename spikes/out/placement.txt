@@ -1,0 +1,109 @@
+libclang: Ubuntu clang version 22.1.8 (++20260714015917+ca7933e47d3a-1~exp1~20260714135927.17)
+diag: placement.hpp:22:9: warning: unknown attribute 'cookcc::option' ignored  [expansion at 22:9, option -Wunknown-attributes]
+diag: placement.hpp:25:18: warning: unknown attribute 'cookcc::tokens' ignored  [expansion at 25:18, option -Wunknown-attributes]
+diag: placement.hpp:27:13: warning: unknown attribute 'cookcc::group' ignored  [expansion at 27:13, option -Wunknown-attributes]
+diag: placement.hpp:28:13: warning: unknown attribute 'cookcc::left' ignored  [expansion at 28:13, option -Wunknown-attributes]
+diag: placement.hpp:32:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 32:7, option -Wunknown-attributes]
+diag: placement.hpp:35:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 35:7, option -Wunknown-attributes]
+diag: placement.hpp:38:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 38:7, option -Wunknown-attributes]
+diag: placement.hpp:38:28: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 38:28, option -Wunknown-attributes]
+diag: placement.hpp:41:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 41:7, option -Wunknown-attributes]
+diag: placement.hpp:41:25: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 41:25, option -Wunknown-attributes]
+diag: placement.hpp:44:13: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 44:13, option -Wunknown-attributes]
+diag: placement.hpp:47:21: warning: unknown attribute 'cookcc::rule' ignored  [expansion at 47:21, option -Wunknown-attributes]
+diag: placement.hpp:50:18: warning: unknown attribute 'cookcc::rule' ignored  [expansion at 50:18, option -Wunknown-attributes]
+diag: placement.hpp:53:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 53:7, option -Wunknown-attributes]
+diag: placement.hpp:56:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 56:7, option -Wunknown-attributes]
+diag: placement.hpp:59:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 59:7, option -Wunknown-attributes]
+diag: placement.hpp:65:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 65:7, option -Wunknown-attributes]
+diag: placement.hpp:69:7: warning: unknown attribute 'cookcc::rule' ignored  [expansion at 69:7, option -Wunknown-attributes]
+diag: placement.hpp:72:22: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 72:22, option -Wunknown-attributes]
+diag: placement.hpp:74:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 74:7, option -Wunknown-attributes]
+diag: placement.hpp:76:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 76:7, option -Wunknown-attributes]
+diag: placement.hpp:77:36: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 77:36, option -Wunknown-attributes]
+diag: placement.hpp:79:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 79:7, option -Wunknown-attributes]
+diag: placement.hpp:79:43: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 79:43, option -Wunknown-attributes]
+diag: placement.hpp:82:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 82:7, option -Wunknown-attributes]
+diag: placement.hpp:86:3: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 86:3, option -Wunknown-attributes]
+tokens: 416, of them comments: 6
+ClassDecl Calc  extent 22:1-84:2  name at 22:47  hasAttrs=0
+    before: stopped at '{' 20:1
+    inside, before name: attr 22:7  [ [ cookcc :: option ( lexer_table = "ecs" ) ] ]
+EnumDecl Token  extent 25:5-30:6  name at 25:35  hasAttrs=0
+    before: stopped at ':' 24:7
+    inside, before name: attr 25:16  [ [ cookcc :: tokens ] ]
+EnumConstantDecl A  extent 27:9-27:10  name at 27:9  hasAttrs=0
+    before: stopped at '{' 26:5
+    after extent: attr 27:11  [ [ cookcc :: group ] ]
+EnumConstantDecl B  extent 27:30-27:31  name at 27:30  hasAttrs=0
+    before: stopped at ',' 27:28
+EnumConstantDecl C  extent 28:9-28:31  name at 28:9  hasAttrs=0
+    before: stopped at ',' 27:31
+    after name: attr 28:11  [ [ cookcc :: left ] ]
+EnumConstantDecl D  extent 29:9-29:10  name at 29:9  hasAttrs=0
+    before: stopped at ',' 28:31
+CXXMethod inlineMethod  extent 32:5-33:24  name at 33:9  hasAttrs=0
+    before: stopped at ';' 30:6
+    inside, before name: attr 32:5  [ [ cookcc :: lex ( R"([0-9]+)" , token = A ) ] ]
+CXXMethod declaredOnly  extent 35:5-36:25  name at 36:10  hasAttrs=0
+    before: stopped at '}' 33:37
+    inside, before name: attr 35:5  [ [ cookcc :: lex ( "x" ) ] ]
+CXXMethod repeated  extent 38:5-39:21  name at 39:10  hasAttrs=0
+    before: stopped at ';' 36:25
+    inside, before name: attr 38:5  [ [ cookcc :: lex ( "a" ) ] ]
+    inside, before name: attr 38:26  [ [ cookcc :: lex ( "b" ) ] ]
+CXXMethod commaList  extent 41:5-42:22  name at 42:10  hasAttrs=0
+    before: stopped at ';' 39:21
+    inside, before name: attr 41:5  [ [ cookcc :: lex ( "a" ) , cookcc :: lex ( "b" ) ] ]
+CXXMethod usingPrefix  extent 44:5-45:24  name at 45:10  hasAttrs=0
+    before: stopped at ';' 42:22
+    inside, before name: attr 44:5  [ [ using cookcc : lex ( "u" ) ] ]
+CXXMethod withNodiscard  extent 47:5-48:25  name at 48:9  hasAttrs=1
+    before: stopped at ';' 45:24
+    inside, before name: attr 47:5  [ [ nodiscard ] ]
+    inside, before name: attr 47:19  [ [ cookcc :: rule ( expr , "A" ) ] ]
+    attribute in AST: attribute(warn_unused_result)
+CXXMethod mixedGroup  extent 50:5-51:22  name at 51:9  hasAttrs=1
+    before: stopped at ';' 48:25
+    inside, before name: attr 50:5  [ [ nodiscard , cookcc :: rule ( expr , "B" ) ] ]
+    attribute in AST: attribute(warn_unused_result)
+CXXMethod staticMethod  extent 53:5-54:32  name at 54:17  hasAttrs=0
+    before: stopped at ';' 51:22
+    inside, before name: attr 53:5  [ [ cookcc :: lex ( "s" ) ] ]
+CXXMethod virtualMethod  extent 56:5-57:34  name at 57:18  hasAttrs=0
+    before: stopped at ';' 54:32
+    inside, before name: attr 56:5  [ [ cookcc :: lex ( "v" ) ] ]
+CXXMethod commentBetween  extent 59:5-62:27  name at 62:10  hasAttrs=0
+    before: stopped at ';' 57:34
+    inside, before name: attr 59:5  [ [ cookcc :: lex ( "c" ) ] ]
+CXXMethod docCommentBefore  extent 65:5-66:29  name at 66:10  hasAttrs=0
+    before: stopped at ';' 62:27
+    before: comment 64:5
+    inside, before name: attr 65:5  [ [ cookcc :: lex ( "d" ) ] ]
+FunctionTemplate templated  extent 68:5-70:22  name at 70:7  hasAttrs=0
+    before: stopped at ';' 66:29
+    inside, before name: attr 69:5  [ [ cookcc :: rule ( expr , "C" ) ] ]
+CXXMethod afterName  extent 72:5-72:43  name at 72:10  hasAttrs=0
+    before: stopped at ';' 70:22
+    after name: attr 72:20  [ [ cookcc :: lex ( "n" ) ] ]
+FieldDecl field  extent 74:5-74:35  name at 74:30  hasAttrs=0
+    before: stopped at ';' 72:43
+    inside, before name: attr 74:5  [ [ cookcc :: lex ( "y" ) ] ]
+CXXMethod prev1  extent 76:5-77:18  name at 77:10  hasAttrs=0
+    before: stopped at ';' 74:35
+    inside, before name: attr 76:5  [ [ cookcc :: lex ( "p" ) ] ]
+CXXMethod sameLine  extent 77:20-77:57  name at 77:25  hasAttrs=0
+    before: stopped at ';' 77:18
+    after name: attr 77:34  [ [ cookcc :: lex ( "q" ) ] ]
+CXXMethod prev2  extent 79:5-79:39  name at 79:31  hasAttrs=0
+    before: stopped at ';' 77:57
+    inside, before name: attr 79:5  [ [ cookcc :: lex ( "e" ) ] ]
+CXXMethod sameLine2  extent 79:41-79:79  name at 79:67  hasAttrs=0
+    before: stopped at ';' 79:39
+    inside, before name: attr 79:41  [ [ cookcc :: lex ( "f" ) ] ]
+CXXMethod afterAccess  extent 82:5-83:24  name at 83:10  hasAttrs=0
+    before: stopped at ':' 81:8
+    inside, before name: attr 82:5  [ [ cookcc :: lex ( "z" ) ] ]
+CXXMethod declaredOnly  extent 87:1-87:27  name at 87:12  hasAttrs=0
+    before: stopped at ';' 84:2
+    before: attr  86:1  [ [ cookcc :: lex ( "out" ) ] ]

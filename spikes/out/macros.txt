@@ -1,0 +1,33 @@
+libclang: Ubuntu clang version 22.1.8 (++20260714015917+ca7933e47d3a-1~exp1~20260714135927.17)
+diag: macros.hpp:19:18: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 29:5, option -Wunknown-attributes]
+diag: macros.hpp:19:18: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 32:5, option -Wunknown-attributes]
+diag: macros.hpp:19:18: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 32:5, option -Wunknown-attributes]
+diag: macros.hpp:35:17: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 35:17, option -Wunknown-attributes]
+diag: macros.hpp:38:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 38:7, option -Wunknown-attributes]
+diag: macros.hpp:41:7: warning: unknown attribute 'cookcc::lex' ignored  [expansion at 41:7, option -Wunknown-attributes]
+tokens: 147, of them comments: 2
+ClassDecl M  extent 26:1-46:2  name at 26:7  hasAttrs=0
+    before: stopped at '"[0-9]+"' 24:17
+CXXMethod viaMacro  extent 29:5-30:21  name at 30:10  hasAttrs=0
+    before: stopped at ':' 28:7
+    inside, before name: MACRO LEX  (definition has cookcc)
+CXXMethod nested  extent 32:5-33:19  name at 33:10  hasAttrs=0
+    before: stopped at ';' 30:21
+    inside, before name: MACRO TAGS  (definition has cookcc)
+CXXMethod unrelatedMacro  extent 35:5-36:26  name at 36:9  hasAttrs=1
+    before: stopped at ';' 33:19
+    inside, before name: attr 35:15  [ [ cookcc :: lex ( "y" ) ] ]
+    inside, before name: MACRO NODISCARD
+    attribute in AST: attribute(warn_unused_result)
+CXXMethod emptyMacro  extent 38:5-39:23  name at 39:10  hasAttrs=0
+    before: stopped at ';' 36:26
+    inside, before name: attr 38:5  [ [ cookcc :: lex ( "z" ) ] ]
+    inside, before name: MACRO EMPTY
+CXXMethod macroInsideTag  extent 41:5-42:27  name at 42:10  hasAttrs=0
+    before: stopped at ';' 39:23
+    inside, before name: attr 41:5  [ [ cookcc :: lex ( PATTERN ) ] ]
+    inside, before name: MACRO PATTERN
+CXXMethod annotated  extent 44:5-45:21  name at 45:9  hasAttrs=1
+    before: stopped at ';' 42:27
+    inside, before name: MACRO COOKCC  (definition has cookcc)
+    annotate: "cookcc:lex (R"([0-9]+)", token = INTEGER)"

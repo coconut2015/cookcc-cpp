@@ -1,0 +1,63 @@
+libclang: Ubuntu clang version 22.1.8 (++20260714015917+ca7933e47d3a-1~exp1~20260714135927.17)
+diag: types.hpp:46:5: error: unknown type name 'Missing'  [expansion at 46:5, option ]
+diag: types.hpp:46:22: error: unknown type name 'Missing'  [expansion at 46:22, option ]
+tokens: 214, of them comments: 3
+StructDecl Node  extent 27:1-27:15  name at 27:8  hasAttrs=0
+    before: stopped at '{' 25:1
+ClassDecl Types  extent 31:1-47:2  name at 31:7  hasAttrs=0
+    before: stopped at ';' 29:25
+StructDecl Inner  extent 34:5-34:20  name at 34:12  hasAttrs=0
+    before: stopped at ':' 33:7
+CXXMethod i  extent 36:5-36:18  name at 36:9  hasAttrs=0
+    before: stopped at ';' 34:20
+    returns 'int' kind=Int canonical='int' qualified='int' bare='int'
+    param a: 'int' kind=Int canonical='int' qualified='int' bare='int'
+CXXMethod s  extent 37:5-37:61  name at 37:17  hasAttrs=0
+    before: stopped at ';' 36:18
+    returns 'std::string' kind=Typedef canonical='std::basic_string<char>' qualified='std::string' bare='std::string'
+    param a: 'const std::string &' kind=LValueReference canonical='const std::basic_string<char> &' qualified='const std::string &' bare='std::string'
+    param v: 'std::string_view' kind=Typedef canonical='std::basic_string_view<char>' qualified='std::string_view' bare='std::string_view'
+CXXMethod t  extent 38:5-38:20  name at 38:10  hasAttrs=0
+    before: stopped at ';' 37:61
+    returns 'Text' kind=Typedef canonical='std::basic_string<char>' qualified='calc::Text' bare='calc::Text'
+    param a: 'Text' kind=Typedef canonical='std::basic_string<char>' qualified='calc::Text' bare='calc::Text'
+CXXMethod p  extent 39:5-39:53  name at 39:13  hasAttrs=0
+    before: stopped at ';' 38:20
+    returns 'NodePtr' kind=Typedef canonical='std::unique_ptr<calc::Node>' qualified='calc::NodePtr' bare='calc::NodePtr'
+    param a: 'NodePtr &&' kind=RValueReference canonical='std::unique_ptr<calc::Node> &&' qualified='calc::NodePtr &&' bare='calc::NodePtr'
+    param b: 'std::unique_ptr<Node>' kind=Unexposed canonical='std::unique_ptr<calc::Node>' qualified='std::unique_ptr<calc::Node>' bare='std::unique_ptr<calc::Node>'
+CXXMethod n  extent 40:5-40:29  name at 40:11  hasAttrs=0
+    before: stopped at ';' 39:53
+    returns 'Inner' kind=Record canonical='calc::Types::Inner' qualified='calc::Types::Inner' bare='calc::Types::Inner'
+    param a: 'const Inner &' kind=LValueReference canonical='const calc::Types::Inner &' qualified='const calc::Types::Inner &' bare='calc::Types::Inner'
+CXXMethod vec  extent 41:5-41:52  name at 41:24  hasAttrs=0
+    before: stopped at ';' 40:29
+    returns 'std::vector<Inner>' kind=Unexposed canonical='std::vector<calc::Types::Inner>' qualified='std::vector<calc::Types::Inner>' bare='std::vector<calc::Types::Inner>'
+    param v: 'std::vector<NodePtr>' kind=Unexposed canonical='std::vector<std::unique_ptr<calc::Node>>' qualified='std::vector<calc::NodePtr>' bare='std::vector<calc::NodePtr>'
+FunctionTemplate tp  extent 42:5-42:34  name at 42:26  hasAttrs=0
+    before: stopped at ';' 41:52
+    returns 'T' kind=Unexposed canonical='type-parameter-0-0' qualified='T' bare='T'
+    param a: 'T' kind=Unexposed canonical='type-parameter-0-0' qualified='T' bare='T'
+CXXMethod deduced  extent 43:5-43:36  name at 43:10  hasAttrs=0
+    before: stopped at ';' 42:34
+    returns 'double' kind=Auto canonical='double' qualified='double' bare='double'
+CXXMethod trailing  extent 44:5-44:32  name at 44:10  hasAttrs=0
+    before: stopped at '}' 43:35
+    returns 'NodePtr' kind=Typedef canonical='std::unique_ptr<calc::Node>' qualified='calc::NodePtr' bare='calc::NodePtr'
+CXXMethod dauto  extent 45:5-45:43  name at 45:21  hasAttrs=0
+    before: stopped at ';' 44:32
+    returns 'int' kind=Auto canonical='int' qualified='int' bare='int'
+CXXMethod unknown  extent 46:5-46:32  name at 46:13  hasAttrs=0
+    before: stopped at '}' 45:42
+    returns 'int' kind=Int canonical='int' qualified='int' bare='int'
+    param a: 'int' kind=Int canonical='int' qualified='int' bare='int'
+ClassTemplate TemplatedGrammar  extent 49:1-55:2  name at 50:7  hasAttrs=0
+    before: stopped at ';' 47:2
+CXXMethod value  extent 53:5-53:18  name at 53:7  hasAttrs=0
+    before: stopped at ':' 52:7
+    returns 'V' kind=Unexposed canonical='type-parameter-0-0' qualified='V' bare='V'
+    param a: 'V' kind=Unexposed canonical='type-parameter-0-0' qualified='V' bare='V'
+CXXMethod values  extent 54:5-54:39  name at 54:20  hasAttrs=0
+    before: stopped at ';' 53:18
+    returns 'std::vector<V>' kind=Unexposed canonical='std::vector<type-parameter-0-0, std::allocator<type-parameter-0-0>>' qualified='std::vector<V>' bare='std::vector<V>'
+    param a: 'const V &' kind=LValueReference canonical='const type-parameter-0-0 &' qualified='const V &' bare='V'
