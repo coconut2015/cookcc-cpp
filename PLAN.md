@@ -1,8 +1,8 @@
 # cookcc-cpp: implementation plan
 
-Status: decisions made (section 2), 2026-12-17; M0 (spikes) is next. [DESIGN.md](DESIGN.md) says what the tool is and why; this file
-says in what order to build it and how to tell each step is done. Section numbers like "D5" refer to
-DESIGN.md.
+Status: decisions made (section 2), 2026-12-17; M0 (spikes) is next. [DESIGN.md](DESIGN.md) says
+what the tool is and why; this file says in what order to build it and how to tell each step is done.
+Section numbers like "D5" refer to DESIGN.md.
 
 ## 1. Where things stand
 
@@ -40,17 +40,17 @@ Decided by the owner, 2026-12-17.
 In:
 
 - C++17 attribute spelling only (D3): `option`, `tokens` with `left`/`right`/`nonassoc`/`group`,
-  `shortcut`, `lex` (pattern, token, state, nocase), `rule` (lhs, rhs, args, precedence), `ignore`.
+  `shortcut`, `lex` (pattern, token, state, nocase), `rule` (lhs, rhs, args, precedence), `ignore` (list, capture).
 - Lexer: all three table formats, lexer states, BOL, `<<EOF>>`, fixed and variable trailing context,
   named groups, line mode, `yywrap`, push and pop of inputs, byte input (`char` buffer).
 - Parser: both table formats, error recovery with the `error` token, the extended grammar (`?`, `*`,
-  `+`, `|`, groups), typed values, `args`.
+  `+`, `|`, groups), typed values, `args`, ignore and capture lists.
 - Output: one header, CRTP base class (D8), no runtime library.
 - Errors from the tool and from CookCC shown at the C++ source position.
 - CMake function `cookcc_generate` (D10).
 
 Later (not 0.1): C++20 tag members (D4), `COOKCC(...)` macro and structured comments, C++26
-annotations (D7), positions (`position` option), ignore and capture lists, AST nodes, Unicode input
+annotations (D7), positions (`position` option), AST nodes, Unicode input
 (D9, after the benchmark), `-eob`, debug output, `compile_commands.json` reading (0.1 takes
 `-I`/`-D`/`-std` on the command line).
 
@@ -151,6 +151,8 @@ libstdc++) and gcc 15, with `-Wall -Wextra -Werror` on the generated code.
 
 - LALR driver for both table formats, the `error` token and recovery, the extended grammar's internal
   rules (values as the Java template builds them, see XTX docs), `args`.
+- Ignore and capture lists (`[[cookcc::ignore(list =, capture =)]]`), with the same meaning as Java's
+  `@Ignore`.
 - `std::variant` value stack with move-only values (`std::unique_ptr`) moved into actions;
   generation-time error when a rule's value type does not match what a consumer's parameter takes.
 - Default syntax error message and `yyGetExpectedTokens`, with readable token names.
