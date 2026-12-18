@@ -18,6 +18,10 @@ lexer and parser with no runtime dependencies.
 **Status: design stage. Nothing is implemented yet.** It depends on the XML Table Exchange format of
 CookCC ([cookcc#93](https://github.com/coconut2015/cookcc/issues/93)). See [DESIGN.md](DESIGN.md).
 
+The tags have three planned spellings: C++17 attributes (shown above) first, C++20 `static constexpr`
+tag members that the compiler checks, and C++26 annotations once Clang supports them.
+[FLEX.md](FLEX.md) compares the lexer with flex: what each has that the other lacks.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
