@@ -15,8 +15,9 @@ int add (int a, int b) { return a + b; }
 The tool reads the tags with Clang, runs CookCC to compute the tables and writes a header-only
 lexer and parser with no runtime dependencies.
 
-**Status: design stage. Nothing is implemented yet.** It depends on the XML Table Exchange format of
-CookCC ([cookcc#93](https://github.com/coconut2015/cookcc/issues/93)). See [DESIGN.md](DESIGN.md).
+**Status: design stage. Nothing is implemented yet.** It uses the XML Table Exchange format of
+CookCC (`-lang xtx`, [cookcc#93](https://github.com/coconut2015/cookcc/issues/93)). See
+[DESIGN.md](DESIGN.md) for the design and [PLAN.md](PLAN.md) for the order of work.
 
 The tags have three planned spellings: C++17 attributes (shown above) first, C++20 `static constexpr`
 tag members that the compiler checks, and C++26 annotations once Clang supports them.

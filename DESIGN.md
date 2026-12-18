@@ -1,8 +1,8 @@
 # CookCC C++ front end: grammar on the code
 
-Status: design draft, 2026-12-17. Nothing is implemented. It depends on the XML Table Exchange
-(XTX) format of CookCC, which is not implemented either:
-https://github.com/coconut2015/cookcc/issues/93.
+Status: design draft, 2026-12-17. Nothing is implemented yet; [PLAN.md](PLAN.md) gives the order of
+work. It depends on the XML Table Exchange (XTX) format of CookCC, which is on cookcc master since
+2026-12-18 (`-lang xtx`, https://github.com/coconut2015/cookcc/issues/93).
 
 ## 1. Summary
 

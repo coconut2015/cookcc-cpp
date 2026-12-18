@@ -1,0 +1,187 @@
+# cookcc-cpp: implementation plan
+
+Status: draft for review, 2026-12-18. [DESIGN.md](DESIGN.md) says what the tool is and why; this file
+says in what order to build it and how to tell each step is done. Section numbers like "D5" refer to
+DESIGN.md.
+
+## 1. Where things stand
+
+- **CookCC side is ready.** `-lang xtx` is on cookcc master (PR 122, 2026-12-18): `.xcc` takes `id`
+  on patterns, rules and productions, `<action>` is optional, and the XTX output carries the tables,
+  one case per pattern and one rule per production with their ids, and all warnings and errors with
+  `id`, `offset` (pattern errors) and `line`. Format: cookcc `docs_src/output/xtx.rst` and `xtx.dtd`.
+  There is no CookCC release with XTX yet, so the tool builds against a cookcc master jar until 1.0.
+- **Machine.** WSL Ubuntu 26.04 on the MSI: LLVM/Clang 22.1.8 (`clang-22`, `libclang-22-dev`,
+  libc++ 22), GCC 15.2, OpenJDK 8, Maven. Missing: CMake and Ninja
+  (`sudo apt install -y cmake ninja-build`). The owner also has a Mac for checking Apple Clang.
+- **Spike result (2026-12-18).** With libclang 22, `[[cookcc::lex (...)]]` gives a
+  `-Wunknown-attributes` warning and is not in the AST, but the tokens are in `clang_tokenize`, just
+  before the declaration: `[ [ cookcc :: lex ( "[0-9]+" ) ] ]`. That confirms the two-layer reader
+  of D5.
+
+## 2. Decisions needed before coding
+
+Each has a recommendation; the owner decides.
+
+| # | Question (DESIGN.md) | Recommendation |
+|---|---|---|
+| 1 | Tool language (D13 q11) | **C++20 on libclang's C API**, built with CMake. C++ contributors, no JNI, and the C API is stable across LLVM versions. |
+| 2 | Lowest Clang for the tool | Build and test with LLVM 22; accept any libclang that has the C API calls used (probably 17+). The tool parses with its own libclang, so new syntax needs a new enough one (D13 q6). |
+| 3 | C++ standard of the generated code | **C++17** (`std::variant`, `std::string_view`, `if constexpr`), so users need not move to C++20 to use it. |
+| 4 | Value type (D13 q3) | **`std::variant`** of the types the actions use, with typed `std::get`. |
+| 5 | Option names (D13 q8) | **snake_case** (`lexer_table`), like the C++ standard library. |
+| 6 | Where grammars live (D13 q2) | **One class per grammar** in the first version, as in Java. |
+| 7 | Separate lexer and parser classes (D13 q5) | Later. First version: one class has both, or only one. |
+| 8 | Unit test library | **doctest**, one header vendored under `third_party/`, so the build needs nothing else. |
+| 9 | How the tool finds CookCC | `--cookcc <jar>`, else `COOKCC_JAR`, else next to the tool; Java from `JAVA_HOME`, else `java` on the PATH. |
+
+## 3. Scope of the first version (0.1)
+
+In:
+
+- C++17 attribute spelling only (D3): `option`, `tokens` with `left`/`right`/`nonassoc`/`group`,
+  `shortcut`, `lex` (pattern, token, state, nocase), `rule` (lhs, rhs, args, precedence), `ignore`.
+- Lexer: all three table formats, lexer states, BOL, `<<EOF>>`, fixed and variable trailing context,
+  named groups, line mode, `yywrap`, push and pop of inputs, byte input (`char` buffer).
+- Parser: both table formats, error recovery with the `error` token, the extended grammar (`?`, `*`,
+  `+`, `|`, groups), typed values, `args`.
+- Output: one header, CRTP base class (D8), no runtime library.
+- Errors from the tool and from CookCC shown at the C++ source position.
+- CMake function `cookcc_generate` (D10).
+
+Later (not 0.1): C++20 tag members (D4), `COOKCC(...)` macro and structured comments, C++26
+annotations (D7), positions (`position` option), ignore and capture lists, AST nodes, Unicode input
+(D9, after the benchmark), `-eob`, debug output, `compile_commands.json` reading (0.1 takes
+`-I`/`-D`/`-std` on the command line).
+
+## 4. Repository layout
+
+```
+CMakeLists.txt
+include/cookcc/cookcc.hpp        public header: placeholder base for the tool's parse (D5), tag types later
+src/
+    main.cpp                     command line
+    reader/                      libclang: find the grammar class, methods, types, token enum
+    tags/                        token scan and parsing of [[cookcc::...]] arguments
+    model/                       grammar model, language-neutral (like CookCC's Document)
+    xcc/                         write the model as .xcc with ids
+    cookcc/                      run the CookCC jar, read XTX, map messages to C++ positions
+    codegen/                     write the header: lexer tables and driver, parser tables and driver
+tests/
+    unit/                        doctest: tag parser, model, xcc writer, xtx reader
+    grammar/                     golden tests: C++ grammar -> expected .xcc and messages
+    run/                         end to end: generate, compile with clang and gcc, run on inputs
+third_party/doctest/doctest.h
+cmake/CookCC.cmake               cookcc_generate ()
+```
+
+## 5. Milestones
+
+Each milestone ends with its tests passing on Linux (WSL and CI) and a commit to master.
+
+### M0. Spikes (answer D13 q1 for real)
+
+1. Token scan before each kind of declaration: method (inline and declared only), `enum class`,
+   enumerator, class. Find where the declaration's source range starts and whether leading
+   attributes are inside it; handle `template <...>`, `static`, `virtual`, `[[nodiscard]]` and
+   comments between tag and declaration; several tags in one `[[ ]]` and repeated `[[ ]]`.
+2. Types: a method's return and parameter types, fully resolved and as spelled
+   (`clang_getTypeSpelling` on canonical and written types), for `int`, `std::string`, a typedef, a
+   `std::unique_ptr<Node>`, a nested class and a template parameter.
+3. Tags from a macro: confirm they cannot be seen, and that the tool can detect a macro expansion at
+   the spot and report it rather than miss the tag silently.
+
+Done when: a `SPIKES.md` with the findings and small test programs under `spikes/`; DESIGN.md D13 q1
+updated.
+
+### M1. Skeleton and CI
+
+- CMake project, `find_package (Clang)` or a `LIBCLANG_ROOT` hint, doctest, `ctest`.
+- GitHub Actions on `ubuntu-latest`: install LLVM 22 (apt.llvm.org script), JDK 8; build the CookCC
+  jar from `coconut2015/cookcc` at a pinned commit (cached), then build and test the tool.
+- `cookcc-cpp --version` and `--help`.
+
+Done when: CI is green with an empty test suite plus one smoke test that loads libclang.
+
+### M2. Reader and tags to the model
+
+- Find classes with `[[cookcc::option]]` or any `cookcc::` tag on a member.
+- Tag parser over Clang tokens: positional and `name = value` arguments, raw strings, bare
+  identifiers, `(1, 3)` lists, `$`. Unknown tag names and arguments are errors at their position.
+- Token enum: enumerators in order, precedence groups from `left`/`right`/`nonassoc`/`group`.
+- Methods: return type and parameters give the action kind (void, int, value) as in Java.
+- Negative tests: unknown tag, missing pattern, `token =` naming no enumerator, `args` out of range,
+  `args` count not matching the parameters, two token enums, tag on a non-method, tag hidden by a
+  macro.
+
+Done when: golden tests turn C++ grammars into models and report every error above with
+`file:line:column`.
+
+### M3. `.xcc` out, XTX in
+
+- Write the model as `.xcc` with ids. Proposed id: the index of the tag in the tool's table
+  (`l12`, `r7`), so that the tool maps back to the exact tag and its source range; the `.xcc` stays
+  readable with `line` comments.
+- Run CookCC with `-lang xtx`, read XTX (refuse `version` > 1), check array sizes.
+- Map messages back: `id` to the tag; a pattern error `offset` to a column inside the C++ string
+  literal (exact for raw strings; through escapes for ordinary strings). Warnings and errors print as
+  `Calculator.hpp:12:30: warning: ...`, the way compilers do.
+- Negative tests: a bad pattern (offset at the start, middle, end, inside `\"` in an ordinary
+  string), an unreachable pattern, a conflict, a missing CookCC jar, a CookCC from before XTX.
+
+Done when: errors in CookCC's tables show at the right C++ column, and a good grammar gives a parsed
+XTX model.
+
+### M4. Lexer code
+
+- Header with the CRTP base, tables as `static constexpr` arrays with the element type chosen from
+  each array's `max`, the pre-multiplied layout for `ecs` and `full` (as cookcc PR 85).
+- Driver: longest match, backup, BOL states, `<<EOF>>`, trailing context (`<trail>` and
+  `<trailsplit>`), named groups (`yyText ("name")`), states (`begin`), line mode, `yywrap`, input
+  stack, `yyLess`, buffer refill on `std::istream` and a pointer/length input.
+- `yyText ()` as `std::string_view` (D8).
+- Differential tests: the CookCC repository's `tests/java/lexer` grammars, rewritten as C++ classes,
+  must give the same output on the same inputs as the Java lexers. Start with `c`, `states`, `trail`,
+  `vartrail`, `group`, `bol`, `eof`, `linemode`, `yywrap`, `pushinput`.
+
+Done when: those tests pass with all three table formats, compiled with clang-22 (libc++ and
+libstdc++) and gcc 15, with `-Wall -Wextra -Werror` on the generated code.
+
+### M5. Parser code
+
+- LALR driver for both table formats, the `error` token and recovery, the extended grammar's internal
+  rules (values as the Java template builds them, see XTX docs), `args`.
+- `std::variant` value stack with move-only values (`std::unique_ptr`) moved into actions;
+  generation-time error when a rule's value type does not match what a consumer's parameter takes.
+- Default syntax error message and `yyGetExpectedTokens`, with readable token names.
+- Differential tests: the calculator and `tests/java/parser` grammars (calc, error, ext, book,
+  tokenname) against the Java parsers' output.
+
+Done when: those pass as in M4.
+
+### M6. Build integration and the first release
+
+- `cmake/CookCC.cmake`: `cookcc_generate (TARGET ... GRAMMAR ... OUTPUT ...)` with the target's
+  include paths and defines, the unknown-attribute flags of D6 on the grammar's sources only, and
+  regeneration when the header changes.
+- An `examples/calculator` that a user can copy.
+- README: install, the calculator, the tag reference; CI adds macOS (Apple Clang) and Windows
+  (MSVC and clang-cl) for the generated code.
+
+Done when: the example builds on all three platforms in CI, and the owner says to tag 0.1.
+
+## 6. Testing rules
+
+- Every feature gets negative tests (bad input that must be an error, input that must not match, edge
+  cases: empty input, end of input, buffer boundaries), as in cookcc.
+- Generated code is compiled with warnings as errors on both clang and gcc.
+- Expected outputs are LF; tests run on Linux (WSL here, CI). Windows checks come with M6.
+- When a CookCC bug turns up, the fix goes to cookcc with its own test there, not a workaround here.
+
+## 7. Working rules
+
+- Code style follows cookcc's CODE_STYLE.md where it fits C++ (4 spaces, braces on their own line, a
+  space before `(`), with the Apache 2.0 header on new files. To settle in M1: a `.clang-format`
+  that matches it.
+- Commits and pushes go straight to master (owner, 2026-12-17), without `Claude-Session:` lines.
+- CookCC changes that the tool needs (new XTX data, fixes) are PRs in cookcc, following cookcc's rules.
