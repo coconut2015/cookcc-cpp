@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 env:
-  # coconut2015/cookcc master with -lang xtx (PR 122)
-  COOKCC_COMMIT: 2ab49f147bae27a572545d1ac286f612f39187c3
+  # coconut2015/cookcc master with -lang xtx (PR 122) and the message fixes (PR 123)
+  COOKCC_COMMIT: a27317b68a9caa4bc0d5249b5dc2f58561d48ae1
   LLVM_VERSION: '22'
 
 jobs:

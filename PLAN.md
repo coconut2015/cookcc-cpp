@@ -164,8 +164,9 @@ Done 2026-12-18:
 - CookCC runs as `java -jar` through `/bin/sh`, so this part is POSIX only; Windows comes with M6.
 - The tests that run CookCC need the jar: `-DCOOKCC_JAR=<jar>`, or `COOKCC_JAR` in the environment
   when configuring. Without it they are left out with a warning.
-- CookCC gaps found, for cookcc: "Missing production for non-terminal" has no id or line, so it is
-  shown at the class; the incomplete-state warning reads "Following states have do not have".
+- CookCC gaps found and fixed in cookcc a27317b (PR 123): "Missing production for non-terminal" now
+  names the rule that uses the symbol, so it is shown at that rule's tag (also inside `t*` and
+  `(A t)*`), and the incomplete-state warning wording is fixed. CI builds the jar from a27317b.
 
 ### M4. Lexer code
 

@@ -1,5 +1,5 @@
 exit 1
 --- stdout
 --- stderr
-error_rhs.hpp:3:7: error: Missing production for non-terminal missing.
+error_rhs.hpp:11:15: error: Missing production for non-terminal missing.
 1 error.

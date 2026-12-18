@@ -16,5 +16,5 @@ lexer table=compressed unicode=false eob=true backup=false bol=false bolstates=f
   array default size=6 min=1 max=5
   array nul size=5 min=0 max=1
 --- stderr
-name--with--dashes.hpp:3:7: warning: Following states have do not have patterns that cover all character sets:
+name--with--dashes.hpp:3:7: warning: The following states do not have patterns that cover all character sets:
 	[INITIAL]

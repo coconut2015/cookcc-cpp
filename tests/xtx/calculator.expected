@@ -55,5 +55,5 @@ parser table=ecs recovery=true parseerror=true ignore=true capture=true
   array lhs size=15 min=0 max=20
   array next size=546 min=-14 max=25 rows=26 columns=21
 --- stderr
-calculator.hpp:6:94: warning: Following states have do not have patterns that cover all character sets:
+calculator.hpp:6:94: warning: The following states do not have patterns that cover all character sets:
 	[COMMENT, INITIAL]
