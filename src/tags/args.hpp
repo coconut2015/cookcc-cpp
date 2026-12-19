@@ -28,6 +28,11 @@
 // Turning a tag's arguments into model values, with an error at the argument for anything wrong.
 namespace cookcc::tags
 {
+    /**
+     * A parameter of a tag.
+     *
+     * @author  Heng Yuan
+     */
     struct ArgSpec
     {
         const char* name;
@@ -36,10 +41,19 @@ namespace cookcc::tags
 
     /**
      * A tag's arguments by name, positional ones given the names of their positions.
+     *
+     * @author  Heng Yuan
      */
     class BoundArgs
     {
     public:
+        /**
+         * Finds an argument.
+         *
+         * @param   name
+         *          the name of the argument.
+         * @return  its value, or null if it was not given.
+         */
         const Value*
         get (const std::string& name) const
         {
@@ -54,43 +68,135 @@ namespace cookcc::tags
      * Matches a tag's arguments with the tag's parameters: positional arguments in order, then
      * named ones.
      *
-     * @return  false if there was an error.
+     * @param   tag
+     *          the tag.
+     * @param   specs
+     *          the tag's parameters, in order.
+     * @param   out
+     *          receives the arguments.
+     * @param   diags
+     *          receives the errors.
+     * @return  false if there were errors.
      */
     bool bindArguments (const Tag& tag, std::initializer_list<ArgSpec> specs, BoundArgs& out,
                         Diagnostics& diags);
 
     /**
-     * The full name of a tag, for messages: "cookcc::lex".
+     * The full name of a tag, for messages.
+     *
+     * @param   tag
+     *          the tag.
+     * @return  the name, such as "cookcc::lex".
      */
     std::string tagName (const Tag& tag);
 
     /**
      * Reads argument values. macroAt names the macro expanded at a file offset, if any, so that
      * a macro where a literal belongs gets a clear message.
+     *
+     * @author  Heng Yuan
      */
     class ValueReader
     {
     public:
+        /**
+         * A reader for the arguments of one file.
+         *
+         * @param   diags
+         *          receives the errors.
+         * @param   macroAt
+         *          the name of the macro expanded at a file offset, or an empty string.
+         */
         ValueReader (Diagnostics& diags, std::function<std::string (unsigned)> macroAt)
             : m_diags (diags)
             , m_macroAt (std::move (macroAt))
         {
         }
 
-        /** a string literal */
+        /**
+         * Reads a string literal.
+         *
+         * @param   v
+         *          the value.
+         * @param   arg
+         *          the name of the argument, for messages.
+         * @param   out
+         *          receives the string.
+         * @return  false if there was an error.
+         */
         bool string (const Value& v, const std::string& arg, model::StringValue& out);
-        /** a name, bare or in a string: lhs, start, a shortcut name */
+        /**
+         * Reads a name, bare or in a string: lhs, start, a shortcut name.
+         *
+         * @param   v
+         *          the value.
+         * @param   arg
+         *          the name of the argument, for messages.
+         * @param   out
+         *          receives the name.
+         * @return  false if there was an error.
+         */
         bool name (const Value& v, const std::string& arg, std::string& out);
-        /** true or false */
+        /**
+         * Reads true or false.
+         *
+         * @param   v
+         *          the value.
+         * @param   arg
+         *          the name of the argument, for messages.
+         * @param   out
+         *          receives the value.
+         * @return  false if there was an error.
+         */
         bool boolean (const Value& v, const std::string& arg, bool& out);
-        /** a number or a list of numbers: args = 2, args = (1, 3) */
+        /**
+         * Reads a number or a list of numbers: args = 2, args = (1, 3).
+         *
+         * @param   v
+         *          the value.
+         * @param   arg
+         *          the name of the argument, for messages.
+         * @param   out
+         *          receives the numbers.
+         * @return  false if there was an error.
+         */
         bool intList (const Value& v, const std::string& arg, std::vector<int>& out);
-        /** a token: a name (qualified or not), $, error or a character literal */
+        /**
+         * Reads a token: a name (qualified or not), $, error or a character literal.
+         *
+         * @param   v
+         *          the value.
+         * @param   arg
+         *          the name of the argument, for messages.
+         * @param   out
+         *          receives the token.
+         * @return  false if there was an error.
+         */
         bool tokenRef (const Value& v, const std::string& arg, model::TokenRef& out);
-        /** names separated by spaces in a string, or one bare name: state, list, capture */
+        /**
+         * Reads names separated by spaces in a string, or one bare name: state, list, capture.
+         *
+         * @param   v
+         *          the value.
+         * @param   arg
+         *          the name of the argument, for messages.
+         * @param   out
+         *          receives the names.
+         * @return  false if there was an error.
+         */
         bool words (const Value& v, const std::string& arg, std::vector<std::string>& out);
 
     private:
+        /**
+         * Reports a value of the wrong kind.
+         *
+         * @param   v
+         *          the value.
+         * @param   arg
+         *          the name of the argument, for messages.
+         * @param   expected
+         *          what belongs there, for the message.
+         */
         void wrongKind (const Value& v, const std::string& arg, const char* expected);
 
         Diagnostics& m_diags;
@@ -98,14 +204,21 @@ namespace cookcc::tags
     };
 
     /**
-     * Whether s is a C++ identifier (ASCII only).
+     * Whether a text is a C++ identifier (ASCII only).
+     *
+     * @param   s
+     *          the text.
+     * @return  true if it is.
      */
     bool isIdentifier (const std::string& s);
 
     /**
-     * The number of symbols on the right hand side of a rule, as the args positions count them:
-     * a group in parentheses counts as one, and with alternatives (|) the longest one counts.
-     * Returns -1 if the text cannot be split into symbols.
+     * The number of symbols on the right hand side of a rule, as the args positions count them: a
+     * group in parentheses counts as one, and with alternatives (|) the longest one counts.
+     *
+     * @param   rhs
+     *          the right hand side.
+     * @return  the number, or -1 if the text cannot be split into symbols.
      */
     int countRhsSymbols (const std::string& rhs);
 }

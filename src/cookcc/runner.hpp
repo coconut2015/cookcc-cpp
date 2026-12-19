@@ -21,24 +21,36 @@
 namespace cookcc::runner
 {
     /**
-     * The CookCC jar to use: the one given on the command line, else the COOKCC_JAR environment
-     * variable.
+     * Finds the CookCC jar to use: the one given on the command line, else the COOKCC_JAR
+     * environment variable.
      *
-     * @return  an empty string on success, otherwise the error
+     * @param   fromCommandLine
+     *          the jar given on the command line; empty if none.
+     * @param   jar
+     *          receives the jar.
+     * @return  an empty string on success, otherwise the error.
      */
     std::string findJar (const std::string& fromCommandLine, std::string& jar);
 
     /**
-     * The java command: $JAVA_HOME/bin/java when JAVA_HOME is set, otherwise java from the PATH.
+     * The java command to run.
+     *
+     * @return  $JAVA_HOME/bin/java when JAVA_HOME is set, otherwise java from the PATH.
      */
     std::string javaCommand ();
 
     /**
-     * Runs "java -jar <jar> -lang xtx -o <temp> <temp .xcc>" on the .xcc text and returns the
-     * XTX it wrote. CookCC exits with 1 when the grammar has errors, and still writes the XTX
-     * with the messages; that is a success here.
+     * Runs "java -jar <jar> -lang xtx -o <temp> <temp .xcc>" on the .xcc text. CookCC exits with 1
+     * when the grammar has errors, and still writes the XTX with the messages; that is a success
+     * here.
      *
-     * @return  an empty string on success, otherwise the error
+     * @param   jar
+     *          the CookCC jar.
+     * @param   xcc
+     *          the text of the .xcc file.
+     * @param   xtx
+     *          receives the XTX.
+     * @return  an empty string on success, otherwise the error.
      */
     std::string run (const std::string& jar, const std::string& xcc, std::string& xtx);
 }

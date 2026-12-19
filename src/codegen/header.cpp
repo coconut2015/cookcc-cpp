@@ -189,7 +189,8 @@ namespace cookcc::codegen
         /**
          * A table.
          *
-         * @param   doc     its comment, if the template array_doc does not have one for the name.
+         * @param   doc
+         *          its comment, if the template array_doc does not have one for the name.
          */
         json
         array (const std::string& name, const std::string& type, const std::vector<long>& v,

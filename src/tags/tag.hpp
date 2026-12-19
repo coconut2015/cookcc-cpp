@@ -27,6 +27,11 @@
 // tested on hand-made tokens.
 namespace cookcc::tags
 {
+    /**
+     * The kinds of Clang's tokens.
+     *
+     * @author  Heng Yuan
+     */
     enum class TokenKind
     {
         Punctuation,
@@ -36,6 +41,11 @@ namespace cookcc::tags
         Comment
     };
 
+    /**
+     * A token of the source file.
+     *
+     * @author  Heng Yuan
+     */
     struct Token
     {
         TokenKind kind;
@@ -45,9 +55,14 @@ namespace cookcc::tags
 
     /**
      * An argument value as written.
+     *
+     * @author  Heng Yuan
      */
     struct Value
     {
+        /**
+         * How the value is written.
+         */
         enum class Kind
         {
             /** one or more adjacent string literals */
@@ -71,6 +86,11 @@ namespace cookcc::tags
         std::vector<Value> items;
     };
 
+    /**
+     * An argument of a tag.
+     *
+     * @author  Heng Yuan
+     */
     struct Argument
     {
         /** empty for a positional argument */
@@ -81,6 +101,8 @@ namespace cookcc::tags
 
     /**
      * One attribute in the cookcc namespace.
+     *
+     * @author  Heng Yuan
      */
     struct Tag
     {
@@ -96,33 +118,60 @@ namespace cookcc::tags
     };
 
     /**
-     * If tokens[i] and tokens[i + 1] are "[[", the index just past the matching "]]"; otherwise
-     * 0. Brackets, parentheses and braces inside are balanced.
+     * Finds the end of an attribute group: "[[", and the matching "]]". Brackets, parentheses and
+     * braces inside are balanced.
+     *
+     * @param   tokens
+     *          the tokens of the file.
+     * @param   i
+     *          the index of the first token of the group.
+     * @return  the index just past the "]]", or 0 if tokens[i] and tokens[i + 1] are not "[[".
      */
     std::size_t attributeGroupEnd (const std::vector<Token>& tokens, std::size_t i);
 
     /**
      * Parses the attribute group tokens[begin, end), which starts with "[[" and ends with "]]".
      * Attributes outside the cookcc namespace are skipped. Syntax errors go to diags.
+     *
+     * @param   tokens
+     *          the tokens of the file.
+     * @param   begin
+     *          the index of the first token of the group.
+     * @param   end
+     *          the index just past its last token.
+     * @param   diags
+     *          receives the syntax errors.
+     * @return  the tags in the cookcc namespace.
      */
     std::vector<Tag> parseAttributeGroup (const std::vector<Token>& tokens, std::size_t begin,
                                           std::size_t end, Diagnostics& diags);
 
     /**
-     * Decodes one C++ string literal (ordinary, u8 or raw) as the compiler would. With offsets,
-     * also gives for each byte of out the offset in spelling where its character or escape
-     * sequence starts, followed by the offset of the closing quote (of ")delim\"" for a raw
-     * string).
+     * Decodes one C++ string literal (ordinary, u8 or raw) as the compiler would.
      *
+     * @param   spelling
+     *          the literal as written.
+     * @param   out
+     *          receives the string.
+     * @param   offsets
+     *          if not null, receives for each byte of out the offset in spelling where its
+     *          character or escape sequence starts, followed by the offset of the closing quote (of
+     *          ")delim\"" for a raw string).
      * @return  an empty string on success, otherwise the error.
      */
     std::string decodeStringLiteral (std::string_view spelling, std::string& out,
                                      std::vector<std::size_t>* offsets = nullptr);
 
     /**
-     * Where the byte at offset in a string value's text was written in the source: the start of
-     * the character or escape sequence that gave it. An offset at the end of the text is the
-     * closing quote of the last piece. Raw strings may span lines.
+     * Finds where a byte of a string value's text was written in the source. Raw strings may span
+     * lines.
+     *
+     * @param   value
+     *          the string value.
+     * @param   offset
+     *          the offset of the byte in the text.
+     * @return  the start of the character or escape sequence that gave the byte, or the closing
+     *          quote of the last piece for an offset at the end of the text.
      */
     SourcePos positionInString (const model::StringValue& value, std::size_t offset);
 }

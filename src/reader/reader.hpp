@@ -27,13 +27,18 @@ namespace cookcc::reader
     /**
      * Parses a C++ header with libclang and reads the grammar class in it.
      *
-     * @param   file        the header.
-     * @param   clangArgs   the user's compiler flags (-I, -D, -std, ...). The reader adds its own
-     *                      flags after them.
-     * @param   grammar     receives the grammar.
-     * @param   diags       receives the errors.
-     * @param   unsaved     files given to libclang in memory, as (path, contents): they take
-     *                      the place of the files on disk, or of files that do not exist.
+     * @param   file
+     *          the header.
+     * @param   clangArgs
+     *          the user's compiler flags (-I, -D, -std, ...). The reader adds its own flags after
+     *          them.
+     * @param   grammar
+     *          receives the grammar.
+     * @param   diags
+     *          receives the errors.
+     * @param   unsaved
+     *          files given to libclang in memory, as (path, contents): they take the place of the
+     *          files on disk, or of files that do not exist.
      * @return  true if the file holds one grammar class and there were no errors.
      */
     bool readGrammar (const std::string& file, const std::vector<std::string>& clangArgs,
@@ -43,10 +48,18 @@ namespace cookcc::reader
     /**
      * The flags the reader passes to libclang: the user's flags, with -x c++ and a default
      * -std=c++17 before them unless they set one, and the reader's own flags after them.
+     *
+     * @param   userArgs
+     *          the user's compiler flags.
+     * @return  all flags, in order.
      */
     std::vector<std::string> clangCommandLine (const std::vector<std::string>& userArgs);
 
-    /** The options that are needed before the grammar can be parsed. */
+    /**
+     * The options that are needed before the grammar can be parsed.
+     *
+     * @author  Heng Yuan
+     */
     struct EarlyOptions
     {
         /** base = Name; empty if not given */
@@ -58,6 +71,12 @@ namespace cookcc::reader
     /**
      * The base and output in the file's [[cookcc::option (...)]], found from its tokens alone,
      * before the file can be parsed: its #include of the generated header may not resolve yet.
+     *
+     * @param   file
+     *          the file with the grammar class.
+     * @param   clangArgs
+     *          the user's compiler flags.
+     * @return  the options; the ones that are not there are empty.
      */
     EarlyOptions findEarlyOptions (const std::string& file,
                                    const std::vector<std::string>& clangArgs);

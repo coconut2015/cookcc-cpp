@@ -23,17 +23,26 @@ namespace cookcc
 {
     /**
      * Converts a libclang string to std::string and disposes of it.
+     *
+     * @param   s
+     *          the libclang string. It cannot be used afterwards.
+     * @return  the copy.
      */
     std::string toString (CXString s);
 
     /**
-     * The version of the libclang the tool runs with, as libclang reports it, for example
-     * "Ubuntu clang version 22.1.8 (...)".
+     * The version of the libclang the tool runs with.
+     *
+     * @return  the version as libclang reports it, for example "Ubuntu clang version 22.1.8 (...)".
      */
     std::string libclangVersion ();
 
     /**
-     * The major version number in a libclang version string, or 0 if there is none.
+     * The major version number in a libclang version string.
+     *
+     * @param   version
+     *          the version string.
+     * @return  the number, or 0 if there is none.
      */
     int libclangMajorVersion (const std::string& version);
 
@@ -43,6 +52,8 @@ namespace cookcc
     /**
      * Checks a libclang version string against MIN_LIBCLANG_MAJOR.
      *
+     * @param   version
+     *          the version string.
      * @return  an empty string if the version is supported, otherwise the error message.
      */
     std::string checkLibclangVersion (const std::string& version);

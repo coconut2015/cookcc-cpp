@@ -41,7 +41,8 @@ private:
     /**
      * The [[cookcc::token_name]] of a token.
      *
-     * @param   token  the number of the token.
+     * @param   token
+     *          the number of the token.
      * @return  the name, or null if it has none.
      */
     static const char* yyReadableName (int token)
@@ -65,9 +66,13 @@ private:
     /**
      * What the parser does on a token. The table format is {{ parser.table }}.
      *
-     * @param   state   the state of the parser.
-     * @param   column  the column of the token.
-     * @return  a state to shift to, minus a rule to reduce, or 0 for an error.
+     * @param   state
+     *          the state of the parser.
+     * @param   column
+     *          the column of the token.
+     * @return  > 0 a state to shift to,
+     *          < 0 minus a rule to reduce, or
+     *          0   for an error.
      */
     static int yyParserAction (int state, int column)
     {
@@ -96,8 +101,10 @@ private:
     /**
      * The state after a nonterminal.
      *
-     * @param   state  the state before it.
-     * @param   rule   the rule that made the nonterminal.
+     * @param   state
+     *          the state before it.
+     * @param   rule
+     *          the rule that made the nonterminal.
      * @return  the next state.
      */
     static int yyParserGoto (int state, int rule)
@@ -123,9 +130,13 @@ private:
     /**
      * Runs the action of a rule.
      *
-     * @param   yyrule    the rule.
-     * @param   yyresult  set to the result of yyParse (), if the action ends the parse.
+     * @param   yyrule
+     *          the rule.
+     * @param   yyresult
+     *          set to the result of yyParse (), if the action ends the parse.
      * @return  true if it does.
+     * @throws  std::logic_error
+     *          if there is no such rule, which is a bug in cookcc-cpp.
      */
     bool yyReduce (int yyrule, int& yyresult)
     {

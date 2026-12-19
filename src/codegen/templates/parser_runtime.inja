@@ -9,8 +9,9 @@ public:
     /**
      * Parses the input.
      *
-     * @return  what the action that ended the parse returned, 0 if the input was accepted without
-     *          one, or 1 on a syntax error that was not recovered from.
+     * @return  what the action that ended the parse returned, or without one:
+     *          0   if the input was accepted, or
+     *          1   on a syntax error that was not recovered from.
      */
     int yyParse ()
     {
@@ -124,7 +125,8 @@ public:
     /**
      * The tokens of the capture list that came before a symbol of the rule, for the actions.
      *
-     * @param   arg  the position of the symbol in the rule, from 1. It must be a token.
+     * @param   arg
+     *          the position of the symbol in the rule, from 1. It must be a token.
      * @return  the tokens, in the order of the input.
      */
     const std::vector<YYCaptured>& getCapturedTerminals (int arg) const
@@ -135,7 +137,8 @@ public:
     /**
      * The name of a token or a nonterminal as the grammar writes it.
      *
-     * @param   symbol  the number of the symbol.
+     * @param   symbol
+     *          the number of the symbol.
      * @return  its name, such as NUMBER or '+'.
      */
     static std::string getSymbolName (int symbol)
@@ -182,7 +185,8 @@ public:
      * The name of a token for error messages. Define this function in the grammar class to show
      * other names.
      *
-     * @param   token  the number of the token.
+     * @param   token
+     *          the number of the token.
      * @return  its [[cookcc::token_name]] if it has one, or getSymbolName ().
      */
     std::string yyGetTokenName (int token)
@@ -199,8 +203,10 @@ public:
      * Called on a syntax error. This one prints yyGetErrorMessage () to stderr. Define this
      * function in the grammar class to report errors in another way, or to throw an exception.
      *
-     * @param   token  the token that caused the error.
-     * @return  true to end the parse, false to recover with the rules that have the error token.
+     * @param   token
+     *          the token that caused the error.
+     * @return  true    to end the parse, or
+     *          false   to recover with the rules that have the error token.
      */
     bool yyParseError (int token)
     {
@@ -217,7 +223,8 @@ public:
      * A message for a syntax error, such as "syntax error: unexpected ')', expecting NUMBER or
      * '('". For yyParseError ().
      *
-     * @param   token  the token that caused the error.
+     * @param   token
+     *          the token that caused the error.
      * @return  the message. It leaves out the expected tokens if there are more than five.
      */
     std::string yyGetErrorMessage (int token)
@@ -284,7 +291,8 @@ public:
     /**
      * Whether no rule uses a token.
      *
-     * @param   token  the number of the token.
+     * @param   token
+     *          the number of the token.
      * @return  true if none does.
      */
     static bool isUnhandledTerminal (int token) { return yyColumn (token) == 2; }
@@ -293,7 +301,8 @@ public:
      * The next token. For the actions of rules with the error token.
      *
      * @return  the token, with its value.
-     * @throws  std::logic_error if yyPopLookahead () dropped it.
+     * @throws  std::logic_error
+     *          if yyPopLookahead () dropped it.
      */
     YYSymbol& yyPeekLookahead ()
     {
@@ -307,7 +316,8 @@ public:
     /**
      * Drops the next token. For the actions of rules with the error token.
      *
-     * @throws  std::logic_error if it was dropped already.
+     * @throws  std::logic_error
+     *          if it was dropped already.
      */
     void yyPopLookahead ()
     {
@@ -325,7 +335,8 @@ private:
     /**
      * The column of a token in the parser tables.
      *
-     * @param   token  the number of the token.
+     * @param   token
+     *          the number of the token.
      * @return  the column; 2 for a token that no rule uses.
      */
     static int yyColumn (int token)
@@ -337,7 +348,8 @@ private:
      * Whether the parser can shift a token, or accept. It goes through the reductions on a copy of
      * the states.
      *
-     * @param   column  the column of the token.
+     * @param   column
+     *          the column of the token.
      * @return  true if it can.
      */
     bool yyIsExpected (int column) const
@@ -369,7 +381,8 @@ private:
     /**
      * The value of a symbol of the rule, for its action.
      *
-     * @param   arg  the position of the symbol in the rule, from 1.
+     * @param   arg
+     *          the position of the symbol in the rule, from 1.
      * @return  the value.
      */
     YYValue& yyArgValue (int arg)
@@ -380,10 +393,13 @@ private:
     /**
      * The value of a symbol of the rule, as its type.
      *
-     * @tparam  I    the alternative of YYValue that has the type.
-     * @param   arg  the position of the symbol in the rule, from 1.
+     * @tparam  I
+     *          the alternative of YYValue that has the type.
+     * @param   arg
+     *          the position of the symbol in the rule, from 1.
      * @return  the value.
-     * @throws  std::logic_error if the value has another type.
+     * @throws  std::logic_error
+     *          if the value has another type.
      */
     template <std::size_t I>
     auto& yyArg (int arg)
@@ -402,11 +418,17 @@ private:
     /**
      * The value of a symbol of the rule that can be a group or a list.
      *
-     * @tparam  Node  the type of a group, which the type of a list derives from.
-     * @tparam  N     the alternative of YYValue that is a group.
-     * @tparam  L     the alternative of YYValue that is a list.
-     * @param   arg   the position of the symbol in the rule, from 1.
+     * @tparam  Node
+     *          the type of a group, which the type of a list derives from.
+     * @tparam  N
+     *          the alternative of YYValue that is a group.
+     * @tparam  L
+     *          the alternative of YYValue that is a list.
+     * @param   arg
+     *          the position of the symbol in the rule, from 1.
      * @return  the node.
+     * @throws  std::logic_error
+     *          if the value has another type.
      */
     template <class Node, std::size_t N, std::size_t L>
     Node& yyNodeArg (int arg)
@@ -421,12 +443,18 @@ private:
     /**
      * Makes a node of the first symbols of the rule, as the rule's value.
      *
-     * @tparam  Node    the type of the node.
-     * @tparam  I       the alternative of YYValue that has the type.
-     * @param   symbol  the number of the node's symbol.
-     * @param   name    the name of that symbol. It is not copied.
-     * @param   rule    the number of the rule.
-     * @param   count   the number of symbols.
+     * @tparam  Node
+     *          the type of the node.
+     * @tparam  I
+     *          the alternative of YYValue that has the type.
+     * @param   symbol
+     *          the number of the node's symbol.
+     * @param   name
+     *          the name of that symbol. It is not copied.
+     * @param   rule
+     *          the number of the rule.
+     * @param   count
+     *          the number of symbols.
      */
     template <class Node, std::size_t I>
     void yyMakeNode (int symbol, const char* name, int rule, int count)
@@ -442,9 +470,14 @@ private:
     /**
      * Adds the other symbols of the rule to the node of the first one, as the rule's value.
      *
-     * @tparam  Node   the type of the node.
-     * @tparam  I      the alternative of YYValue that has the type.
-     * @param   count  the number of symbols, with the first one.
+     * @tparam  Node
+     *          the type of the node.
+     * @tparam  I
+     *          the alternative of YYValue that has the type.
+     * @param   count
+     *          the number of symbols, with the first one.
+     * @throws  std::logic_error
+     *          if the first value has another type.
      */
     template <class Node, std::size_t I>
     void yyAppendNode (int count)

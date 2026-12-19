@@ -27,6 +27,8 @@ namespace cookcc::xml
      * An element of a small XML reader, enough for XTX: elements, attributes, text, CDATA,
      * comments, processing instructions, a DOCTYPE without an internal subset, and the
      * predefined and numeric character references. The text is UTF-8.
+     *
+     * @author  Heng Yuan
      */
     struct Element
     {
@@ -38,14 +40,24 @@ namespace cookcc::xml
         /** the line of the start tag, from 1 */
         unsigned line = 0;
 
-        /** the attribute's value, or null */
+        /**
+         * Finds an attribute.
+         *
+         * @param   name
+         *          the name of the attribute.
+         * @return  its value, or null if there is none.
+         */
         const std::string* attribute (std::string_view name) const;
     };
 
     /**
      * Reads a document.
      *
-     * @return  an empty string on success, otherwise the error, as "line N: message"
+     * @param   text
+     *          the document.
+     * @param   root
+     *          receives the root element.
+     * @return  an empty string on success, otherwise the error, as "line N: message".
      */
     std::string parse (std::string_view text, Element& root);
 }

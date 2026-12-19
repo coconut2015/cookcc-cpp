@@ -27,6 +27,10 @@ namespace cookcc::codegen
     /**
      * The line in every generated header that names its base class, so that the tool can tell
      * whether a header it finds is one it wrote for the same name.
+     *
+     * @param   base
+     *          the name of the base class.
+     * @return  the line, without the line end.
      */
     std::string baseMarker (const std::string& base);
 
@@ -39,6 +43,10 @@ namespace cookcc::codegen
      * The stand-in for the generated header that the tool parses the grammar class with, given
      * to libclang in memory: only the placeholder base class (under __COOKCC__), and an #error
      * for a compiler.
+     *
+     * @param   base
+     *          the name of the base class.
+     * @return  the text of the header.
      */
     std::string writeStub (const std::string& base);
 
@@ -46,11 +54,20 @@ namespace cookcc::codegen
      * Writes the generated header: the placeholder for the tool's own parse, then the CRTP base
      * class with the lexer tables and driver.
      *
-     * @param   source  the file of the grammar class, relative to the header.
-     * @param   addedLine   the line of the grammar file where the tool adds an #include of the
-     *                      header after writing it, from 1; 0 if none. The lines the header
-     *                      names count it.
-     * @return  the header, or an empty string if there were errors (in diags).
+     * @param   g
+     *          the grammar.
+     * @param   xtx
+     *          the tables that CookCC computed for it.
+     * @param   xcc
+     *          the input that CookCC computed them from.
+     * @param   source
+     *          the file of the grammar class, relative to the header.
+     * @param   diags
+     *          receives the errors.
+     * @param   addedLine
+     *          the line of the grammar file where the tool adds an #include of the header after
+     *          writing it, from 1; 0 if none. The lines the header names count it.
+     * @return  the header, or an empty string if there were errors.
      */
     std::string writeHeader (const model::Grammar& g, const xtx::Document& xtx,
                              const xcc::XccDocument& xcc, const std::string& source,

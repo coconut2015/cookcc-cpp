@@ -44,7 +44,8 @@
  * The {{ kind }} of {{ class }}. The grammar class derives from it:
  * class {{ className }} : public {{ base }}<{{ className }}>.
  *
- * @tparam  Derived  the grammar class.
+ * @tparam  Derived
+ *          the grammar class.
  */
 template <class Derived>
 class {{ base }}

@@ -27,9 +27,24 @@ namespace cookcc::output
     /** whether file names that differ only in case are the same file, as on Windows and macOS */
     extern const bool IGNORE_CASE;
 
+    /**
+     * Whether two file names are the same.
+     *
+     * @param   a
+     *          a file name.
+     * @param   b
+     *          another file name.
+     * @param   ignoreCase
+     *          whether names that differ only in case are the same.
+     * @return  true if they are.
+     */
     bool sameName (const std::string& a, const std::string& b, bool ignoreCase = IGNORE_CASE);
 
-    /** An #include line. */
+    /**
+     * An #include line.
+     *
+     * @author  Heng Yuan
+     */
     struct Include
     {
         /** the path as written */
@@ -39,13 +54,25 @@ namespace cookcc::output
     };
 
     /**
-     * The #include "..." and #include <...> lines whose last path component is fileName. The ones
-     * inside #if count too.
+     * Finds the #include "..." and #include <...> lines whose last path component is fileName. The
+     * ones inside #if count too.
+     *
+     * @param   text
+     *          the text of the file.
+     * @param   fileName
+     *          the file name to look for, without directories.
+     * @param   ignoreCase
+     *          whether names that differ only in case are the same.
+     * @return  the lines, in the order of the file.
      */
     std::vector<Include> findIncludes (const std::string& text, const std::string& fileName,
                                        bool ignoreCase = IGNORE_CASE);
 
-    /** The text with an #include added, and where. */
+    /**
+     * The text with an #include added, and where.
+     *
+     * @author  Heng Yuan
+     */
     struct AddedInclude
     {
         std::string text;
@@ -59,14 +86,25 @@ namespace cookcc::output
      * #if, #ifdef or #ifndef, or there is none. A header guard does not count as #if. Keeps the
      * line endings (CRLF if the file has one) and a UTF-8 byte order mark.
      *
-     * @param   classLine   the line where the declaration that holds the class starts: the class,
-     *                      or its outermost namespace or extern block. From 1.
+     * @param   text
+     *          the text of the file.
+     * @param   path
+     *          the path to include.
+     * @param   classLine
+     *          the line where the declaration that holds the class starts: the class, or its
+     *          outermost namespace or extern block. From 1.
+     * @return  the new text, and the line of the #include.
      */
     AddedInclude addInclude (const std::string& text, const std::string& path, unsigned classLine);
 
     /**
-     * The value of the line of a generated header that starts with marker, without the line
-     * end; empty if there is none.
+     * The value of the line of a generated header that starts with a marker.
+     *
+     * @param   text
+     *          the text of the header.
+     * @param   marker
+     *          the start of the line.
+     * @return  the rest of the line, without the line end; empty if there is no such line.
      */
     std::string markerValue (const std::string& text, const std::string& marker);
 }

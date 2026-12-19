@@ -29,6 +29,8 @@ namespace cookcc::model
     /**
      * One string literal of a string value, as written. A value can be several adjacent
      * literals; M3 maps CookCC's pattern offsets back to a column through these.
+     *
+     * @author  Heng Yuan
      */
     struct StringPiece
     {
@@ -38,6 +40,8 @@ namespace cookcc::model
 
     /**
      * A string from a tag, decoded the way the compiler decodes it.
+     *
+     * @author  Heng Yuan
      */
     struct StringValue
     {
@@ -46,6 +50,11 @@ namespace cookcc::model
         std::vector<StringPiece> pieces;
     };
 
+    /**
+     * The associativity of a precedence level.
+     *
+     * @author  Heng Yuan
+     */
     enum class Assoc
     {
         /** tokens before the first precedence tag: no precedence */
@@ -55,6 +64,11 @@ namespace cookcc::model
         Nonassoc
     };
 
+    /**
+     * An enumerator of the token enum.
+     *
+     * @author  Heng Yuan
+     */
     struct Token
     {
         std::string name;
@@ -66,6 +80,8 @@ namespace cookcc::model
 
     /**
      * Tokens of one precedence level, or the tokens before the first level.
+     *
+     * @author  Heng Yuan
      */
     struct TokenGroup
     {
@@ -74,8 +90,16 @@ namespace cookcc::model
         std::vector<Token> tokens;
     };
 
+    /**
+     * The type of a parameter or of a result.
+     *
+     * @author  Heng Yuan
+     */
     struct Type
     {
+        /**
+         * What the generated code does with the type.
+         */
         enum class Kind
         {
             Void,
@@ -91,6 +115,9 @@ namespace cookcc::model
             Other
         };
 
+        /**
+         * The kind of reference.
+         */
         enum class Ref
         {
             None,
@@ -107,6 +134,11 @@ namespace cookcc::model
         Ref ref = Ref::None;
     };
 
+    /**
+     * A parameter of an action.
+     *
+     * @author  Heng Yuan
+     */
     struct Param
     {
         std::string name;
@@ -114,6 +146,11 @@ namespace cookcc::model
         SourcePos pos;
     };
 
+    /**
+     * A member function with a lex or rule tag.
+     *
+     * @author  Heng Yuan
+     */
     struct Method
     {
         std::string name;
@@ -125,9 +162,14 @@ namespace cookcc::model
 
     /**
      * A token named in a tag: token = or precedence =.
+     *
+     * @author  Heng Yuan
      */
     struct TokenRef
     {
+        /**
+         * What the tag names.
+         */
         enum class Kind
         {
             None,
@@ -148,6 +190,8 @@ namespace cookcc::model
 
     /**
      * What the generated lexer does with a lex action's result (as the Java front end).
+     *
+     * @author  Heng Yuan
      */
     enum class LexAction
     {
@@ -161,6 +205,11 @@ namespace cookcc::model
         TokenWithValue
     };
 
+    /**
+     * A lex tag.
+     *
+     * @author  Heng Yuan
+     */
     struct Lex
     {
         /** index in Grammar::lexes; the .xcc id is "l" followed by it */
@@ -178,6 +227,8 @@ namespace cookcc::model
 
     /**
      * What the generated parser does with a rule action's result (as the Java front end).
+     *
+     * @author  Heng Yuan
      */
     enum class RuleAction
     {
@@ -189,6 +240,11 @@ namespace cookcc::model
         Value
     };
 
+    /**
+     * A rule tag.
+     *
+     * @author  Heng Yuan
+     */
     struct Rule
     {
         /** index in Grammar::rules; the .xcc id is "r" followed by it */
@@ -204,6 +260,11 @@ namespace cookcc::model
         RuleAction action = RuleAction::NoValue;
     };
 
+    /**
+     * A shortcut tag: a name for a part of a pattern.
+     *
+     * @author  Heng Yuan
+     */
     struct Shortcut
     {
         std::string name;
@@ -211,6 +272,11 @@ namespace cookcc::model
         StringValue pattern;
     };
 
+    /**
+     * An ignore tag: the tokens that the parser skips, and the ones of them it keeps.
+     *
+     * @author  Heng Yuan
+     */
     struct Ignore
     {
         SourcePos pos;
@@ -218,6 +284,11 @@ namespace cookcc::model
         std::vector<std::string> capture;
     };
 
+    /**
+     * The option tag of the class.
+     *
+     * @author  Heng Yuan
+     */
     struct Options
     {
         SourcePos pos;
@@ -239,6 +310,11 @@ namespace cookcc::model
         std::string start;
     };
 
+    /**
+     * All that the tags of a grammar class say.
+     *
+     * @author  Heng Yuan
+     */
     struct Grammar
     {
         /** the class name as written, and with its namespaces and enclosing classes */
@@ -265,13 +341,21 @@ namespace cookcc::model
         std::vector<Ignore> ignores;
 
         /**
-         * The token with this name, or null.
+         * Finds a token.
+         *
+         * @param   name
+         *          the name of the token.
+         * @return  the token, or null if there is none.
          */
         const Token* findToken (const std::string& name) const;
     };
 
     /**
      * Writes the model as text, for tests and for --dump-model.
+     *
+     * @param   grammar
+     *          the model.
+     * @return  the text.
      */
     std::string dump (const Grammar& grammar);
 }
