@@ -295,6 +295,8 @@ Done 2026-12-18 except the 0.1 tag; CI builds the example on Linux, macOS and Wi
 - `cookcc_generate ()` in `cmake/CookCC.cmake`, for `find_package` after an install and for
   `add_subdirectory` and `FetchContent`. `OUTPUT` is needed, since CMake has to know the file when it
   configures, and is relative to the build directory.
+- The flags reach the tool in an `@file` written by `file (GENERATE)`, since a custom command has no
+  compile language: macros and directories that are only for C++ would be lost without a message.
 - A build never changes the grammar file: the new `--keep-grammar` makes a missing `#include` of the
   output an error.
 - The warning flag goes to the sources in `SOURCES`, or to the whole target: CMake cannot tell which

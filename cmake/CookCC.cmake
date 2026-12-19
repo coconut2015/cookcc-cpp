@@ -25,11 +25,14 @@ Generates the lexer and parser of a grammar class in the build of a target:
                      [FLAGS <flag>...])
 
 TARGET    an executable or a library. The header is generated before it is compiled, and its
-          include directories and macros are used to read the grammar.
+          include directories, macros and CXX_STANDARD are used to read the grammar. They can be set
+          before or after the call.
 GRAMMAR   the file with the grammar class. It has to #include the output itself: the build never
           changes it. It is generated again when this file changes.
 OUTPUT    the header to generate, relative to CMAKE_CURRENT_BINARY_DIR. Its directory is added to
-          the include directories of the target. It wins over the output option of the class.
+          the include directories of the target. It wins over the output option of the class. Only
+          one call can generate a file: when several targets use a grammar, put it in a library, such
+          as an INTERFACE one, that they link.
 SOURCES   the sources that include the grammar. The compiler flag that turns off the warnings about
           the [[cookcc::...]] tags is added to these only; without SOURCES, to the whole target.
 DEPENDS   other files that change the grammar, such as headers with macros it uses.
@@ -68,6 +71,16 @@ function (cookcc_generate)
         message (FATAL_ERROR "cookcc_generate: there is no file '${grammar}'")
     endif ()
 
+    string (MD5 id "${output}")
+    string (SUBSTRING "${id}" 0 8 id)
+    get_property (other GLOBAL PROPERTY "cookcc_generate_${id}")
+    if (other)
+        message (FATAL_ERROR "cookcc_generate: '${output}' is already generated for the target "
+                             "'${other}'. To use one grammar in several targets, put it in a "
+                             "library that they link; different grammars need different OUTPUTs.")
+    endif ()
+    set_property (GLOBAL PROPERTY "cookcc_generate_${id}" "${arg_TARGET}")
+
     if (TARGET cookcc-cpp)
         set (tool cookcc-cpp)
     elseif (TARGET cookcc::cookcc-cpp)
@@ -104,29 +117,45 @@ function (cookcc_generate)
     set (macros "$<TARGET_PROPERTY:${arg_TARGET},${prefix}COMPILE_DEFINITIONS>")
     list (APPEND flags "$<$<BOOL:${dirs}>:-I$<JOIN:${dirs},;-I>>"
                        "$<$<BOOL:${macros}>:-D$<JOIN:${macros},;-D>>")
-    get_target_property (standard "${arg_TARGET}" CXX_STANDARD)
-    if (standard AND standard GREATER_EQUAL 17 AND standard LESS 98)
-        list (APPEND flags "-std=c++${standard}")
-    endif ()
+    set (standard "$<TARGET_PROPERTY:${arg_TARGET},CXX_STANDARD>")
+    string (CONCAT modern "$<AND:$<BOOL:${standard}>,$<VERSION_GREATER_EQUAL:${standard},17>,"
+                          "$<VERSION_LESS:${standard},98>>")
+    list (APPEND flags "$<${modern}:-std=c++${standard}>")
     if (arg_FLAGS)
         list (APPEND flags ${arg_FLAGS})
     endif ()
 
+    # The flags go through a file, with one on each line, because a custom command has no compile
+    # language: $<$<COMPILE_LANGUAGE:CXX>:...> would be empty there. CMake writes the file once for
+    # each language and only when it changes, and the header is then generated again.
+    set (flags_file "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/cookcc-${output_name}-${id}")
+    file (GENERATE OUTPUT "${flags_file}-$<CONFIG>-$<COMPILE_LANGUAGE>.flags"
+          CONTENT "$<JOIN:$<1:${flags}>,\n>\n")
+    set (flags_file "${flags_file}-$<CONFIG>-CXX.flags")
+
     # The tool leaves the header alone when nothing changes in it, so that what includes it is not
     # compiled again. The stamp tells the build that the tool ran.
-    string (MD5 id "${output}")
-    string (SUBSTRING "${id}" 0 8 id)
     set (stamp "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/cookcc-${output_name}-${id}.stamp")
+    set (byproducts BYPRODUCTS "${output}")
+    set (missing)
+    if (CMAKE_GENERATOR MATCHES "Makefiles")
+        # Makefiles know nothing of byproducts, so a deleted header would stay away. This rule has
+        # no dependencies, so that it runs only when the header is missing; it does nothing, but
+        # make then runs the rule of the stamp as well.
+        set (byproducts)
+        set (missing "${output}")
+        add_custom_command (OUTPUT "${output}" COMMAND "${CMAKE_COMMAND}" -E true COMMENT ""
+                            VERBATIM)
+    endif ()
     add_custom_command (
         OUTPUT "${stamp}"
-        BYPRODUCTS "${output}"
+        ${byproducts}
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${output_dir}"
         COMMAND ${tool} --cookcc-jar "${COOKCC_JAR}" --keep-grammar -o "${output}" "${grammar}"
-                "${flags}"
+                "@${flags_file}"
         COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
-        DEPENDS "${grammar}" "${COOKCC_JAR}" ${tool} ${arg_DEPENDS}
+        DEPENDS "${grammar}" "${flags_file}" "${COOKCC_JAR}" ${tool} ${arg_DEPENDS} ${missing}
         COMMENT "Generating ${output_name} from ${arg_GRAMMAR}"
-        COMMAND_EXPAND_LISTS
         VERBATIM)
     set (generate "${arg_TARGET}-cookcc-${id}")
     add_custom_target (${generate} DEPENDS "${stamp}")

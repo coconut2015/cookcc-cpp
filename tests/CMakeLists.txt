@@ -198,7 +198,7 @@ if (COOKCC_JAR)
     endforeach ()
 
     # the CMake function and the example; tests/cmake/cmake.cmake
-    foreach (case example library subdirectory)
+    foreach (case example library makefiles duplicate subdirectory)
         add_test (NAME cmake.${case}
                   COMMAND "${CMAKE_COMMAND}" -DSOURCE=${PROJECT_SOURCE_DIR}
                           -DBUILD=${PROJECT_BINARY_DIR} -DCONFIG=$<CONFIG> -DJAR=${COOKCC_JAR}
@@ -237,6 +237,16 @@ set_tests_properties (cli.bad_lexer_table PROPERTIES
 add_test (NAME cli.bad_parser_table COMMAND cookcc-cpp --parser-table full -o x.hpp grammar.hpp)
 set_tests_properties (cli.bad_parser_table PROPERTIES
     PASS_REGULAR_EXPRESSION "the parser table format is ecs or compressed, not 'full'")
+
+# @file: an empty line is skipped, and spaces are a part of the argument
+file (WRITE "${CMAKE_CURRENT_BINARY_DIR}/arguments" "--lexer-table\n\na b\n")
+add_test (NAME cli.arguments_file COMMAND cookcc-cpp "@${CMAKE_CURRENT_BINARY_DIR}/arguments")
+set_tests_properties (cli.arguments_file PROPERTIES
+    PASS_REGULAR_EXPRESSION "the lexer table format is full, ecs or compressed, not 'a b'")
+
+add_test (NAME cli.no_arguments_file COMMAND cookcc-cpp @no-such-file)
+set_tests_properties (cli.no_arguments_file PROPERTIES
+    PASS_REGULAR_EXPRESSION "cannot read 'no-such-file'")
 
 add_test (NAME cli.unknown_option_message COMMAND cookcc-cpp --no-such-option)
 set_tests_properties (cli.unknown_option_message PROPERTIES

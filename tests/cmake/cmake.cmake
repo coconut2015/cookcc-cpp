@@ -19,6 +19,9 @@
 #
 # example       installs the tool, builds examples/calculator with it, and changes its grammar
 # library       cookcc_generate () for a library: its include directories, macros and standard
+# makefiles     a Makefile generator: the header is generated again when it is deleted or when the
+#               flags change
+# duplicate     two targets with the same OUTPUT
 # subdirectory  cookcc-cpp as a part of another project; it is only configured
 
 file (REMOVE_RECURSE "${WORK}")
@@ -103,6 +106,55 @@ elseif (CASE STREQUAL "library")
     run ("" ${build})
     find_program (APP app PATHS "${WORK}/build" "${WORK}/build/Debug" NO_DEFAULT_PATH NO_CACHE)
     run ("^3 words\n$" "${APP}")
+
+elseif (CASE STREQUAL "makefiles")
+    if (GENERATOR MATCHES "Makefiles")
+    elseif (CMAKE_HOST_WIN32)
+        set (GENERATOR "NMake Makefiles")
+    else ()
+        set (GENERATOR "Unix Makefiles")
+    endif ()
+    file (COPY "${SOURCE}/examples/calculator" DESTINATION "${WORK}")
+    configure ("${WORK}/calculator")
+    run ("Generating calc_parser.hpp from calc.hpp" ${build})
+    run ("" ${build})
+    if (output MATCHES "Generating")
+        message (FATAL_ERROR "generated again:\n${output}")
+    endif ()
+
+    file (REMOVE "${WORK}/build/calc_parser.hpp")
+    run ("Generating calc_parser.hpp from calc.hpp" ${build})
+    calc ("1 + 2 * 3\n" "7\n")
+    run ("" ${build})
+    if (output MATCHES "Generating")
+        message (FATAL_ERROR "generated again after it was deleted:\n${output}")
+    endif ()
+
+    execute_process (COMMAND "${CMAKE_COMMAND}" -E sleep 1.1)
+    file (APPEND "${WORK}/calculator/CMakeLists.txt"
+          "target_compile_definitions (calc PRIVATE EXTRA)\n")
+    run ("Generating calc_parser.hpp from calc.hpp" ${build})
+    calc ("1 + 2 * 3\n" "7\n")
+
+elseif (CASE STREQUAL "duplicate")
+    set (calculator "${SOURCE}/examples/calculator")
+    file (WRITE "${WORK}/CMakeLists.txt" "cmake_minimum_required (VERSION 3.20)
+project (duplicate LANGUAGES CXX)
+find_package (cookcc-cpp REQUIRED)
+foreach (name calc calc_test)
+    add_executable (\${name} \"${calculator}/main.cpp\")
+    cookcc_generate (TARGET \${name} GRAMMAR \"${calculator}/calc.hpp\" OUTPUT calc_parser.hpp)
+endforeach ()
+")
+    execute_process (COMMAND "${CMAKE_COMMAND}" -S "${WORK}" -B "${WORK}/build" -G "${GENERATOR}"
+                             "-DCMAKE_CXX_COMPILER=${CXX}" "-DCMAKE_PREFIX_PATH=${WORK}/install"
+                             "-DCOOKCC_JAR=${JAR}"
+                     RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE out)
+    string (REGEX REPLACE "[ \r\n]+" " " out "${out}")
+    if (code EQUAL 0 OR NOT out MATCHES "calc_parser.hpp' is already generated for the target 'calc'"
+        OR NOT out MATCHES "put it in a library" OR out MATCHES "custom rule")
+        message (FATAL_ERROR "exit code ${code}:\n${out}")
+    endif ()
 
 elseif (CASE STREQUAL "subdirectory")
     file (WRITE "${WORK}/CMakeLists.txt" "cmake_minimum_required (VERSION 3.20)

@@ -73,7 +73,10 @@ namespace
         "\n"
         "Compiler flags, used to parse the header: -I<dir>, -D<macro>[=value], -U<macro>,\n"
         "-std=<standard>, -isystem <dir>, -iquote <dir>, -include <file>. Anything after\n"
-        "'--' is passed to the compiler as is. The default standard is C++17.\n";
+        "'--' is passed to the compiler as is. The default standard is C++17.\n"
+        "\n"
+        "@<file> stands for the arguments in a file, one on each line. It has to come before\n"
+        "'--'.\n";
 
     void
     printVersion ()
@@ -204,6 +207,44 @@ main (int argc, char** argv)
         std::fputs (USAGE, stderr);
         return 2;
     }
+
+    // the arguments of an @file take its place
+    std::vector<std::string> expanded;
+    bool options = true;
+    for (int i = 0; i < argc; ++i)
+    {
+        std::string arg = argv[i];
+        options = options && arg != "--";
+        if (i == 0 || !options || arg[0] != '@')
+        {
+            expanded.push_back (arg);
+            continue;
+        }
+        std::ifstream file (arg.substr (1));
+        if (!file)
+        {
+            return usageError ("cannot read '" + arg.substr (1) + "'");
+        }
+        std::string line;
+        while (std::getline (file, line))
+        {
+            if (!line.empty () && line.back () == '\r')
+            {
+                line.pop_back ();
+            }
+            if (!line.empty ())
+            {
+                expanded.push_back (line);
+            }
+        }
+    }
+    std::vector<char*> pointers;
+    for (std::string& arg : expanded)
+    {
+        pointers.push_back (arg.data ());
+    }
+    argc = static_cast<int> (pointers.size ());
+    argv = pointers.data ();
 
     std::string header;
     std::vector<std::string> clangArgs;

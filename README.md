@@ -58,7 +58,8 @@ cookcc_generate (TARGET calc GRAMMAR calc.hpp OUTPUT calc_parser.hpp)
 not change the grammar. The tool reads the grammar with the include directories, the macros and the
 `CXX_STANDARD` of the target, and runs again when the grammar changes. `FLAGS` adds compiler flags,
 `DEPENDS` more files that it depends on, and `SOURCES` names the sources that include the grammar, so
-that the warning about unknown attributes is turned off for these only.
+that the warning about unknown attributes is turned off for these only. When several targets use a
+grammar, put it in a library that they link, and call `cookcc_generate ()` for the library only.
 [cmake/CookCC.cmake](cmake/CookCC.cmake) documents all arguments. `add_subdirectory ()` and `FetchContent`
 of this repository work as well.
 
@@ -260,7 +261,8 @@ variable, and Java from `JAVA_HOME` or the `PATH`. CookCC's errors and warnings 
 tags they are about; an error in a pattern is shown at its character in the C++ string.
 
 Compiler flags (`-I`, `-D`, `-U`, `-std=`, `-isystem`, `-iquote`, `-include`) go after the
-header, and anything after `--` is passed to Clang as is. The default standard is C++17.
+header, and anything after `--` is passed to Clang as is. The default standard is C++17. `@file`
+stands for the arguments in a file, one on each line.
 
 ## License
 

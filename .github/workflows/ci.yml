@@ -1,5 +1,5 @@
-# Builds the CookCC jar at a pinned commit, then builds cookcc-cpp against libclang 22 with clang
-# and gcc and runs its tests.
+# Builds the CookCC jar at a pinned commit, then builds cookcc-cpp against libclang 22 and runs its
+# tests: with clang and gcc on Linux, Apple Clang on macOS, and cl and clang-cl on Windows.
 #
 # To move to a newer CookCC, change COOKCC_COMMIT; the jar is cached per commit.
 name: CI
@@ -120,6 +120,20 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure -j "$(nproc)"
+
+      # the oldest CMake that CookCC.cmake and the example ask for
+      - name: Test cookcc_generate () with CMake 3.20
+        if: matrix.name == 'gcc'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cmake"
+          "$RUNNER_TEMP/cmake/bin/pip" install -q 'cmake==3.20.*'
+          cmake="$RUNNER_TEMP/cmake/bin/cmake"
+          "$cmake" --version
+          for case in example library makefiles duplicate; do
+            "$cmake" -DSOURCE="$PWD" -DBUILD="$PWD/build" -DCONFIG=Debug -DJAR="$COOKCC_JAR" \
+              -DGENERATOR=Ninja -DCXX=${{ matrix.cxx }} -DCASE="$case" \
+              -DWORK="$PWD/build/cmake-3.20/$case" -P tests/cmake/cmake.cmake
+          done
 
       # PLAN.md M4: the generated code on both standard libraries with clang
       - name: Test the generated lexers and parsers on libc++

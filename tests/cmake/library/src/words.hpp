@@ -7,7 +7,13 @@
 #ifndef WORDS_INTERNAL
 #error "no macro from the target"
 #endif
-#if !defined(_MSVC_LANG) && __cplusplus < 202002L
+#if WORDS_CXX != 1
+#error "no macro that is only for C++"
+#endif
+#ifndef WORDS_LATE
+#error "no macro that was set after the call"
+#endif
+#if !(defined(_MSVC_LANG) && _MSVC_LANG >= 202002L) && __cplusplus < 202002L
 #error "not the C++ standard of the target"
 #endif
 
