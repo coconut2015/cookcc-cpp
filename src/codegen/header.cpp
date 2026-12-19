@@ -16,6 +16,7 @@
 #include "codegen/header.hpp"
 
 #include "codegen/runtime.hpp"
+#include "codegen/value_types.hpp"
 #include "version.hpp"
 
 #include <map>
@@ -180,6 +181,11 @@ namespace cookcc::codegen
                    base +
                    "\n"
                    "{\n"
+                   "public:\n"
+                   "    struct YYNode\n    {\n    };\n"
+                   "    struct YYValue\n    {\n    };\n"
+                   "    struct YYCaptured\n    {\n    };\n"
+                   "    struct YYSymbol\n    {\n    };\n"
                    "};\n";
         }
 
@@ -207,6 +213,15 @@ namespace cookcc::codegen
             void writeCase (const xtx::Case& c);
             void writeGroups (const xtx::Lexer& lexer);
             void writeValue ();
+            void writeValueTypes ();
+            void writeParser (const xtx::Parser& parser);
+            void writeParserNext (const xtx::Parser& parser);
+            void writeReduce (const xtx::Parser& parser);
+            void writeInternalRule (const xtx::Rule& r, const std::string& node);
+            void writeArray (const xtx::Array& a, const std::string& prefix);
+            std::string argument (const model::Rule& rule, std::size_t param,
+                                  const model::Type& type) const;
+            unsigned shownLine (const SourcePos& pos) const;
             void writeTokenValue ();
             std::string position (const xtx::Position& p, const std::string& prefix);
             std::string tokenValue (const model::TokenRef& t);
@@ -219,9 +234,7 @@ namespace cookcc::codegen
             std::string m_out;
             /** the members after the runtime: group and trail data */
             std::string m_data;
-            /** the alternative of the value variant for each canonical type */
-            std::map<std::string, std::size_t> m_valueIndex;
-            std::vector<const model::Lex*> m_valueLexes;
+            ValueTypes m_values;
             unsigned m_scans = 0;
         };
 
@@ -285,15 +298,18 @@ namespace cookcc::codegen
             m_out += placeholder (base);
             m_out += "#else\n\n";
             for (const char* h : {"algorithm", "cstddef", "cstdint", "cstdio", "cstring", "istream",
-                                  "memory", "stdexcept", "string", "string_view", "type_traits",
-                                  "utility", "variant", "vector"})
+                                  "iterator", "memory", "stdexcept", "string", "string_view",
+                                  "type_traits", "utility", "variant", "vector"})
             {
                 m_out += "#include <" + std::string (h) + ">\n";
             }
             m_out += "\n";
             m_out += "/**\n"
-                     " * The lexer of " +
-                     m_g.qualifiedName +
+                     " * The " +
+                     std::string (!m_xtx.parser  ? "lexer"
+                                  : !m_xtx.lexer ? "parser"
+                                                 : "lexer and parser") +
+                     " of " + m_g.qualifiedName +
                      ". The grammar class derives from it:\n"
                      " * class " +
                      m_g.className + " : public " + base + "<" + m_g.className +
@@ -301,27 +317,21 @@ namespace cookcc::codegen
                      " */\n";
             m_out += "template <class Derived>\n";
             m_out += "class " + base + "\n{\n";
+            if (!m_values.find (m_g, m_xtx, m_xcc, m_xtx.parser ? &*m_xtx.parser : nullptr,
+                                m_diags))
+            {
+                return "";
+            }
             if (m_xtx.lexer)
             {
                 writeLexer ();
             }
-            m_out += "};\n";
-            if (!m_valueLexes.empty ())
+            if (m_xtx.parser)
             {
-                m_out += "\ntemplate <class Derived>\n";
-                m_out += "struct " + base + "<Derived>::YYValue\n{\n";
-                m_out +=
-                    "    // the types the lex actions return, from the actions themselves, since "
-                    "their\n    // names can be nested in Derived\n";
-                m_out += "    using type = std::variant<std::monostate";
-                for (const model::Lex* lex : m_valueLexes)
-                {
-                    m_out += ",\n        std::remove_cv_t<std::remove_reference_t<decltype "
-                             "(std::declval<Derived&> ()." +
-                             m_g.methods[lex->method].name + " ())>>";
-                }
-                m_out += ">;\n    type value;\n};\n";
+                writeParser (*m_xtx.parser);
             }
+            m_out += "};\n";
+            writeValueTypes ();
             m_out += "\n#endif // __COOKCC__\n#endif // " + guardName (base) + "\n";
             return m_diags.hasErrors () ? std::string () : m_out;
         }
@@ -375,6 +385,10 @@ namespace cookcc::codegen
             m_out += "    static constexpr int yy_eof = " + std::to_string (stat ("eof")) + ";\n";
             m_out += "    static constexpr int yy_states = " + std::to_string (stat ("states")) +
                      ";\n\n";
+            if (!m_xtx.parser)
+            {
+                m_out += "    void yyResetParser () {}\n";
+            }
             writeTokenValue ();
             writeTables (lexer);
             writeNext (lexer);
@@ -392,6 +406,27 @@ namespace cookcc::codegen
         }
 
         void
+        HeaderWriter::writeArray (const xtx::Array& a, const std::string& prefix)
+        {
+            m_out += "    static constexpr " + elementType (a.min, a.max) + " " + prefix + a.name +
+                     "[] = {\n";
+            m_out += values (a.values, "        ");
+            m_out += "    };\n";
+            if (a.columns > 0)
+            {
+                m_out += "    static constexpr int " + prefix + a.name +
+                         "Columns = " + std::to_string (a.columns) + ";\n";
+            }
+        }
+
+        // the line once the #include is added, so that the next run writes the same
+        unsigned
+        HeaderWriter::shownLine (const SourcePos& pos) const
+        {
+            return pos.line + (m_addedLine > 0 && pos.line >= m_addedLine ? 1 : 0);
+        }
+
+        void
         HeaderWriter::writeTables (const xtx::Lexer& lexer)
         {
             for (const xtx::Array& a : lexer.arrays)
@@ -401,15 +436,7 @@ namespace cookcc::codegen
                     // the transitions on a \0 are only for the end-of-buffer marker
                     continue;
                 }
-                m_out += "    static constexpr " + elementType (a.min, a.max) + " yy_" + a.name +
-                         "[] = {\n";
-                m_out += values (a.values, "        ");
-                m_out += "    };\n";
-                if (a.columns > 0)
-                {
-                    m_out += "    static constexpr int yy_" + a.name +
-                             "Columns = " + std::to_string (a.columns) + ";\n";
-                }
+                writeArray (a, "yy_");
             }
             m_out += "\n";
         }
@@ -456,19 +483,6 @@ namespace cookcc::codegen
         void
         HeaderWriter::writeActions (const xtx::Lexer& lexer)
         {
-            // the value types first, so that each lex knows its alternative
-            for (const model::Lex& lex : m_g.lexes)
-            {
-                if (lex.action == model::LexAction::TokenWithValue)
-                {
-                    const model::Type& t = m_g.methods[lex.method].result;
-                    if (m_valueIndex.emplace (t.canonical, m_valueLexes.size () + 1).second)
-                    {
-                        m_valueLexes.push_back (&lex);
-                    }
-                }
-            }
-
             m_out += "    // runs the action of a case; true if it returns a token\n";
             m_out += "    bool yyAction (int yycase, int& yytoken)\n    {\n";
             m_out += "        switch (yycase)\n        {\n";
@@ -509,15 +523,9 @@ namespace cookcc::codegen
                 return;
             }
             const model::Method& method = m_g.methods[lex->method];
-            // the line once the #include is added, so that the next run writes the same
-            unsigned line = lex->pos.line;
-            if (m_addedLine > 0 && line >= m_addedLine)
-            {
-                ++line;
-            }
             m_out += "            case " + std::to_string (c.value) + ": // " + method.name +
-                     ", line " + std::to_string (line) + ": " + commentText (lex->pattern.text) +
-                     "\n";
+                     ", line " + std::to_string (shownLine (lex->pos)) + ": " +
+                     commentText (lex->pattern.text) + "\n";
             m_out += "            {\n";
             if (c.trail)
             {
@@ -577,8 +585,8 @@ namespace cookcc::codegen
                     break;
                 case model::LexAction::TokenWithValue:
                 {
-                    std::size_t index = m_valueIndex[method.result.canonical];
-                    m_out += in + "yyValueRef ().value.template emplace<" + std::to_string (index) +
+                    std::size_t index = m_values.index (ValueTypes::key (method.result));
+                    m_out += in + "yyValueRef ().template emplace<" + std::to_string (index) +
                              "> (" + call + ");\n";
                     m_out += in + "yytoken = " + tokenValue (lex->token) + ";" +
                              tokenComment (lex->token) + "\n" + in + "return true;\n";
@@ -595,15 +603,18 @@ namespace cookcc::codegen
             {
                 return;
             }
+            // the enum is a member of the grammar class
+            std::size_t colons = m_g.tokenEnum.rfind ("::");
+            std::string name =
+                colons == std::string::npos ? m_g.tokenEnum : m_g.tokenEnum.substr (colons + 2);
             m_out += "public:\n";
             m_out += "    /**\n     * CookCC's number of a token of " + m_g.tokenEnum +
                      ", as yyLex () returns it. A template, since\n     * Derived is not "
                      "complete here.\n     */\n";
             m_out += "    template <class Token>\n";
             m_out += "    static constexpr int yyTokenValue (Token token)\n    {\n";
-            m_out +=
-                "        static_assert (std::is_same_v<Token, typename Derived::" + m_g.tokenEnum +
-                ">, \"a token of " + m_g.tokenEnum + "\");\n";
+            m_out += "        static_assert (std::is_same_v<Token, typename Derived::" + name +
+                     ">, \"a token of " + m_g.tokenEnum + "\");\n";
             for (const model::TokenGroup& group : m_g.tokenGroups)
             {
                 for (const model::Token& token : group.tokens)
@@ -612,7 +623,7 @@ namespace cookcc::codegen
                     ref.kind = model::TokenRef::Kind::Name;
                     ref.text = token.name;
                     ref.pos = token.pos;
-                    m_out += "        if (token == Derived::" + m_g.tokenEnum + "::" + token.name +
+                    m_out += "        if (token == Derived::" + name + "::" + token.name +
                              ")\n        {\n            return " + tokenValue (ref) +
                              ";\n        }\n";
                 }
@@ -623,13 +634,17 @@ namespace cookcc::codegen
         void
         HeaderWriter::writeValue ()
         {
-            if (m_valueLexes.empty ())
+            if (m_values.alternatives ().empty () && !m_xtx.parser)
             {
                 return;
             }
             m_out += "    // the value of the last token; defined after the class, since its types "
                      "can be\n    // nested in Derived, which is not complete here\n";
-            m_out += "    struct YYValue;\n";
+            m_out += "    struct YYTypes;\n\npublic:\n";
+            m_out += "    /**\n     * A value: a std::variant of std::monostate, for none, and the "
+                     "types that the actions\n     * return. Use std::get, std::get_if and "
+                     "std::visit on it.\n     */\n";
+            m_out += "    struct YYValue;\n\nprivate:\n";
             m_out += "    std::unique_ptr<YYValue> _yyValue;\n\n";
             m_out += "    YYValue& yyValueRef ()\n    {\n";
             m_out += "        if (!_yyValue)\n        {\n";
@@ -640,8 +655,307 @@ namespace cookcc::codegen
                 "    /**\n     * The value of the last token, a std::variant of std::monostate and "
                 "the types\n     * the lex actions return.\n     */\n";
             m_out += "    const auto& yyValue ()\n    {\n";
-            m_out += "        return yyValueRef ().value;\n    }\n\n";
+            m_out += "        return yyValueRef ();\n    }\n\n";
             m_out += "private:\n";
+        }
+
+        void
+        HeaderWriter::writeValueTypes ()
+        {
+            const std::string& base = m_g.options.base;
+            const std::vector<ValueTypes::Alternative>& types = m_values.alternatives ();
+            if (types.empty () && !m_xtx.parser)
+            {
+                return;
+            }
+            m_out += "\n// the types the actions return, from the actions themselves, since their\n"
+                     "// names can be nested in Derived or come after this header\n";
+            m_out += "template <class Derived>\nstruct " + base + "<Derived>::YYTypes\n{\n";
+            m_out += "    template <class T>\n    using yyBare = "
+                     "std::remove_cv_t<std::remove_reference_t<T>>;\n\n";
+            if (m_xtx.parser)
+            {
+                m_out += "    // the result of the overload with these parameters\n"
+                         "    template <class... Params>\n    struct yySignature\n    {\n"
+                         "        template <class Class, class Result>\n"
+                         "        static Result result (Result (Class::*) (Params...));\n"
+                         "        template <class Class, class Result>\n"
+                         "        static Result result (Result (Class::*) (Params...) const);\n"
+                         "        template <class Result>\n"
+                         "        static Result result (Result (*) (Params...));\n    };\n\n";
+            }
+            std::string list = "std::monostate";
+            for (std::size_t i = 0; i < types.size (); ++i)
+            {
+                std::string name = "yyType" + std::to_string (i + 1);
+                m_out += "    using " + name + " = " + types[i].code + ";\n";
+                list += ", " + name;
+            }
+            m_out += "    using variant = std::variant<" + list + ">;\n};\n";
+            m_out += "\ntemplate <class Derived>\nstruct " + base +
+                     "<Derived>::YYValue : YYTypes::variant\n{\n"
+                     "    bool empty () const { return this->index () == 0; }\n};\n";
+            if (m_xtx.parser)
+            {
+                std::string text = PARSER_TYPES;
+                for (std::size_t at = 0; (at = text.find ("BASE", at)) != std::string::npos;
+                     at += base.size ())
+                {
+                    text.replace (at, 4, base);
+                }
+                m_out += text;
+            }
+        }
+
+        void
+        HeaderWriter::writeParser (const xtx::Parser& parser)
+        {
+            if (!m_xtx.lexer)
+            {
+                writeTokenValue ();
+                writeValue ();
+                m_out += "public:\n    /** Starts over. */\n"
+                         "    void reset () { yyResetParser (); }\n\nprivate:\n"
+                         "    Derived& self () { return static_cast<Derived&> (*this); }\n";
+            }
+            auto stat = [&parser] (const char* name)
+            {
+                auto it = parser.stats.find (name);
+                return std::to_string (it == parser.stats.end () ? 0L : it->second);
+            };
+            auto constant = [this] (const char* type, const char* name, const std::string& value)
+            {
+                m_out += std::string ("    static constexpr ") + type + " " + name + " = " + value +
+                         ";\n";
+            };
+            m_out += "\n";
+            constant ("bool", "yy_recovery", parser.recovery ? "true" : "false");
+            constant ("bool", "yy_ignore", parser.ignore ? "true" : "false");
+            constant ("bool", "yy_capture", parser.capture ? "true" : "false");
+            constant ("int", "yy_maxTerminal", stat ("maxterminal"));
+            constant ("int", "yy_parserStates", stat ("states"));
+            m_out += "\n";
+            for (const xtx::Array& a : parser.arrays)
+            {
+                if (a.name != "reverse")
+                {
+                    writeArray (a, "yy_parser_");
+                }
+            }
+
+            std::vector<std::string> names;
+            for (const xtx::Symbol& s : parser.symbols)
+            {
+                if (s.value >= 256)
+                {
+                    std::size_t i = (std::size_t)s.value - 256;
+                    if (names.size () <= i)
+                    {
+                        names.resize (i + 1);
+                    }
+                    names[i] = s.name;
+                }
+            }
+            m_out += "    static constexpr const char* yy_symbolNames[] = {\n";
+            for (const std::string& name : names)
+            {
+                m_out += "        " + stringLiteral (name) + ",\n";
+            }
+            m_out += "    };\n\n";
+            m_out += "    static const char* yyReadableName (int token)\n    {\n";
+            m_out += "        switch (token)\n        {\n";
+            for (const xtx::Token& t : m_xtx.tokens)
+            {
+                if (!t.readable.empty ())
+                {
+                    m_out += "            case " + std::to_string (t.value) +
+                             ":\n                return " + stringLiteral (t.readable) + ";\n";
+                }
+            }
+            m_out += "            default:\n                return nullptr;\n        }\n    }\n\n";
+            writeParserNext (parser);
+            writeReduce (parser);
+            m_out += PARSER_RUNTIME;
+        }
+
+        void
+        HeaderWriter::writeParserNext (const xtx::Parser& parser)
+        {
+            m_out += "    // the action of a state on the column of a token: a state to shift to, "
+                     "minus a rule to\n    // reduce, or 0 for an error (table " +
+                     parser.table + ")\n";
+            m_out += "    static int yyParserAction (int state, int column)\n    {\n";
+            if (parser.table == "ecs")
+            {
+                m_out += "        return yy_parser_next[state * yy_parser_nextColumns + column];\n";
+            }
+            else if (!parser.array ("default"))
+            {
+                m_out += "        int i = column + yy_parser_base[state];\n"
+                         "        return yy_parser_check[i] == state ? yy_parser_next[i] : 0;\n";
+            }
+            else
+            {
+                m_out +=
+                    "        while (yy_parser_check[column + yy_parser_base[state]] != state)\n"
+                    "        {\n"
+                    "            state = yy_parser_default[state];\n"
+                    "            if (state >= yy_parserStates)\n"
+                    "            {\n";
+                m_out += std::string ("                column = ") +
+                         (parser.array ("meta") ? "yy_parser_meta[column]" : "0") + ";\n";
+                m_out += "            }\n"
+                         "        }\n"
+                         "        return yy_parser_next[column + yy_parser_base[state]];\n";
+            }
+            m_out += "    }\n\n";
+
+            m_out += "    // the state after a state on the nonterminal of a rule\n";
+            m_out += "    static int yyParserGoto (int state, int rule)\n    {\n";
+            if (parser.table == "ecs")
+            {
+                m_out += "        return yy_parser_next[state * yy_parser_nextColumns + "
+                         "yy_parser_lhs[rule]];\n";
+            }
+            else
+            {
+                auto it = parser.stats.find ("usedterminals");
+                std::string add = std::to_string (parser.baseAdd);
+                m_out += "        int column = yy_parser_lhs[rule] - " +
+                         std::to_string (it == parser.stats.end () ? 0L : it->second) + ";\n";
+                m_out += "        state += " + add + ";\n";
+                if (!parser.array ("gotodefault"))
+                {
+                    m_out += "        int i = column + yy_parser_base[state];\n"
+                             "        return yy_parser_check[i] == state ? yy_parser_next[i] : "
+                             "0;\n";
+                }
+                else
+                {
+                    m_out +=
+                        "        while (yy_parser_check[column + yy_parser_base[state]] != state)\n"
+                        "        {\n"
+                        "            state = yy_parser_gotodefault[state - " +
+                        add +
+                        "];\n"
+                        "        }\n"
+                        "        return yy_parser_next[column + yy_parser_base[state]];\n";
+                }
+            }
+            m_out += "    }\n\n";
+        }
+
+        void
+        HeaderWriter::writeReduce (const xtx::Parser& parser)
+        {
+            const std::string in = "                ";
+            const std::string node = std::to_string (m_values.index (ValueTypes::NODE));
+            m_out += "    // runs the action of a rule; true if it ends the parse\n";
+            m_out += "    bool yyReduce (int yyrule, int& yyresult)\n    {\n";
+            m_out += "        (void)yyresult;\n";
+            m_out += "        switch (yyrule)\n        {\n";
+            for (const xtx::Rule& r : parser.rules)
+            {
+                std::string start = "            case " + std::to_string (r.value) + ": // ";
+                const model::Rule* rule = ruleOf (m_g, m_xcc, r);
+                if (!rule)
+                {
+                    if (r.internal.empty ())
+                    {
+                        m_diags.error (m_g.pos, "CookCC's rule " + std::to_string (r.value) +
+                                                    " has the id '" + r.id +
+                                                    "', which names no rule tag");
+                        return;
+                    }
+                    m_out += start + commentText (r.lhs + " : " + r.terms) + "\n";
+                    writeInternalRule (r, node);
+                    m_out += in + "return false;\n";
+                    continue;
+                }
+
+                const model::Method& method = m_g.methods[rule->method];
+                m_out += start + method.name + ", line " + std::to_string (shownLine (rule->pos)) +
+                         ": " + commentText (rule->lhs + " : " + rule->rhs.text) + "\n";
+                std::string call = "self ()." + method.name + " (";
+                for (std::size_t i = 0; i < rule->args.size (); ++i)
+                {
+                    call += (i == 0 ? "" : ", ") + argument (*rule, i, method.params[i].type);
+                }
+                call += ")";
+                switch (rule->action)
+                {
+                    case model::RuleAction::NoValue:
+                        m_out += in + call + ";\n" + in + "return false;\n";
+                        break;
+                    case model::RuleAction::EndParse:
+                        m_out += in + "yyresult = " + call + ";\n" + in + "return true;\n";
+                        break;
+                    case model::RuleAction::Value:
+                        m_out += in + "yyValueRef ().template emplace<" +
+                                 std::to_string (m_values.index (ValueTypes::key (method.result))) +
+                                 "> (" + call + ");\n" + in + "return false;\n";
+                        break;
+                }
+            }
+            m_out += "            default:\n";
+            m_out += "                throw std::logic_error (\"internal error in the parser of " +
+                     m_g.qualifiedName + "\");\n";
+            m_out += "        }\n    }\n";
+        }
+
+        /**
+         * The action of a production that CookCC added for the operators ?, *, +, | and ( ), with
+         * the values that its Java template gives them.
+         */
+        void
+        HeaderWriter::writeInternalRule (const xtx::Rule& r, const std::string& node)
+        {
+            const std::string in = "                ";
+            const std::string count = std::to_string (r.symbols.size ());
+            bool list = r.internal == "*" || r.internal == "+";
+            if (r.internal == "?" && r.symbols.empty ())
+            {
+                return;
+            }
+            if (list && !r.symbols.empty () && r.symbols[0] == r.symbol)
+            {
+                m_out += in + "this->template yyAppendNode<" + node + "> (" + count + ");\n";
+            }
+            else if ((r.internal == "?" || r.internal == "|") && r.symbols.size () == 1)
+            {
+                m_out += in + "yyValueRef () = std::move (yyArgValue (1));\n";
+            }
+            else
+            {
+                m_out += in + "this->template yyMakeNode<" + node + "> (" +
+                         std::to_string (r.symbol) + ", " + stringLiteral (r.lhs) + ", " +
+                         std::to_string (r.value) + ", " + count + ");\n";
+            }
+        }
+
+        /** The value that a rule's action gets for a parameter: moved out of the stack. */
+        std::string
+        HeaderWriter::argument (const model::Rule& rule, std::size_t param,
+                                const model::Type& type) const
+        {
+            const std::string arg = std::to_string (rule.args[param]);
+            std::string value = type.kind == model::Type::Kind::AnyValue
+                                    ? "yyArgValue (" + arg + ")"
+                                    : "this->template yyArg<" +
+                                          std::to_string (m_values.index (ValueTypes::key (type))) +
+                                          "> (" + arg + ")";
+            // a value that goes to two parameters is copied
+            int uses = 0;
+            for (int a : rule.args)
+            {
+                uses += a == rule.args[param] ? 1 : 0;
+            }
+            if (type.ref == model::Type::Ref::RValue ||
+                (type.ref == model::Type::Ref::None && uses == 1))
+            {
+                return "std::move (" + value + ")";
+            }
+            return value;
         }
 
         std::string

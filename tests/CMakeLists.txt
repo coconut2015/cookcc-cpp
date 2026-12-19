@@ -32,6 +32,7 @@ function (add_golden_tests dir mode)
         add_test (NAME ${dir}.${name}
                   COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
                           -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/${dir} -DNAME=${name} -DMODE=${mode}
+                          -DWORK=${CMAKE_CURRENT_BINARY_DIR}/${dir}
                           -DJAR=${COOKCC_JAR} -P ${CMAKE_CURRENT_SOURCE_DIR}/run_golden.cmake)
     endforeach ()
 endfunction ()
@@ -62,6 +63,7 @@ if (COOKCC_JAR)
     endif ()
     set (lexer_tests
         "api api Api test.input"
+        "api view View test.input"
         "c c CLexer test.input"
         "trail trail1 Trail1 test.input"
         "trail trail2 Trail2 test.input"
@@ -135,6 +137,52 @@ if (COOKCC_JAR)
         endforeach ()
     endforeach ()
 
+    # generated parsers against the output of CookCC's Java parsers (tests/parser/README.md), in
+    # both table formats: <dir> <grammar> <class> <input>
+    set (parser_tests
+        "calc calc calc::Calc test.input"
+        "error error1 Error1 error1.input"
+        "error error2 Error2 error2.input"
+        "error error3 Error3 error3.input"
+        "error error4 Error4 error4.input"
+        "book lr0 Lr0 lr0.input"
+        "tokenname tokenname TokenName tokenname.input"
+        "ignore calc1 calc1::Calc test.input"
+        "ignore calc2 calc2::Calc test.input"
+        "ignore calc3 calc3::Calc test.input"
+        "ignore calc4 calc4::Calc test.input"
+        "api reset Reset reset.input"
+        "api lookahead Lookahead lookahead.input"
+        "conflict nonassoc NonAssoc nonassoc.input"
+        "conflict dangling Dangling dangling.input"
+        "values values Values values.input"
+        "values nolexer outer::inner::NoLexer none")
+    foreach (class Concat1 Concat2 List1 List2 List3 Optional1 Optional2 Optional3 OptionalList1
+                   OptionalList2 Or1 Or2 Or3 Or4 Or5 Order1)
+        string (TOLOWER ${class} name)
+        list (APPEND parser_tests "ext ${name} ${class} ${name}.input")
+    endforeach ()
+    foreach (entry ${parser_tests})
+        separate_arguments (entry)
+        list (GET entry 0 dir)
+        list (GET entry 1 name)
+        list (GET entry 2 class)
+        list (GET entry 3 input)
+        foreach (table ecs compressed)
+            add_test (NAME parser.${name}.${table}
+                      COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
+                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER}
+                              "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
+                              -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/parser/${dir} -DNAME=${name}
+                              -DCLASS=${class} -DINPUT=${input} -DTABLE=${table}
+                              -DWORK=${CMAKE_CURRENT_BINARY_DIR}/parser/${name}.${table}
+                              -P ${CMAKE_CURRENT_SOURCE_DIR}/parser/run_parser.cmake)
+        endforeach ()
+    endforeach ()
+
+    # errors in the types of values, which come after CookCC has run
+    add_golden_tests (parser_errors header)
+
     # the output file and the #include of it that the tool adds; tests/output/output.cmake
     foreach (case after_include crlf bom ifdef no_include namespace other_path other_class
                   moved not_ours old_header dash_o read_only no_base)
@@ -170,6 +218,10 @@ set_tests_properties (cli.no_output PROPERTIES
 add_test (NAME cli.bad_lexer_table COMMAND cookcc-cpp --lexer-table dense -o x.hpp grammar.hpp)
 set_tests_properties (cli.bad_lexer_table PROPERTIES
     PASS_REGULAR_EXPRESSION "the lexer table format is full, ecs or compressed, not 'dense'")
+
+add_test (NAME cli.bad_parser_table COMMAND cookcc-cpp --parser-table full -o x.hpp grammar.hpp)
+set_tests_properties (cli.bad_parser_table PROPERTIES
+    PASS_REGULAR_EXPRESSION "the parser table format is ecs or compressed, not 'full'")
 
 add_test (NAME cli.unknown_option_message COMMAND cookcc-cpp --no-such-option)
 set_tests_properties (cli.unknown_option_message PROPERTIES

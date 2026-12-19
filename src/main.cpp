@@ -53,6 +53,8 @@ namespace
         "                 an #include is added to it.\n"
         "  --lexer-table <full|ecs|compressed>\n"
         "                 Use this lexer table format instead of the grammar's.\n"
+        "  --parser-table <ecs|compressed>\n"
+        "                 Use this parser table format instead of the grammar's.\n"
         "  --help         Print this help message.\n"
         "  --version      Print the version of cookcc-cpp and of the libclang it uses.\n"
         "  --dump-model   Print the grammar read from the header, and stop.\n"
@@ -181,6 +183,7 @@ main (int argc, char** argv)
     std::string jarOption;
     std::string output;
     std::string lexerTable;
+    std::string parserTable;
     for (int i = 1; i < argc; ++i)
     {
         std::string_view arg = argv[i];
@@ -225,6 +228,19 @@ main (int argc, char** argv)
             {
                 return usageError ("the lexer table format is full, ecs or compressed, not '" +
                                    lexerTable + "'");
+            }
+        }
+        else if (arg == "--parser-table")
+        {
+            if (i + 1 >= argc)
+            {
+                return usageError ("missing table format after '--parser-table'");
+            }
+            parserTable = argv[++i];
+            if (parserTable != "ecs" && parserTable != "compressed")
+            {
+                return usageError ("the parser table format is ecs or compressed, not '" +
+                                   parserTable + "'");
             }
         }
         else if (arg == "-o")
@@ -384,6 +400,10 @@ main (int argc, char** argv)
     {
         grammar.options.lexerTable = lexerTable;
     }
+    if (!parserTable.empty ())
+    {
+        grammar.options.parserTable = parserTable;
+    }
     if (dump == Dump::Model)
     {
         diags.print (stderr);
@@ -445,11 +465,6 @@ main (int argc, char** argv)
                          grammar.className + "Base)]], and " + grammar.className +
                          " derives from " + grammar.className + "Base<" + grammar.className + ">");
         return fail ();
-    }
-    if (xtx.parser)
-    {
-        std::fputs ("cookcc-cpp: warning: the parser is not generated yet; only the lexer is\n",
-                    stderr);
     }
     // the #include is added last, so that the lines of the messages still match the grammar
     // file; the header counts it already

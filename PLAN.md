@@ -2,7 +2,8 @@
 
 Status: decisions made (section 2), M0 done ([SPIKES.md](SPIKES.md)), M1 done (CI green), M2 done
 (`--dump-model`, golden tests in `tests/grammar/`), M3 done (`--dump-xcc`, `--dump-xtx`, golden
-tests in `tests/xtx/`) and M4 done (the lexer, tests in `tests/lexer/`), 2026-12-18; M5 is next.
+tests in `tests/xtx/`), M4 done (the lexer, tests in `tests/lexer/`) and M5 done
+(the parser, tests in `tests/parser/`), 2026-12-18; M6 is next.
 [DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
 how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
@@ -174,10 +175,11 @@ Decided by the owner, 2026-12-18:
 
 - The generated base class is named by `[[cookcc::option (base = CalcBase)]]`, and the class
   derives from `CalcBase<Calc>`. Every generated header holds a placeholder base under
-  `__COOKCC__`, so the tool's own parse never sees stale code. The placeholder is an empty class
-  template. That is enough because the reader skips function bodies
-  (`CXTranslationUnit_SkipFunctionBodies`). Only a use outside a body, such as a `decltype` in a
-  return type, would need it to declare the members.
+  `__COOKCC__`, so the tool's own parse never sees stale code. The placeholder is a class
+  template that declares only the types that the signatures of actions can name: `YYNode`,
+  `YYValue`, `YYCaptured` and `YYSymbol` (since M5). That is enough because the reader skips
+  function bodies (`CXTranslationUnit_SkipFunctionBodies`). Only a use of another member outside a
+  body, such as a `decltype` in a return type, would need more.
 - Replaced the same day by the owner: the output file is named in the option as well,
   `[[cookcc::option (base = CalcLexer, output = "calclexer.h")]]`, relative to the file that holds
   the class; `-o` overrides it. A quick first parse that skips includes (`SingleFileParse`) reads
@@ -250,13 +252,36 @@ Done 2026-12-18, except the pre-multiplied table layout:
   `@Ignore`.
 - `std::variant` value stack with move-only values (`std::unique_ptr`) moved into actions;
   generation-time error when a rule's value type does not match what a consumer's parameter takes.
-  The variant and the stack are named inside `yyParse ()`, not at class scope, so types nested in
-  the grammar class work (SPIKES.md, spike 2); alternatives are merged by canonical type.
+  The variant is in a struct defined after the class, not at class scope, so types nested in the
+  grammar class work (SPIKES.md, spike 2); alternatives are merged by canonical type.
 - Default syntax error message and `yyGetExpectedTokens`, with readable token names.
 - Differential tests: the calculator and `tests/java/parser` grammars (calc, error, ext, book,
   tokenname) against the Java parsers' output.
 
 Done when: those pass as in M4.
+
+Decided by the owner, 2026-12-18: the value of an extended-grammar part (`*`, `+`, a group) is a
+generated node class, `YYNode`, with the name of the part and the values of its symbols, close to
+Java's `ASTNode`. There is still no runtime library.
+
+Done 2026-12-18:
+
+- `src/codegen/parser_runtime.cpp` is the driver, after CookCC's Java template. The tool emits the
+  tables, the two lookups (`yyParserAction ()`, `yyParserGoto ()`) and a `yyReduce ()` switch.
+- `src/codegen/value_types.cpp` finds the types each symbol can have, through the internal rules, and
+  checks every parameter against them. The types match exactly: an `int` does not go to a `long`. A
+  parameter of type `YYValue` takes any value. The generated code names the types through `decltype`
+  on the actions, so they can be nested in the grammar class or declared after the `#include`.
+- New: the option `recovery`, the tag `[[cookcc::token_name ("...")]]` on enumerators (Java's
+  `@TokenName`), and `--parser-table` on the command line.
+- A grammar class with only rules has no lexer; it defines `yyLex ()` itself. Its tokens have no values
+  for now, so an action that takes one is an error.
+- Character tokens cannot have a precedence, since the token enum holds names only, as in Java's
+  annotations. The ported grammars use named tokens for such operators.
+- Not ported from CookCC's tests: `position` (later, section 3), `debug` (no debug output in 0.1),
+  `api/api` (it prints the state stack with Java's `getStateString ()`), and two of the four
+  `conflict` grammars, which only test the tables.
+- The pre-multiplied table layout of M4 is still open; it comes with the benchmarks, before 0.1.
 
 ### M6. Build integration and the first release
 

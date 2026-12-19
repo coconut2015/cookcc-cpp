@@ -23,7 +23,7 @@ so the example uses `long` for its values.
 The tool reads the tags with Clang, runs CookCC to compute the tables and writes a header-only
 lexer and parser with no runtime dependencies.
 
-**Status: the lexer is generated; the parser is next.** It uses the XML Table Exchange format
+**Status: the lexer and the parser are generated; no release yet.** The tool uses the XML Table Exchange format
 of CookCC (`-lang xtx`, [cookcc#93](https://github.com/coconut2015/cookcc/issues/93)). See
 [DESIGN.md](DESIGN.md) for the design and [PLAN.md](PLAN.md) for the order of work.
 
@@ -54,7 +54,8 @@ before committing. `-DCOOKCC_COVERAGE=ON` builds with `--coverage` for
 
 The tests in `tests/lexer/` generate a lexer from each grammar in every table format, compile it
 with `-Wall -Wextra -Werror` and compare what it prints with what CookCC's Java lexer printed for
-the same grammar and input. `-DCOOKCC_TEST_CXXFLAGS=-stdlib=libc++` compiles them with libc++.
+the same grammar and input. Those in `tests/parser/` do the same with CookCC's Java parsers, and
+`tests/parser_errors/` has golden tests of the errors in value types. `-DCOOKCC_TEST_CXXFLAGS=-stdlib=libc++` compiles them with libc++.
 
 ## Usage
 
@@ -93,7 +94,101 @@ CookCC's number of each token (`yyTokenValue (Token::NUMBER)`) and 0 at the end 
 lexers. The actions are called through the base class, so they must be public, or the class must
 befriend `CalcLexer<Calc>`. The compiler warns about the tags it does not know; turn that off for
 the grammar headers (`-Wno-unknown-attributes` with Clang, `-Wno-attributes` with GCC).
-`--lexer-table` overrides the grammar's table format. The parser is not generated yet.
+`--lexer-table` and `--parser-table` override the grammar's table formats.
+
+### Parsers
+
+A class with `[[cookcc::rule]]` tags gets a parser as well, or only a parser when it has no
+`[[cookcc::lex]]` and defines its own `yyLex ()`:
+
+```cpp
+#include <iostream>
+#include <string>
+#include "calc_parser.hpp"
+
+class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp", start = program)]] Calc
+    : public CalcParser<Calc>
+{
+public:
+    enum class [[cookcc::tokens]] Token
+    {
+        NUMBER [[cookcc::token_name ("a number")]],
+        ADD [[cookcc::left]], SUB,
+        MUL [[cookcc::left]], DIV
+    };
+
+    [[cookcc::lex ("[0-9]+", token = NUMBER)]]
+    long number () { return std::stol (std::string (yyText ())); }
+
+    [[cookcc::lex ("'+'", token = ADD)]]
+    [[cookcc::lex ("'-'", token = SUB)]]
+    [[cookcc::lex ("'*'", token = MUL)]]
+    [[cookcc::lex ("'/'", token = DIV)]]
+    [[cookcc::lex ("[ \t\r]+")]]
+    void skip () {}
+
+    [[cookcc::lex (R"(.|\n)")]]
+    int character () { return yyText ()[0]; }
+
+    [[cookcc::lex ("<<EOF>>", token = $)]]
+    void eof () {}
+
+    [[cookcc::rule (program, "line*")]]
+    [[cookcc::rule (line, "'\\n'")]]
+    [[cookcc::rule (line, "error '\\n'")]]
+    void nothing () {}
+
+    [[cookcc::rule (line, "expr '\\n'", args = 1)]]
+    void print (long value) { std::cout << value << "\n"; }
+
+    [[cookcc::rule (expr, "NUMBER")]]
+    [[cookcc::rule (expr, "'(' expr ')'", args = 2)]]
+    long same (long a) { return a; }
+
+    [[cookcc::rule (expr, "expr ADD expr", args = (1, 3))]]
+    long add (long a, long b) { return a + b; }
+
+    [[cookcc::rule (expr, "expr SUB expr", args = (1, 3))]]
+    long sub (long a, long b) { return a - b; }
+
+    [[cookcc::rule (expr, "expr MUL expr", args = (1, 3))]]
+    long mul (long a, long b) { return a * b; }
+
+    [[cookcc::rule (expr, "expr DIV expr", args = (1, 3))]]
+    long div (long a, long b) { return a / b; }
+};
+```
+
+```cpp
+Calc calc;
+calc.setInput (std::cin);
+return calc.yyParse ();
+```
+
+- `args` gives the positions of the symbols whose values the action takes. Values are moved into
+  the action, so they can be `std::unique_ptr`. A parameter must have the type that the symbol's
+  actions return; anything else is an error at the rule when the parser is generated.
+- A token's value cannot be a `std::string_view`, since the parser usually reads the next token
+  before a rule uses the value: return `std::string (yyText ())`. Without a parser it can be one,
+  valid until the next `yyLex ()`.
+- A rule action that returns `int` ends the parse, and `yyParse ()` returns that value. Otherwise
+  it returns 0 at the end of the input, and 1 after a syntax error that no rule recovers from. Use
+  another type, such as `long`, for values.
+- The value of a part with `*`, `+` or a group is a `YYNode`, a list of `YYValue`:
+  `for (auto& value : node) { use (std::get<long> (value)); }`. `YYValue` is a `std::variant` of
+  `std::monostate` and all the value types. A parameter of type `YYValue` takes any value, for a
+  symbol that has several types or can have none, such as `NAME?`; `empty ()` tells whether there is
+  one.
+- Define `bool yyParseError (int token)` in the class to report errors yourself (return `true` to end
+  the parse); `yyGetErrorMessage (token)` and `yyGetExpectedTokens ()` help. The actions of rules with
+  `error` can call `yyClearError ()`, `yyPeekLookahead ()` and `yyPopLookahead ()`.
+  `[[cookcc::option (recovery = false)]]` ends the parse at the first error, without a message.
+- `[[cookcc::token_name ("...")]]` on an enumerator is the token's name in error messages.
+- `[[cookcc::ignore (list = "SPACE COMMENT", capture = "COMMENT")]]` on a member function drops tokens;
+  `getCapturedTerminals (1)` gives the captured ones before a symbol, which must be a token.
+- Only named tokens can have a precedence, since an enum cannot hold `'+'`.
+
+### Options
 
 `--dump-model` stops after reading the header, `--dump-xcc` prints the `.xcc` written for CookCC
 and `--dump-xtx` runs CookCC and prints the tables it computed. The CookCC jar (1.0.0 or newer) comes from `--cookcc-jar` or the `COOKCC_JAR` environment

@@ -18,7 +18,8 @@
 #   cmake -DTOOL=<cookcc-cpp> -DDIR=<dir> -DNAME=<name> [-DMODE=model|xcc|xtx] [-DJAR=<jar>]
 #         -P run_golden.cmake
 #
-# MODE defaults to model. JAR, the CookCC jar, is passed as COOKCC_JAR. A first line
+# MODE defaults to model. With MODE=header, the tool writes the generated header to the directory
+# WORK, for errors that only show then. JAR, the CookCC jar, is passed as COOKCC_JAR. A first line
 # "// args: ..." in the header gives extra command line arguments; a later --dump-* option there
 # wins over MODE. With
 # -DUPDATE=ON (or COOKCC_UPDATE_GOLDEN=1 in the environment), the .expected file is rewritten
@@ -39,8 +40,15 @@ if (first_line MATCHES "^// args: (.*)$")
     separate_arguments (extra_args UNIX_COMMAND "${CMAKE_MATCH_1}")
 endif ()
 
+if (MODE STREQUAL "header")
+    file (MAKE_DIRECTORY "${WORK}")
+    set (mode_args -o "${WORK}/${NAME}_parser.hpp" "-I${WORK}")
+else ()
+    set (mode_args --dump-${MODE})
+endif ()
+
 execute_process (
-    COMMAND "${TOOL}" --dump-${MODE} ${header} ${extra_args}
+    COMMAND "${TOOL}" ${mode_args} ${header} ${extra_args}
     WORKING_DIRECTORY "${DIR}"
     RESULT_VARIABLE exit_code
     OUTPUT_VARIABLE out

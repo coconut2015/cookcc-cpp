@@ -1,0 +1,6 @@
+syntax error: unexpected ';', expecting WORD or end of input
+word a
+dropping b
+logic_error: yyPeekLookahead () without a lookahead token
+logic_error: yyPopLookahead () without a lookahead token
+word c

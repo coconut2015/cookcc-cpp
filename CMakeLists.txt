@@ -60,6 +60,8 @@ configure_file (src/version.hpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/versio
 add_library (cookcc_core STATIC
     src/codegen/header.cpp
     src/codegen/lexer_runtime.cpp
+    src/codegen/parser_runtime.cpp
+    src/codegen/value_types.cpp
     src/cookcc/mapping.cpp
     src/cookcc/runner.cpp
     src/cookcc/xml.cpp

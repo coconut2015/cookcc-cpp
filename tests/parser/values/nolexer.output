@@ -1,0 +1,7 @@
+list of 2
+list of 3
+a,b,c: 0
+syntax error: unexpected ',', expecting WORD
+a,,: 1
+list of 2
+x,y: 0

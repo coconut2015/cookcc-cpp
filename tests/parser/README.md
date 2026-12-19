@@ -1,0 +1,20 @@
+# Parser tests
+
+Most of these are CookCC's `tests/java/parser` tests, with their grammars rewritten as C++ classes
+and the inputs and the outputs of CookCC's Java parsers copied. For each grammar and each table
+format (`ecs`, `compressed`), [run_parser.cmake](run_parser.cmake) does this:
+
+1. generates the parser with `cookcc-cpp -o <name>_parser.hpp`, with the format for the lexer and the
+   parser;
+2. compiles it with [driver.cpp](driver.cpp) and `-Wall -Wextra -Werror`;
+3. runs it on the input, in the test's directory;
+4. compares what it prints to stdout and stderr with `<name>.output`.
+
+A C++ enum cannot hold `'+'`, so operators with a precedence are named tokens here. The expected tokens
+in an error message are in the order of their numbers, so two outputs differ from Java's in that
+order only: `tokenname/tokenname.output` and `conflict/nonassoc.output`.
+
+`values/` is not from CookCC: `values` covers the types that values can have, and `nolexer` a class
+with its own `yyLex ()` in a nested namespace. Neither is `api/lookahead`, the errors of
+`yyPeekLookahead ()` and `yyPopLookahead ()`. Their outputs were checked by hand. The errors in value
+types are golden tests in `tests/parser_errors/`.

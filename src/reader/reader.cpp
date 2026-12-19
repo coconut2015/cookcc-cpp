@@ -177,6 +177,7 @@ namespace cookcc::reader
 
             // --- the model
             void build (const GrammarClass& gc, model::Grammar& g);
+            void readTokenName (const Tag& tag, bool isTokens, model::StringValue& name);
             void buildTokens (const GrammarClass& gc, model::Grammar& g);
             void buildOption (const Tag& tag, model::Grammar& g);
             std::size_t addMethod (CXCursor c, model::Grammar& g);
@@ -219,6 +220,8 @@ namespace cookcc::reader
             std::set<std::pair<unsigned, unsigned>> m_accounted;
             std::vector<GrammarClass> m_classes;
             std::string m_tokenEnumCanonical;
+            /** the generated base class with "::" after it, for its member types */
+            std::string m_basePrefix;
             tags::ValueReader m_values{m_diags,
                                        [this] (unsigned offset) { return macroAt (offset); }};
         };
@@ -754,7 +757,8 @@ namespace cookcc::reader
                         actionTags.push_back (tag);
                     }
                     else if (tag.name == "option" || tag.name == "tokens" || tag.name == "left" ||
-                             tag.name == "right" || tag.name == "nonassoc" || tag.name == "group")
+                             tag.name == "token_name" || tag.name == "right" ||
+                             tag.name == "nonassoc" || tag.name == "group")
                     {
                         notHere ({tag}, "a member function");
                     }
@@ -806,6 +810,10 @@ namespace cookcc::reader
                     continue;
                 }
 
+                if (!g.options.base.empty ())
+                {
+                    m_basePrefix = g.options.base + "<" + g.qualifiedName + ">::";
+                }
                 std::size_t method = addMethod (m.cursor, g);
                 for (const Tag& tag : actionTags)
                 {
@@ -825,6 +833,36 @@ namespace cookcc::reader
             {
                 m_diags.error (g.pos, "the grammar class '" + g.className +
                                           "' has no [[cookcc::lex]] or [[cookcc::rule]] tags");
+            }
+        }
+
+        void
+        Reader::readTokenName (const Tag& tag, bool isTokens, model::StringValue& name)
+        {
+            if (!isTokens)
+            {
+                m_diags.error (tag.pos, "'" + tags::tagName (tag) +
+                                            "' is on an enumerator of an enum without "
+                                            "[[cookcc::tokens]]");
+                return;
+            }
+            tags::BoundArgs bound;
+            if (tag.bad || !tags::bindArguments (tag, {{"name", true}}, bound, m_diags) ||
+                !m_values.string (*bound.get ("name"), "name", name))
+            {
+                return;
+            }
+            if (name.text.empty ())
+            {
+                m_diags.error (name.pos, "the token name is empty");
+            }
+            for (char c : name.text)
+            {
+                if ((unsigned char)c < 0x20 || c == 0x7f)
+                {
+                    m_diags.error (name.pos, "a token name cannot have control characters");
+                    break;
+                }
             }
         }
 
@@ -852,7 +890,8 @@ namespace cookcc::reader
                     }
                     else if (tag.name == "lex" || tag.name == "rule" || tag.name == "option" ||
                              tag.name == "shortcut" || tag.name == "ignore" || tag.name == "left" ||
-                             tag.name == "right" || tag.name == "nonassoc" || tag.name == "group")
+                             tag.name == "token_name" || tag.name == "right" ||
+                             tag.name == "nonassoc" || tag.name == "group")
                     {
                         notHere ({tag}, "an enum");
                     }
@@ -886,8 +925,14 @@ namespace cookcc::reader
                 for (const Tagged& en : enumerators)
                 {
                     const Tag* level = nullptr;
+                    model::StringValue readable;
                     for (const Tag& tag : en.tags)
                     {
+                        if (tag.name == "token_name")
+                        {
+                            readTokenName (tag, isTokens, readable);
+                            continue;
+                        }
                         if (tag.name == "left" || tag.name == "right" || tag.name == "nonassoc" ||
                             tag.name == "group")
                         {
@@ -941,6 +986,7 @@ namespace cookcc::reader
                     model::Token token;
                     token.name = toString (clang_getCursorSpelling (en.cursor));
                     token.value = clang_getEnumConstantDeclValue (en.cursor);
+                    token.readable = readable.text;
                     token.pos = posOf (clang_getCursorLocation (en.cursor));
                     if (token.name == "error")
                     {
@@ -1010,6 +1056,10 @@ namespace cookcc::reader
                 {
                     m_values.boolean (v, name, g.options.yywrap);
                 }
+                else if (name == "recovery")
+                {
+                    m_values.boolean (v, name, g.options.recovery);
+                }
                 else if (name == "start")
                 {
                     m_values.name (v, name, g.options.start);
@@ -1033,7 +1083,8 @@ namespace cookcc::reader
                     m_diags.error (arg.namePos,
                                    "unknown option '" + name +
                                        "'; the options are base, bol, lexer_table, line_mode, "
-                                       "output, parser_table, start, warn_backup and yywrap");
+                                       "output, parser_table, recovery, start, warn_backup and "
+                                       "yywrap");
                 }
             }
         }
@@ -1071,6 +1122,16 @@ namespace cookcc::reader
             else if (!m_tokenEnumCanonical.empty () && type.canonical == m_tokenEnumCanonical)
             {
                 type.kind = model::Type::Kind::TokenEnum;
+            }
+            else if (!m_basePrefix.empty () && type.canonical == m_basePrefix + "YYNode")
+            {
+                type.kind = model::Type::Kind::Node;
+                type.spelling = "YYNode";
+            }
+            else if (!m_basePrefix.empty () && type.canonical == m_basePrefix + "YYValue")
+            {
+                type.kind = model::Type::Kind::AnyValue;
+                type.spelling = "YYValue";
             }
             return type;
         }

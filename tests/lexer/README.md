@@ -16,7 +16,9 @@ takes a buffer size for `setBufferSize ()`, and `mem` to read the input through
 buffers of 1 and 3 chars and from memory (`lexer.<name>.buf1`, `.buf3`, `.mem`).
 
 `api/` is not from CookCC. It covers the errors of `yyLess ()`, `yyPopInput ()`,
-`yyPopLexerState ()` and `setBufferSize ()`, and its `api.output` was checked by hand.
+`yyPopLexerState ()` and `setBufferSize ()`, and `view` has
+`std::string_view` values, which only a grammar without a parser can have. Their outputs were
+checked by hand.
 
 CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with a `main ()` that
 prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,

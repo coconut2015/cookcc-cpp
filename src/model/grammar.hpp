@@ -60,6 +60,8 @@ namespace cookcc::model
         std::string name;
         long long value = 0;
         SourcePos pos;
+        /** the name for syntax error messages, from token_name; empty if not given */
+        std::string readable;
     };
 
     /**
@@ -80,6 +82,10 @@ namespace cookcc::model
             Int,
             /** the grammar's token enum */
             TokenEnum,
+            /** the generated YYNode: the values of a list or a group */
+            Node,
+            /** the generated YYValue: any value */
+            AnyValue,
             Other
         };
 
@@ -221,6 +227,8 @@ namespace cookcc::model
         bool warnBackup = false;
         /** call yyWrap () at the end of each input */
         bool yywrap = false;
+        /** false: a syntax error ends the parse */
+        bool recovery = true;
         /** the name of the generated base class; empty if not given */
         std::string base;
         /** the generated header, relative to the file of the class; empty if not given */

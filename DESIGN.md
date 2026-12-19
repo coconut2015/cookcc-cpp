@@ -472,7 +472,8 @@ Points worth noting:
   the full-type information from Clang pays for itself.
 - **Where the value type is named.** The sketch above puts `value_type` at class scope, which fails
   when it names a type nested in the grammar class: the base is instantiated while `Derived` is
-  still incomplete. The value stack and its type live in `yyParse ()` instead (SPIKES.md, spike 2).
+  still incomplete. The variant is in a struct that the class only declares and that is defined
+  after it (SPIKES.md, spike 2).
 - **Move semantics.** Values should be moved out of the parser stack into action parameters, so
   `std::unique_ptr` AST nodes work.
 - **Token text without copies.** `yyText ()` returns a `std::string_view` into the buffer, valid until

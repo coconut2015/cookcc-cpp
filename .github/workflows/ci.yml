@@ -122,11 +122,11 @@ jobs:
         run: ctest --test-dir build --output-on-failure -j "$(nproc)"
 
       # PLAN.md M4: the generated code on both standard libraries with clang
-      - name: Test the generated lexers on libc++
+      - name: Test the generated lexers and parsers on libc++
         if: matrix.name == 'clang'
         run: |
           cmake build -DCOOKCC_TEST_CXXFLAGS=-stdlib=libc++
-          ctest --test-dir build --output-on-failure -j "$(nproc)" -R '^lexer\.'
+          ctest --test-dir build --output-on-failure -j "$(nproc)" -R '^(lexer|parser)\.'
 
       - name: Coverage report
         if: matrix.coverage == 'ON'

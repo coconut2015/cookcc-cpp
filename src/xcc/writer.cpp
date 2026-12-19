@@ -169,6 +169,16 @@ namespace cookcc::xcc
                 for (const model::Token& t : group.tokens)
                 {
                     names += (names.empty () ? "" : " ") + t.name;
+                    if (!t.readable.empty ())
+                    {
+                        names += " \"";
+                        for (char c : t.readable)
+                        {
+                            names += c == '"' || c == '\\' ? "\\" : "";
+                            names += c;
+                        }
+                        names += "\"";
+                    }
                 }
                 std::string type;
                 switch (group.assoc)
@@ -245,7 +255,8 @@ namespace cookcc::xcc
         {
             const model::Options& o = m_g.options;
             line ("\t<parser table=\"" + o.parserTable + "\"" +
-                  (o.start.empty () ? "" : " start=\"" + escape (o.start) + "\"") + ">");
+                  (o.start.empty () ? "" : " start=\"" + escape (o.start) + "\"") +
+                  (o.recovery ? "" : " recovery=\"false\"") + ">");
 
             // one <ignore>, first in the parser
             std::string list, capture;

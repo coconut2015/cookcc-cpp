@@ -1,0 +1,53 @@
+#include "types_parser.hpp"
+
+class [[cookcc::option (base = BaseParser, start = program)]] Bad : public BaseParser<Bad>
+{
+public:
+    enum class [[cookcc::tokens]] Token { NUMBER, NAME, MIXED };
+
+    [[cookcc::lex ("[0-9]+", token = NUMBER)]]
+    long number ();
+
+    [[cookcc::lex ("[a-z]+", token = NAME)]]
+    void name ();
+
+    [[cookcc::lex ("'#'", token = MIXED)]]
+    long mixed ();
+
+    [[cookcc::lex ("'##'", token = MIXED)]]
+    double mixed2 ();
+
+    [[cookcc::lex ("<<EOF>>", token = $)]]
+    void eof ();
+
+    [[cookcc::rule (program, "a b c d e f g")]]
+    int program ();
+
+    // another type
+    [[cookcc::rule (a, "NUMBER")]]
+    double a (int value);
+
+    // no value
+    [[cookcc::rule (b, "NAME")]]
+    void b (long value);
+
+    // two types
+    [[cookcc::rule (c, "MIXED")]]
+    void c (long);
+
+    // no value for an empty part
+    [[cookcc::rule (d, "'(' NUMBER? ')'", args = 2)]]
+    void d (long value);
+
+    // a nonterminal
+    [[cookcc::rule (e, "'e' a", args = 2)]]
+    void e (long value);
+
+    // a list
+    [[cookcc::rule (f, "'f' NUMBER+", args = 2)]]
+    void f (long value);
+
+    // an action cannot return any value
+    [[cookcc::rule (g, "'g'")]]
+    YYValue g ();
+};

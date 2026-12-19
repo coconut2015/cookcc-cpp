@@ -357,7 +357,8 @@ public:
     }
 
     /**
-     * Starts over: the lexer state, the buffer and the input stack. The input stays.
+     * Starts over: the lexer state, the buffer, the input stack and the parser. The input
+     * stays.
      */
     void reset ()
     {
@@ -375,6 +376,7 @@ public:
         _yyDroppedLines = 0;
         _yyTokenUnchecked = false;
         _yyNewLineSaved = false;
+        yyResetParser ();
     }
 
 private:

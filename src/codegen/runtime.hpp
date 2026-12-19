@@ -22,4 +22,13 @@ namespace cookcc::codegen
      * goes inside the generated class template.
      */
     extern const char* const LEXER_RUNTIME;
+
+    /** The same for the parser. */
+    extern const char* const PARSER_RUNTIME;
+
+    /**
+     * The types of the parser that hold values, defined after the class template, since the
+     * types of the values can be nested in the grammar class. BASE stands for its name.
+     */
+    extern const char* const PARSER_TYPES;
 }
