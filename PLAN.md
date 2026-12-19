@@ -294,7 +294,7 @@ Done 2026-12-18:
 
 ### M6. Build integration
 
-- `cmake/CookCC.cmake`: `cookcc_generate (TARGET ... GRAMMAR ... OUTPUT ...)` with the target's
+- `cmake/CookCC.cmake`: `cookcc_generate (TARGET ... GRAMMAR ...)` with the target's
   include paths and defines, the unknown-attribute flags of D6 on the grammar's sources only, and
   regeneration when the header changes.
 - An `examples/calculator` that a user can copy.
@@ -306,8 +306,11 @@ Done when: the example builds on all three platforms in CI.
 Done 2026-12-18; CI builds the example on Linux, macOS and Windows:
 
 - `cookcc_generate ()` in `cmake/CookCC.cmake`, for `find_package` after an install and for
-  `add_subdirectory` and `FetchContent`. `OUTPUT` is needed, since CMake has to know the file when it
-  configures, and is relative to the build directory.
+  `add_subdirectory` and `FetchContent`.
+- Corrected by the owner, 2026-12-19: it had an `OUTPUT` argument, relative to the build directory.
+  Only the `output` option names the header, relative to the grammar file, in builds too. The option
+  is required. CMake has to know the file when it configures, before the tool may be built, so
+  `cookcc_generate ()` looks for the option in the text. `-o` stays, for tests and benchmarks.
 - The flags reach the tool in an `@file` written by `file (GENERATE)`, since a custom command has no
   compile language: macros and directories that are only for C++ would be lost without a message.
 - A build never changes the grammar file: the new `--keep-grammar` makes a missing `#include` of the

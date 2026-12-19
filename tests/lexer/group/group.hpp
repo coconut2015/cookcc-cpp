@@ -5,7 +5,8 @@
 #include <iostream>
 #include <stdexcept>
 
-class [[cookcc::option (base = GroupLexer, lexer_table = "compressed")]] Group
+class [[cookcc::option (base = GroupLexer, output = "group_lexer.hpp",
+                        lexer_table = "compressed")]] Group
     : public GroupLexer<Group>
 {
 public:

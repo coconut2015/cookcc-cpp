@@ -96,8 +96,7 @@ The arguments of ``[[cookcc::option (...)]]`` are always named:
      - The name of the generated base class. Required.
    * - ``output``
      -
-     - The header to generate, relative to the grammar file. ``-o`` and
-       ``cookcc_generate ()`` win over it.
+     - The header to generate, relative to the grammar file. Required.
    * - ``start``
      - The first rule's
      - The start symbol of the grammar.

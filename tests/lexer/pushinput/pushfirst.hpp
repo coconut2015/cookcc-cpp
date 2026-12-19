@@ -6,7 +6,8 @@
 #include <fstream>
 #include <iostream>
 
-class [[cookcc::option (base = PushFirstLexer, yywrap = true)]] PushFirst
+class [[cookcc::option (base = PushFirstLexer, output = "pushfirst_lexer.hpp",
+                        yywrap = true)]] PushFirst
     : public PushFirstLexer<PushFirst>
 {
 public:

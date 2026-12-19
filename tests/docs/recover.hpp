@@ -4,7 +4,8 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = RecoverParser, start = program)]] Recover
+class [[cookcc::option (base = RecoverParser, output = "recover_parser.hpp",
+                        start = program)]] Recover
     : public RecoverParser<Recover>
 {
 public:

@@ -5,7 +5,8 @@
 
 #include <iostream>
 
-class [[cookcc::option (base = ManyStatesLexer)]] ManyStates : public ManyStatesLexer<ManyStates>
+class [[cookcc::option (base = ManyStatesLexer, output = "manystates_lexer.hpp")]]
+    ManyStates : public ManyStatesLexer<ManyStates>
 {
 public:
     [[cookcc::lex ("hydrogen")]]

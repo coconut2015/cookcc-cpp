@@ -224,7 +224,8 @@ if (COOKCC_JAR)
                       -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/generated.cmake)
 
     # the CMake function and the example; tests/cmake/cmake.cmake
-    foreach (case example library operators makefiles duplicate subdirectory fetchcontent)
+    foreach (case example library operators makefiles duplicate output no_output subdirectory
+            fetchcontent)
         add_test (NAME cmake.${case}
                   COMMAND "${CMAKE_COMMAND}" -DSOURCE=${PROJECT_SOURCE_DIR}
                           -DBUILD=${PROJECT_BINARY_DIR} -DCONFIG=$<CONFIG> -DJAR=${COOKCC_JAR}
@@ -254,7 +255,7 @@ set_tests_properties (cli.unknown_option PROPERTIES WILL_FAIL ON)
 
 add_test (NAME cli.no_output COMMAND cookcc-cpp grammar.hpp)
 set_tests_properties (cli.no_output PROPERTIES
-    PASS_REGULAR_EXPRESSION "no output file: name it with \\[\\[cookcc::option \\(output = \"<file>\"\\)\\]\\] on the grammar class, or with -o <file>")
+    PASS_REGULAR_EXPRESSION "no output file: name it with \\[\\[cookcc::option \\(output = \"<file>\"\\)\\]\\] on the grammar class, relative to its file")
 
 add_test (NAME cli.bad_lexer_table COMMAND cookcc-cpp --lexer-table dense -o x.hpp grammar.hpp)
 set_tests_properties (cli.bad_lexer_table PROPERTIES

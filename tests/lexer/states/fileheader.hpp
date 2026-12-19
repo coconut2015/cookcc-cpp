@@ -5,7 +5,8 @@
 
 #include <iostream>
 
-class [[cookcc::option (base = FileHeaderLexer)]] FileHeader : public FileHeaderLexer<FileHeader>
+class [[cookcc::option (base = FileHeaderLexer, output = "fileheader_lexer.hpp")]]
+    FileHeader : public FileHeaderLexer<FileHeader>
 {
 public:
     [[cookcc::shortcut (ws, "[ \t]")]]

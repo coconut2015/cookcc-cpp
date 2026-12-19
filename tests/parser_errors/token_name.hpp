@@ -1,6 +1,7 @@
 #include "token_name_parser.hpp"
 
-class [[cookcc::option (base = BaseParser, recovery = maybe)]] Bad : public BaseParser<Bad>
+class [[cookcc::option (base = BaseParser, output = "token_name_parser.hpp",
+                        recovery = maybe)]] Bad : public BaseParser<Bad>
 {
 public:
     enum class [[cookcc::tokens]] Token

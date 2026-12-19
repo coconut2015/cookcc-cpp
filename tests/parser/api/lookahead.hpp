@@ -7,7 +7,8 @@
 #include <stdexcept>
 #include <string>
 
-class [[cookcc::option (base = LookaheadParser, start = program)]] Lookahead
+class [[cookcc::option (base = LookaheadParser, output = "lookahead_parser.hpp",
+                        start = program)]] Lookahead
     : public LookaheadParser<Lookahead>
 {
 public:

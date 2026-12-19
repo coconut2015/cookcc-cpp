@@ -4,7 +4,8 @@
 
 #include <iostream>
 
-class [[cookcc::option (base = Eof2Lexer, lexer_table = "ecs")]] Eof2 : public Eof2Lexer<Eof2>
+class [[cookcc::option (base = Eof2Lexer, output = "eof2_lexer.hpp",
+                        lexer_table = "ecs")]] Eof2 : public Eof2Lexer<Eof2>
 {
 public:
     [[cookcc::lex ("f<<EOF>>")]]

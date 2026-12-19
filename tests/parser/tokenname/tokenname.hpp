@@ -5,7 +5,8 @@
 
 #include "tokenname_parser.hpp"
 
-class [[cookcc::option (base = TokenNameParser, start = program)]] TokenName
+class [[cookcc::option (base = TokenNameParser, output = "tokenname_parser.hpp",
+                        start = program)]] TokenName
     : public TokenNameParser<TokenName>
 {
 public:

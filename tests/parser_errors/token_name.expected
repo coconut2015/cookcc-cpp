@@ -1,11 +1,11 @@
 exit 1
 --- stdout
 --- stderr
-token_name.hpp:3:55: error: 'recovery' must be true or false
-token_name.hpp:8:33: error: the token name is empty
-token_name.hpp:9:33: error: a token name cannot have control characters
-token_name.hpp:10:21: error: missing argument 'name' for 'cookcc::token_name'
-token_name.hpp:11:33: error: 'name' must be a string literal
-token_name.hpp:13:36: error: 'cookcc::token_name' is on an enumerator of an enum without [[cookcc::tokens]]
-token_name.hpp:15:15: error: 'cookcc::token_name' does not go on a member function
+token_name.hpp:4:36: error: 'recovery' must be true or false
+token_name.hpp:9:33: error: the token name is empty
+token_name.hpp:10:33: error: a token name cannot have control characters
+token_name.hpp:11:21: error: missing argument 'name' for 'cookcc::token_name'
+token_name.hpp:12:33: error: 'name' must be a string literal
+token_name.hpp:14:36: error: 'cookcc::token_name' is on an enumerator of an enum without [[cookcc::tokens]]
+token_name.hpp:16:15: error: 'cookcc::token_name' does not go on a member function
 7 errors.

@@ -9,7 +9,8 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = PopInputLexer, line_mode = true, yywrap = true)]] PopInput
+class [[cookcc::option (base = PopInputLexer, output = "popinput_lexer.hpp",
+                        line_mode = true, yywrap = true)]] PopInput
     : public PopInputLexer<PopInput>
 {
 public:

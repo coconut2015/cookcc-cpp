@@ -4,7 +4,8 @@
 
 #include <iostream>
 
-class [[cookcc::option (base = Trail3Lexer)]] Trail3 : public Trail3Lexer<Trail3>
+class [[cookcc::option (base = Trail3Lexer, output = "trail3_lexer.hpp")]]
+    Trail3 : public Trail3Lexer<Trail3>
 {
 public:
     [[cookcc::lex ("a.*c/d")]]

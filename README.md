@@ -52,10 +52,17 @@ The project generates the parser as a part of its build:
 ```cmake
 find_package (cookcc-cpp REQUIRED)
 add_executable (calc main.cpp)
-cookcc_generate (TARGET calc GRAMMAR calc.hpp OUTPUT calc_parser.hpp)
+cookcc_generate (TARGET calc GRAMMAR calc.hpp)
 ```
 
-`calc_parser.hpp` goes to the build directory, and `calc.hpp` has to `#include` it. The
+The grammar class in `calc.hpp` names the header to generate, relative to its own file, and the file
+has to `#include` it:
+
+```cpp
+class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]] Calc
+```
+
+The
 [Quick Start](https://coconut2015.github.io/cookcc-cpp/getting-started/quick-start.html) explains the
 project step by step.
 

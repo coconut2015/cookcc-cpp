@@ -10,5 +10,5 @@ find_package (cookcc-cpp REQUIRED)
 
 add_executable (calc main.cpp)
 
-# writes calc_parser.hpp, which calc.hpp includes
-cookcc_generate (TARGET calc GRAMMAR calc.hpp OUTPUT calc_parser.hpp)
+# writes calc_parser.hpp, which calc.hpp names and includes, next to it
+cookcc_generate (TARGET calc GRAMMAR calc.hpp)

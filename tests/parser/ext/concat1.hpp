@@ -6,7 +6,8 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = Concat1Parser, start = program)]] Concat1 : public Concat1Parser<Concat1>
+class [[cookcc::option (base = Concat1Parser, output = "concat1_parser.hpp",
+                        start = program)]] Concat1 : public Concat1Parser<Concat1>
 {
 public:
     enum class [[cookcc::tokens]] Token { A, B };

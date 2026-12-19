@@ -5,7 +5,8 @@
 #include <string>
 #include <utility>
 
-class [[cookcc::option (base = ListsParser, start = program)]] Lists : public ListsParser<Lists>
+class [[cookcc::option (base = ListsParser, output = "lists_parser.hpp",
+                        start = program)]] Lists : public ListsParser<Lists>
 {
 public:
     enum class [[cookcc::tokens]] Token { NUMBER, NAME };

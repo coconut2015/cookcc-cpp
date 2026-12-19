@@ -5,7 +5,8 @@
 
 #include <iostream>
 
-class [[cookcc::option (base = ClassesLexer)]] Classes : public ClassesLexer<Classes>
+class [[cookcc::option (base = ClassesLexer, output = "classes_lexer.hpp")]]
+    Classes : public ClassesLexer<Classes>
 {
 public:
     // \s is any white space, not only the space

@@ -5,7 +5,8 @@
 
 using Text = std::string_view;
 
-class [[cookcc::option (base = BaseParser, start = program)]] Bad : public BaseParser<Bad>
+class [[cookcc::option (base = BaseParser, output = "string_view_parser.hpp",
+                        start = program)]] Bad : public BaseParser<Bad>
 {
 public:
     enum class [[cookcc::tokens]] Token { NAME, NUMBER, WORD };

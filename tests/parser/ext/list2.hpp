@@ -6,7 +6,8 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = List2Parser, start = program)]] List2 : public List2Parser<List2>
+class [[cookcc::option (base = List2Parser, output = "list2_parser.hpp",
+                        start = program)]] List2 : public List2Parser<List2>
 {
 public:
     enum class [[cookcc::tokens]] Token { A, B };

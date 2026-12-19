@@ -10,7 +10,7 @@
 
 #define GRAMMAR_HAS_MAIN
 
-class [[cookcc::option (base = ViewLexer)]] View : public ViewLexer<View>
+class [[cookcc::option (base = ViewLexer, output = "view_lexer.hpp")]] View : public ViewLexer<View>
 {
 public:
     enum class [[cookcc::tokens]] Token { WORD };

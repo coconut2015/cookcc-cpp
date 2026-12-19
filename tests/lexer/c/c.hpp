@@ -10,7 +10,8 @@
 #include <string>
 #include <variant>
 
-class [[cookcc::option (base = CLexerBase, lexer_table = "ecs")]] CLexer : public CLexerBase<CLexer>
+class [[cookcc::option (base = CLexerBase, output = "c_lexer.hpp",
+                        lexer_table = "ecs")]] CLexer : public CLexerBase<CLexer>
 {
 public:
     // in the order of c.xcc, so that CookCC numbers them the same way; c.xcc also has character
