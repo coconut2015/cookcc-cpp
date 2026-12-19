@@ -238,11 +238,6 @@ Done 2026-12-18, except the pre-multiplied table layout:
   DESIGN.md section 9.
 - Not done: the pre-multiplied layout for `ecs` and `full` (cookcc PR 85). The tables are plain
   rows for now.
-- Open: before the first run, an `#include` of the output spelled through `-I`
-  (`#include <myproj/calc_lexer.h>`) does not find the stand-in, which is given only at the
-  output's path and next to the grammar file; clang says "file not found". A clearer message would
-  help.
-- Open: the `#include` check compares file names case-sensitively. Revisit for Windows in M6.
 
 ### M5. Parser code
 
@@ -293,6 +288,21 @@ Done 2026-12-18:
   (MSVC and clang-cl) for the generated code.
 
 Done when: the example builds on all three platforms in CI, and the owner says to tag 0.1.
+
+Written 2026-12-18, not yet run on macOS and Windows:
+
+- `cookcc_generate ()` in `cmake/CookCC.cmake`, for `find_package` after an install and for
+  `add_subdirectory` and `FetchContent`. `OUTPUT` is needed, since CMake has to know the file when it
+  configures, and is relative to the build directory.
+- A build never changes the grammar file: the new `--keep-grammar` makes a missing `#include` of the
+  output an error.
+- The warning flag goes to the sources in `SOURCES`, or to the whole target: CMake cannot tell which
+  sources include a grammar header.
+- The tool itself builds on macOS and Windows. The Windows CI jobs leave out the golden tests, whose
+  messages have Unix paths.
+- The open points of M4 are closed: an `#include` of the output through a relative `-I` finds the
+  stand-in before the first run, one that no `-I` reaches gets a note, and file names ignore case on
+  Windows and macOS.
 
 ## 6. Testing rules
 

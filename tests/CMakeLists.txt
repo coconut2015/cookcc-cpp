@@ -18,6 +18,7 @@ target_include_directories (doctest SYSTEM INTERFACE "${PROJECT_SOURCE_DIR}/thir
 # unit tests (doctest), all in one executable
 add_executable (unit_tests
     unit/main.cpp
+    unit/include_test.cpp
     unit/libclang_test.cpp
     unit/tags_test.cpp
     unit/xtx_test.cpp)
@@ -41,7 +42,7 @@ endfunction ()
 add_golden_tests (grammar model)
 
 # through CookCC: .xcc out, XTX in, and CookCC's messages at the C++ tags; needs the jar
-set (COOKCC_JAR "$ENV{COOKCC_JAR}" CACHE FILEPATH "The CookCC jar (1.0.0 or newer) for the tests")
+# (COOKCC_JAR is a cache variable of cmake/CookCC.cmake)
 if (COOKCC_JAR)
     add_golden_tests (xtx xtx)
 
@@ -58,6 +59,8 @@ if (COOKCC_JAR)
          "Extra flags for compiling the generated code in the tests, such as -stdlib=libc++")
     if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         set (unknown_attributes -Wno-unknown-attributes)
+    elseif (MSVC)
+        set (unknown_attributes /wd5030)
     else ()
         set (unknown_attributes -Wno-attributes)
     endif ()
@@ -95,7 +98,7 @@ if (COOKCC_JAR)
         foreach (table full ecs compressed)
             add_test (NAME lexer.${name}.${table}
                       COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
-                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER}
+                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER} "-DMSVC=${MSVC}"
                               "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
                               -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/lexer/${dir} -DNAME=${name}
                               -DCLASS=${class} -DINPUT=${input} -DTABLE=${table}
@@ -127,7 +130,7 @@ if (COOKCC_JAR)
             endif ()
             add_test (NAME lexer.${name}.${variant}
                       COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
-                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER}
+                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER} "-DMSVC=${MSVC}"
                               "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
                               -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/lexer/${dir} -DNAME=${name}
                               -DCLASS=${class} -DINPUT=${input} -DTABLE=compressed
@@ -171,7 +174,7 @@ if (COOKCC_JAR)
         foreach (table ecs compressed)
             add_test (NAME parser.${name}.${table}
                       COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
-                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER}
+                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER} "-DMSVC=${MSVC}"
                               "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
                               -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/parser/${dir} -DNAME=${name}
                               -DCLASS=${class} -DINPUT=${input} -DTABLE=${table}
@@ -184,13 +187,25 @@ if (COOKCC_JAR)
     add_golden_tests (parser_errors header)
 
     # the output file and the #include of it that the tool adds; tests/output/output.cmake
-    foreach (case after_include crlf bom ifdef no_include namespace other_path other_class
+    foreach (case after_include crlf bom ifdef no_include namespace other_path relative_dir
+                  unreachable keep_grammar other_class
                   moved not_ours old_header dash_o read_only no_base)
         add_test (NAME output.${case}
                   COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
                           -DTESTS=${CMAKE_CURRENT_SOURCE_DIR} -DCASE=${case}
                           -DWORK=${CMAKE_CURRENT_BINARY_DIR}/output/${case}
                           -P ${CMAKE_CURRENT_SOURCE_DIR}/output/output.cmake)
+    endforeach ()
+
+    # the CMake function and the example; tests/cmake/cmake.cmake
+    foreach (case example library subdirectory)
+        add_test (NAME cmake.${case}
+                  COMMAND "${CMAKE_COMMAND}" -DSOURCE=${PROJECT_SOURCE_DIR}
+                          -DBUILD=${PROJECT_BINARY_DIR} -DCONFIG=$<CONFIG> -DJAR=${COOKCC_JAR}
+                          -DGENERATOR=${CMAKE_GENERATOR} -DCXX=${CMAKE_CXX_COMPILER}
+                          -DLIBCLANG_ROOT=${LIBCLANG_ROOT}
+                          -DWORK=${CMAKE_CURRENT_BINARY_DIR}/cmake/${case} -DCASE=${case}
+                          -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/cmake.cmake)
     endforeach ()
 else ()
     message (WARNING "COOKCC_JAR is not set: the tests that run CookCC are left out")

@@ -15,6 +15,7 @@
  */
 #include "output/include.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <string_view>
 #include <vector>
@@ -179,20 +180,43 @@ namespace cookcc::output
         }
     }
 
+#if defined(_WIN32) || defined(__APPLE__)
+    const bool IGNORE_CASE = true;
+#else
+    const bool IGNORE_CASE = false;
+#endif
+
     bool
-    includes (const std::string& text, const std::string& fileName)
+    sameName (const std::string& a, const std::string& b, bool ignoreCase)
     {
+        if (!ignoreCase)
+        {
+            return a == b;
+        }
+        auto lower = [] (char c)
+        {
+            return c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c;
+        };
+        return std::equal (a.begin (), a.end (), b.begin (), b.end (),
+                           [&lower] (char x, char y) { return lower (x) == lower (y); });
+    }
+
+    std::vector<Include>
+    findIncludes (const std::string& text, const std::string& fileName, bool ignoreCase)
+    {
+        std::vector<Include> found;
         std::vector<Line> lines = splitLines (text);
         std::vector<Directive> directives;
         std::vector<bool> is = directiveLines (lines, directives);
         for (std::size_t i = 0; i < lines.size (); ++i)
         {
-            if (is[i] && lastComponent (includePath (directives[i])) == fileName)
+            if (is[i] && sameName (std::string (lastComponent (includePath (directives[i]))),
+                                   fileName, ignoreCase))
             {
-                return true;
+                found.push_back ({std::string (includePath (directives[i])), (unsigned)i + 1});
             }
         }
-        return false;
+        return found;
     }
 
     AddedInclude

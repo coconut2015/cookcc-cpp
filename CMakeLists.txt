@@ -48,6 +48,8 @@ set_target_properties (libclang PROPERTIES
 # warnings for the tool's own code
 add_library (cookcc_warnings INTERFACE)
 if (MSVC)
+    # getenv and strerror
+    target_compile_definitions (cookcc_warnings INTERFACE _CRT_SECURE_NO_WARNINGS)
     target_compile_options (cookcc_warnings INTERFACE /W4 $<$<BOOL:${COOKCC_WERROR}>:/WX>)
 else ()
     target_compile_options (cookcc_warnings INTERFACE -Wall -Wextra -Wpedantic
@@ -89,7 +91,36 @@ if (COOKCC_COVERAGE)
     target_compile_options (cookcc-cpp PRIVATE --coverage -O0)
 endif ()
 
-include (CTest)
-if (BUILD_TESTING)
-    add_subdirectory (tests)
+if (WIN32)
+    # libclang.dll has to be next to the tool
+    find_file (LIBCLANG_DLL libclang.dll HINTS ${_libclang_hints} PATH_SUFFIXES bin)
+    if (LIBCLANG_DLL)
+        add_custom_command (TARGET cookcc-cpp POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${LIBCLANG_DLL}"
+                    "$<TARGET_FILE_DIR:cookcc-cpp>")
+        install (FILES "${LIBCLANG_DLL}" DESTINATION bin)
+    endif ()
+endif ()
+
+# find_package (cookcc-cpp) after an install; the same function with add_subdirectory () and
+# FetchContent
+include (cmake/CookCC.cmake)
+include (CMakePackageConfigHelpers)
+# the tool finds libclang where it was when it was built
+set_target_properties (cookcc-cpp PROPERTIES INSTALL_RPATH_USE_LINK_PATH ON)
+install (TARGETS cookcc-cpp EXPORT cookcc-cpp RUNTIME DESTINATION bin)
+install (EXPORT cookcc-cpp NAMESPACE cookcc:: FILE cookcc-cppTargets.cmake
+         DESTINATION lib/cmake/cookcc-cpp)
+write_basic_package_version_file ("${CMAKE_CURRENT_BINARY_DIR}/cookcc-cppConfigVersion.cmake"
+                                  COMPATIBILITY SameMinorVersion)
+install (FILES cmake/cookcc-cppConfig.cmake cmake/CookCC.cmake
+               "${CMAKE_CURRENT_BINARY_DIR}/cookcc-cppConfigVersion.cmake"
+         DESTINATION lib/cmake/cookcc-cpp)
+
+# the tests are for this project, not for one that has it as a part
+if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    include (CTest)
+    if (BUILD_TESTING)
+        add_subdirectory (tests)
+    endif ()
 endif ()

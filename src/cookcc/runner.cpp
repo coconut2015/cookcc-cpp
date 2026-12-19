@@ -20,15 +20,68 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
-#include <sys/wait.h>
 #include <system_error>
+
+#ifdef _WIN32
+#include <process.h>
+#else
+#include <sys/wait.h>
 #include <unistd.h>
+#endif
 
 namespace cookcc::runner
 {
     namespace
     {
         namespace fs = std::filesystem;
+
+#ifdef _WIN32
+        int
+        processId ()
+        {
+            return ::_getpid ();
+        }
+
+        /** quotes an argument for cmd.exe; a file name cannot have a '"' */
+        std::string
+        quote (const std::string& s)
+        {
+            return "\"" + s + "\"";
+        }
+
+        std::FILE*
+        openPipe (const std::string& command)
+        {
+            // cmd.exe takes off the outer quotes
+            return ::_popen (("\"" + command + "\"").c_str (), "rb");
+        }
+
+        /** the exit code of the command */
+        int
+        closePipe (std::FILE* pipe)
+        {
+            return ::_pclose (pipe);
+        }
+#else
+        int
+        processId ()
+        {
+            return ::getpid ();
+        }
+
+        std::FILE*
+        openPipe (const std::string& command)
+        {
+            return ::popen (command.c_str (), "r");
+        }
+
+        /** the exit code of the command, or -1 if it was killed */
+        int
+        closePipe (std::FILE* pipe)
+        {
+            int status = ::pclose (pipe);
+            return WIFEXITED (status) ? WEXITSTATUS (status) : -1;
+        }
 
         /** quotes an argument for /bin/sh */
         std::string
@@ -48,6 +101,7 @@ namespace cookcc::runner
             }
             return out + "'";
         }
+#endif
 
         bool
         readFile (const fs::path& path, std::string& out)
@@ -77,7 +131,7 @@ namespace cookcc::runner
                 }
                 for (int i = 0; i < 100 && m_path.empty (); ++i)
                 {
-                    fs::path p = base / ("cookcc-cpp-" + std::to_string (::getpid ()) + "-" +
+                    fs::path p = base / ("cookcc-cpp-" + std::to_string (processId ()) + "-" +
                                          std::to_string (i));
                     if (fs::create_directory (p, ec))
                     {
@@ -189,7 +243,7 @@ namespace cookcc::runner
         std::string java = javaCommand ();
         std::string command = quote (java) + " -jar " + quote (jar) + " -lang xtx -eob off -o " +
                               quote (out.string ()) + " " + quote (in.string ()) + " 2>&1";
-        std::FILE* pipe = ::popen (command.c_str (), "r");
+        std::FILE* pipe = openPipe (command);
         if (!pipe)
         {
             return "cannot run " + java;
@@ -201,8 +255,7 @@ namespace cookcc::runner
         {
             output.append (buf, n);
         }
-        int status = ::pclose (pipe);
-        int code = WIFEXITED (status) ? WEXITSTATUS (status) : -1;
+        int code = closePipe (pipe);
 
         if (code == 127)
         {

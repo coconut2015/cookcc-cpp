@@ -16,6 +16,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 /**
  * The #include of the generated header in the file of the grammar class. All of it works on the
@@ -23,11 +24,26 @@
  */
 namespace cookcc::output
 {
+    /** whether file names that differ only in case are the same file, as on Windows and macOS */
+    extern const bool IGNORE_CASE;
+
+    bool sameName (const std::string& a, const std::string& b, bool ignoreCase = IGNORE_CASE);
+
+    /** An #include line. */
+    struct Include
+    {
+        /** the path as written */
+        std::string path;
+        /** from 1 */
+        unsigned line = 0;
+    };
+
     /**
-     * Whether the text has an #include "..." or #include <...> line whose last path component is
-     * fileName. An include inside #if counts too.
+     * The #include "..." and #include <...> lines whose last path component is fileName. The ones
+     * inside #if count too.
      */
-    bool includes (const std::string& text, const std::string& fileName);
+    std::vector<Include> findIncludes (const std::string& text, const std::string& fileName,
+                                       bool ignoreCase = IGNORE_CASE);
 
     /** The text with an #include added, and where. */
     struct AddedInclude

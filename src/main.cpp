@@ -25,6 +25,7 @@
 #include "version.hpp"
 #include "xcc/writer.hpp"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
@@ -33,7 +34,11 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#ifdef _WIN32
+#include <io.h>
+#else
 #include <unistd.h>
+#endif
 #include <vector>
 
 namespace
@@ -55,6 +60,8 @@ namespace
         "                 Use this lexer table format instead of the grammar's.\n"
         "  --parser-table <ecs|compressed>\n"
         "                 Use this parser table format instead of the grammar's.\n"
+        "  --keep-grammar Never change the grammar file: it is an error if it does not include\n"
+        "                 the output. For builds.\n"
         "  --help         Print this help message.\n"
         "  --version      Print the version of cookcc-cpp and of the libclang it uses.\n"
         "  --dump-model   Print the grammar read from the header, and stop.\n"
@@ -132,7 +139,12 @@ namespace
     replaceFile (const std::string& name, const std::string& text)
     {
         namespace fs = std::filesystem;
-        if (::access (name.c_str (), W_OK) != 0)
+#ifdef _WIN32
+        const bool writable = ::_access (name.c_str (), 2) == 0;
+#else
+        const bool writable = ::access (name.c_str (), W_OK) == 0;
+#endif
+        if (!writable)
         {
             return std::strerror (errno);
         }
@@ -152,6 +164,29 @@ namespace
             return ec.message ();
         }
         return "";
+    }
+
+    // The directories where the compiler looks for an #include, as the flags write them.
+    std::vector<std::string>
+    includeDirs (const std::vector<std::string>& clangArgs)
+    {
+        std::vector<std::string> dirs;
+        for (std::size_t i = 0; i < clangArgs.size (); ++i)
+        {
+            const std::string& arg = clangArgs[i];
+            if (arg == "-I" || arg == "-isystem" || arg == "-iquote")
+            {
+                if (i + 1 < clangArgs.size ())
+                {
+                    dirs.push_back (clangArgs[++i]);
+                }
+            }
+            else if (arg.compare (0, 2, "-I") == 0)
+            {
+                dirs.push_back (arg.substr (2));
+            }
+        }
+        return dirs;
     }
 
     bool
@@ -184,6 +219,7 @@ main (int argc, char** argv)
     std::string output;
     std::string lexerTable;
     std::string parserTable;
+    bool keepGrammar = false;
     for (int i = 1; i < argc; ++i)
     {
         std::string_view arg = argv[i];
@@ -243,6 +279,10 @@ main (int argc, char** argv)
                                    parserTable + "'");
             }
         }
+        else if (arg == "--keep-grammar")
+        {
+            keepGrammar = true;
+        }
         else if (arg == "-o")
         {
             if (i + 1 >= argc)
@@ -291,6 +331,10 @@ main (int argc, char** argv)
     {
         return usageError ("no grammar header");
     }
+#ifdef _WIN32
+    // clang joins the names of directories and files with '/'
+    std::replace (header.begin (), header.end (), '\\', '/');
+#endif
 
     std::string versionError = cookcc::checkLibclangVersion (cookcc::libclangVersion ());
     if (!versionError.empty ())
@@ -337,31 +381,67 @@ main (int argc, char** argv)
         std::fprintf (stderr, "cookcc-cpp: error: cannot read '%s'\n", header.c_str ());
         return 1;
     }
-    bool included =
-        !outPath.empty () && cookcc::output::includes (source, outPath.filename ().string ());
+    std::vector<cookcc::output::Include> includes;
+    if (!outPath.empty ())
+    {
+        includes = cookcc::output::findIncludes (source, outPath.filename ().string ());
+    }
+    const bool included = !includes.empty ();
+    bool found = false;
     std::vector<std::pair<std::string, std::string>> unsaved;
     if (!outPath.empty () && !early.base.empty ())
     {
         // clang names an included file after the includer: give it both names
         std::string stub = cookcc::codegen::writeStub (early.base);
-        unsaved.emplace_back (outPath.string (), stub);
+        unsaved.emplace_back (outPath.generic_string (), stub);
         fs::path headerParent = fs::path (header).parent_path ();
         fs::path relative = (headerParent.empty () ? fs::path (".") : headerParent) /
                             outPath.lexically_relative (headerDir);
         if (relative.lexically_normal () != outPath)
         {
-            unsaved.emplace_back (relative.string (), stub);
+            unsaved.emplace_back (relative.generic_string (), stub);
+        }
+        // and the names it has through the include directories
+        std::vector<std::string> dirs = includeDirs (clangArgs);
+        dirs.insert (dirs.begin (), headerParent.empty () ? "." : headerParent.generic_string ());
+        for (const cookcc::output::Include& include : includes)
+        {
+            for (const std::string& dir : dirs)
+            {
+                std::string name = dir + "/" + include.path;
+                fs::path path = fs::absolute (fs::path (name)).lexically_normal ();
+                if (cookcc::output::sameName (path.generic_string (), outPath.generic_string ()))
+                {
+                    found = true;
+                    unsaved.emplace_back (name, stub);
+                }
+            }
         }
         if (!included)
         {
             clangArgs.push_back ("-include");
-            clangArgs.push_back (outPath.string ());
+            clangArgs.push_back (outPath.generic_string ());
         }
     }
 
     cookcc::model::Grammar grammar;
     if (!cookcc::reader::readGrammar (header, clangArgs, grammar, diags, unsaved))
     {
+        std::error_code ec;
+        if (included && !early.base.empty () && !found && !fs::exists (outPath, ec))
+        {
+            diags.note ({header, includes[0].line, 1},
+                        "this includes the output, '" + outPath.generic_string () +
+                            "', but no include directory leads there: add one with -I, or "
+                            "change the #include");
+        }
+        return fail ();
+    }
+    if (dump == Dump::None && !included && keepGrammar)
+    {
+        diags.error ({header, grammar.topLevelPos.line, 1},
+                     "the grammar does not include its output; add #include \"" +
+                         outPath.filename ().string () + "\" above this line");
         return fail ();
     }
 

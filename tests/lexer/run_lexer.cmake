@@ -38,11 +38,21 @@ endif ()
 # The tags are unknown attributes to the compiler; DESIGN.md section 6. Everything else, the
 # generated code included, compiles with -Wall -Wextra -Werror.
 separate_arguments (flags UNIX_COMMAND "${CXXFLAGS}")
+if (MSVC)
+    # cl and clang-cl
+    list (PREPEND flags /nologo /std:c++17 /permissive- /EHsc /W4 /WX)
+    set (exe "${WORK}/lexer.exe")
+    set (output "/Fo${WORK}/" "/Fe${exe}")
+else ()
+    list (PREPEND flags -std=c++17 -Wall -Wextra -Werror)
+    set (exe "${WORK}/lexer")
+    set (output -o "${exe}")
+endif ()
 separate_arguments (run_args UNIX_COMMAND "${ARGS}")
 execute_process (
-    COMMAND "${CXX}" -std=c++17 -Wall -Wextra -Werror ${flags} "-I${WORK}" "-I${DIR}"
+    COMMAND "${CXX}" ${flags} "-I${WORK}" "-I${DIR}"
             "-DGRAMMAR_HEADER=\"${NAME}.hpp\"" -DGRAMMAR_CLASS=${CLASS}
-            "${CMAKE_CURRENT_LIST_DIR}/driver.cpp" -o "${WORK}/lexer"
+            "${CMAKE_CURRENT_LIST_DIR}/driver.cpp" ${output}
     RESULT_VARIABLE exit_code
     OUTPUT_VARIABLE out
     ERROR_VARIABLE err)
@@ -51,7 +61,7 @@ if (NOT exit_code EQUAL 0)
 endif ()
 
 execute_process (
-    COMMAND "${WORK}/lexer" "${INPUT}" ${run_args}
+    COMMAND "${exe}" "${INPUT}" ${run_args}
     WORKING_DIRECTORY "${DIR}"
     RESULT_VARIABLE exit_code
     OUTPUT_VARIABLE actual
@@ -61,6 +71,11 @@ if (NOT exit_code EQUAL 0)
 endif ()
 
 file (READ "${DIR}/${NAME}.output" expected)
+if (MSVC)
+    # stdout and stderr are text files on Windows
+    string (REPLACE "\r" "" actual "${actual}")
+    string (REPLACE "\r" "" expected "${expected}")
+endif ()
 if (NOT actual STREQUAL expected)
     file (WRITE "${WORK}/actual.output" "${actual}")
     message (FATAL_ERROR "output differs from ${NAME}.output; see ${WORK}/actual.output\n"

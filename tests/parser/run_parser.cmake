@@ -34,10 +34,20 @@ if (NOT exit_code EQUAL 0)
 endif ()
 
 separate_arguments (flags UNIX_COMMAND "${CXXFLAGS}")
+if (MSVC)
+    # cl and clang-cl
+    list (PREPEND flags /nologo /std:c++17 /permissive- /EHsc /W4 /WX)
+    set (exe "${WORK}/parser.exe")
+    set (output "/Fo${WORK}/" "/Fe${exe}")
+else ()
+    list (PREPEND flags -std=c++17 -Wall -Wextra -Werror)
+    set (exe "${WORK}/parser")
+    set (output -o "${exe}")
+endif ()
 execute_process (
-    COMMAND "${CXX}" -std=c++17 -Wall -Wextra -Werror ${flags} "-I${WORK}" "-I${DIR}"
+    COMMAND "${CXX}" ${flags} "-I${WORK}" "-I${DIR}"
             "-DGRAMMAR_HEADER=\"${NAME}.hpp\"" -DGRAMMAR_CLASS=${CLASS}
-            "${CMAKE_CURRENT_LIST_DIR}/driver.cpp" -o "${WORK}/parser"
+            "${CMAKE_CURRENT_LIST_DIR}/driver.cpp" ${output}
     RESULT_VARIABLE exit_code
     OUTPUT_VARIABLE out
     ERROR_VARIABLE err)
@@ -47,7 +57,7 @@ endif ()
 
 # exit code 1 is a syntax error, which some tests are about
 execute_process (
-    COMMAND "${WORK}/parser" "${INPUT}"
+    COMMAND "${exe}" "${INPUT}"
     WORKING_DIRECTORY "${DIR}"
     RESULT_VARIABLE exit_code
     OUTPUT_VARIABLE actual
@@ -57,6 +67,11 @@ if (NOT exit_code MATCHES "^[01]$")
 endif ()
 
 file (READ "${DIR}/${NAME}.output" expected)
+if (MSVC)
+    # stdout and stderr are text files on Windows
+    string (REPLACE "\r" "" actual "${actual}")
+    string (REPLACE "\r" "" expected "${expected}")
+endif ()
 if (NOT actual STREQUAL expected)
     file (WRITE "${WORK}/actual.output" "${actual}")
     message (FATAL_ERROR "the output differs from ${NAME}.output:\n${actual}")

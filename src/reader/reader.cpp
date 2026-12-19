@@ -22,6 +22,8 @@
 #include <clang-c/Index.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <set>
 #include <utility>
 
@@ -1441,6 +1443,23 @@ namespace cookcc::reader
         }
     }
 
+#ifdef __APPLE__
+    static std::string
+    macSdk ()
+    {
+        std::string path;
+        if (std::FILE* pipe = ::popen ("xcrun --show-sdk-path 2>/dev/null", "r"))
+        {
+            for (int c; (c = std::fgetc (pipe)) != EOF && c != '\n';)
+            {
+                path += (char)c;
+            }
+            ::pclose (pipe);
+        }
+        return path;
+    }
+#endif
+
     std::vector<std::string>
     clangCommandLine (const std::vector<std::string>& userArgs)
     {
@@ -1457,6 +1476,19 @@ namespace cookcc::reader
         {
             args.push_back ("-std=c++17");
         }
+#ifdef __APPLE__
+        // the compiler driver of Xcode finds the SDK by itself, but libclang does not
+        if (std::find (userArgs.begin (), userArgs.end (), "-isysroot") == userArgs.end () &&
+            !std::getenv ("SDKROOT"))
+        {
+            static const std::string SDK = macSdk ();
+            if (!SDK.empty ())
+            {
+                args.push_back ("-isysroot");
+                args.push_back (SDK);
+            }
+        }
+#endif
         args.insert (args.end (), userArgs.begin (), userArgs.end ());
         // after the user's flags, so that a -Wno-unknown-attributes or -Werror there cannot turn
         // off the warnings that find tags written by macros (SPIKES.md, spike 3)

@@ -147,3 +147,105 @@ jobs:
           flags: unit
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
+
+  # PLAN.md M6: the tool, the generated code and the example with Apple Clang
+  macos:
+    name: Build and test (macOS)
+    needs: cookcc
+    runs-on: macos-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Install LLVM ${{ env.LLVM_VERSION }} and Ninja
+        run: brew install "llvm@$LLVM_VERSION" ninja
+
+      - name: Set up a JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download the CookCC jar
+        uses: actions/download-artifact@v8
+        with:
+          name: cookcc-jar
+          path: cookcc-jar
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=/usr/bin/clang++
+          -DCMAKE_BUILD_TYPE=Debug
+          -DLIBCLANG_ROOT="$(brew --prefix llvm@$LLVM_VERSION)"
+          -DCOOKCC_JAR="$GITHUB_WORKSPACE/cookcc-jar/cookcc.jar"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -j "$(sysctl -n hw.ncpu)"
+
+  # the same on Windows, without the golden tests, whose messages have Unix paths
+  windows:
+    name: Build and test (${{ matrix.cxx }})
+    needs: cookcc
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx: [cl, clang-cl]
+    defaults:
+      run:
+        shell: bash
+    env:
+      LLVM_RELEASE: 22.1.8
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Install LLVM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "llvmorg-$LLVM_RELEASE" -R llvm/llvm-project \
+            -p "LLVM-$LLVM_RELEASE-win64.exe" -O llvm.exe
+          7z x llvm.exe -oC:/llvm -y > 7z.log || { cat 7z.log; exit 1; }
+          echo 'C:\llvm\bin' >> "$GITHUB_PATH"
+
+      - name: Set up the Visual Studio environment
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" `
+            -latest -products * -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" > nul && set" |
+            Where-Object { $_ -match '^(INCLUDE|LIB|LIBPATH|PATH)=' } |
+            ForEach-Object { $_ -replace '^Path=', 'PATH=' } |
+            Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Set up a JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download the CookCC jar
+        uses: actions/download-artifact@v8
+        with:
+          name: cookcc-jar
+          path: cookcc-jar
+
+      - name: Configure
+        run: |
+          compiler=$(cygpath -m "$(which ${{ matrix.cxx }})")
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_CXX_COMPILER=$compiler" -DLIBCLANG_ROOT=C:/llvm \
+            "-DCOOKCC_JAR=$(cygpath -m "$GITHUB_WORKSPACE")/cookcc-jar/cookcc.jar"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: >
+          ctest --test-dir build --output-on-failure -j "$NUMBER_OF_PROCESSORS"
+          -R '^(unit$|lexer\.|parser\.|cmake\.)'

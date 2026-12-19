@@ -31,6 +31,37 @@ The tags have three planned spellings: C++17 attributes (shown above) first, C++
 tag members that the compiler checks, and C++26 annotations once Clang supports them.
 [FLEX.md](FLEX.md) compares the lexer with flex: what each has that the other lacks.
 
+## Quick start
+
+1. Build and install the tool (see [Building](#building) for what it needs):
+
+   ```sh
+   cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+   cmake --build build
+   cmake --install build --prefix <dir>
+   ```
+
+2. Get a CookCC jar with `-lang xtx`. There is no CookCC release with it yet, so build it from
+   [cookcc](https://github.com/coconut2015/cookcc) master: `bash make.sh package --skip-tests`.
+3. Copy [examples/calculator](examples/calculator), a small project with a grammar class, and build it
+   with `-DCMAKE_PREFIX_PATH=<dir> -DCOOKCC_JAR=<jar>`.
+
+The project generates the parser as a part of its build:
+
+```cmake
+find_package (cookcc-cpp REQUIRED)
+add_executable (calc main.cpp)
+cookcc_generate (TARGET calc GRAMMAR calc.hpp OUTPUT calc_parser.hpp)
+```
+
+`calc_parser.hpp` goes to the build directory, and `calc.hpp` has to `#include` it, since a build does
+not change the grammar. The tool reads the grammar with the include directories, the macros and the
+`CXX_STANDARD` of the target, and runs again when the grammar changes. `FLAGS` adds compiler flags,
+`DEPENDS` more files that it depends on, and `SOURCES` names the sources that include the grammar, so
+that the warning about unknown attributes is turned off for these only.
+[cmake/CookCC.cmake](cmake/CookCC.cmake) documents all arguments. `add_subdirectory ()` and `FetchContent`
+of this repository work as well.
+
 ## Building
 
 The tool needs CMake 3.20+, a C++20 compiler and libclang 22 (on Debian and Ubuntu,
@@ -42,7 +73,9 @@ cmake --build build
 ctest --test-dir build
 ```
 
-`LIBCLANG_ROOT` can be left out when LLVM 22 is in `/usr/lib/llvm-22`. Source files follow
+`LIBCLANG_ROOT` can be left out when LLVM 22 is in `/usr/lib/llvm-22`. On macOS it is
+`$(brew --prefix llvm@22)`, and on Windows the directory where the LLVM installer put LLVM; build
+there in a Visual Studio developer prompt. Source files follow
 [.clang-format](.clang-format), which carries CookCC's code style over to C++.
 
 The golden tests in `tests/grammar/` and `tests/xtx/` compare the tool's output on each header
@@ -55,7 +88,8 @@ before committing. `-DCOOKCC_COVERAGE=ON` builds with `--coverage` for
 The tests in `tests/lexer/` generate a lexer from each grammar in every table format, compile it
 with `-Wall -Wextra -Werror` and compare what it prints with what CookCC's Java lexer printed for
 the same grammar and input. Those in `tests/parser/` do the same with CookCC's Java parsers, and
-`tests/parser_errors/` has golden tests of the errors in value types. `-DCOOKCC_TEST_CXXFLAGS=-stdlib=libc++` compiles them with libc++.
+`tests/parser_errors/` has golden tests of the errors in value types. `tests/cmake/` installs the tool and builds the
+example with it. `-DCOOKCC_TEST_CXXFLAGS=-stdlib=libc++` compiles the generated code with libc++.
 
 ## Usage
 
@@ -188,7 +222,37 @@ return calc.yyParse ();
   `getCapturedTerminals (1)` gives the captured ones before a symbol, which must be a token.
 - Only named tokens can have a precedence, since an enum cannot hold `'+'`.
 
-### Options
+### Tags
+
+| Tag | Goes on | Arguments |
+|---|---|---|
+| `[[cookcc::option (...)]]` | the grammar class | see below |
+| `[[cookcc::tokens]]` | the token enum in the class | |
+| `[[cookcc::left]]`, `right`, `nonassoc`, `group` | an enumerator, which starts a precedence level that the next ones share; later levels bind tighter | |
+| `[[cookcc::token_name (name)]]` | an enumerator | the name in syntax error messages |
+| `[[cookcc::shortcut (name, pattern)]]` | any member function | a name for a pattern, used as `{name}` |
+| `[[cookcc::lex (pattern)]]` | the action of a pattern | `token =`, `state = "A,B"`, `nocase = true` |
+| `[[cookcc::rule (lhs, rhs)]]` | the action of a rule | `args = (1, 3)`, `precedence =` |
+| `[[cookcc::ignore (...)]]` | any member function | `list = "A B"`, `capture = "A"` |
+
+A function can have several `lex` or several `rule` tags. What a lex action returns decides what
+happens: with `token =`, the result is the token's value; without it, `void` goes on with the next
+token, and `int` or the token enum is the token itself. `token = $` is the end of the input.
+
+| Option | Default | |
+|---|---|---|
+| `base` | | the name of the generated base class; needed |
+| `output` | | the header to generate, unless `-o` or `cookcc_generate ()` names it |
+| `start` | the first rule's | the start symbol |
+| `lexer_table` | `compressed` | `full`, `ecs` or `compressed`: from fast to small |
+| `parser_table` | `compressed` | `ecs` or `compressed` |
+| `recovery` | `true` | `false` ends the parse at the first syntax error |
+| `line_mode` | `false` | CookCC's line mode |
+| `bol` | `false` | track the beginning of a line even when no pattern uses `^` |
+| `yywrap` | `false` | call `yyWrap ()` at the end of each input |
+| `warn_backup` | `false` | warn about patterns that make the lexer back up |
+
+### Command line
 
 `--dump-model` stops after reading the header, `--dump-xcc` prints the `.xcc` written for CookCC
 and `--dump-xtx` runs CookCC and prints the tables it computed. The CookCC jar (1.0.0 or newer) comes from `--cookcc-jar` or the `COOKCC_JAR` environment

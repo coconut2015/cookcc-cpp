@@ -19,7 +19,7 @@
 #         -P output.cmake
 #
 # CASE is the name of a <case>.hpp with a <case>.expected (the file after the #include is added),
-# or one of: other_path, other_class, moved, not_ours, old_header, dash_o, read_only, no_base.
+# or one of: other_path, relative_dir, unreachable, keep_grammar, other_class, moved, not_ours, old_header, dash_o, read_only, no_base.
 
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
@@ -86,6 +86,37 @@ elseif (CASE STREQUAL "other_path")
     same_file ("${WORK}/other_path.hpp" "${dir}/other_path.hpp")
     if (NOT EXISTS "${WORK}/gen/x/calc_lexer.h")
         message (FATAL_ERROR "no gen/x/calc_lexer.h")
+    endif ()
+
+elseif (CASE STREQUAL "relative_dir")
+    # the same before gen/x/calc_lexer.h exists, with a relative -I
+    file (MAKE_DIRECTORY "${WORK}/gen/x")
+    copy (other_path.hpp other_path.hpp)
+    run (other_path.hpp 0 "" -Igen)
+    if (NOT EXISTS "${WORK}/gen/x/calc_lexer.h")
+        message (FATAL_ERROR "no gen/x/calc_lexer.h")
+    endif ()
+
+elseif (CASE STREQUAL "unreachable")
+    # an #include of the output that no include directory leads to
+    copy (other_path.hpp other_path.hpp)
+    run (other_path.hpp 1 "other_path.hpp:[0-9]+:1: note: this includes the output, '[^']*gen/x/calc_lexer.h', but no include directory leads there: add one with -I, or change the #include")
+    if (NOT output MATCHES "error: 'x/calc_lexer.h' file not found")
+        message (FATAL_ERROR "no error from clang:\n${output}")
+    endif ()
+
+elseif (CASE STREQUAL "keep_grammar")
+    # a build does not change the grammar, and writes nothing without the #include
+    copy (no_include.hpp calc.hpp)
+    run (calc.hpp 1 "calc.hpp:[0-9]+:1: error: the grammar does not include its output; add #include \"calc_lexer.h\" above this line" --keep-grammar)
+    same_file ("${WORK}/calc.hpp" "${dir}/no_include.hpp")
+    if (EXISTS "${header}")
+        message (FATAL_ERROR "a header was written")
+    endif ()
+    copy (after_include.expected with.hpp)
+    run (with.hpp 0 "" --keep-grammar)
+    if (NOT EXISTS "${header}")
+        message (FATAL_ERROR "no header")
     endif ()
 
 elseif (CASE STREQUAL "other_class")

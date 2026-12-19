@@ -1,0 +1,122 @@
+# Copyright (c) 2026, Heng Yuan
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# One case of using cookcc-cpp from CMake.
+#
+#   cmake -DSOURCE=<cookcc-cpp source> -DBUILD=<its build> -DCONFIG=<config> -DJAR=<jar>
+#         -DGENERATOR=<generator> -DCXX=<compiler> -DWORK=<dir> -DCASE=<case> -P cmake.cmake
+#
+# example       installs the tool, builds examples/calculator with it, and changes its grammar
+# library       cookcc_generate () for a library: its include directories, macros and standard
+# subdirectory  cookcc-cpp as a part of another project; it is only configured
+
+file (REMOVE_RECURSE "${WORK}")
+file (MAKE_DIRECTORY "${WORK}")
+
+function (run expect_message)
+    execute_process (COMMAND ${ARGN} RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if (NOT code EQUAL 0)
+        message (FATAL_ERROR "exit code ${code} from ${ARGN}:\n${out}${err}")
+    endif ()
+    string (REPLACE "\r" "" out "${out}${err}")
+    if (NOT out MATCHES "${expect_message}")
+        message (FATAL_ERROR "no '${expect_message}' in:\n${out}")
+    endif ()
+    set (output "${out}" PARENT_SCOPE)
+endfunction ()
+
+function (configure source)
+    run ("" "${CMAKE_COMMAND}" -S "${source}" -B "${WORK}/build" -G "${GENERATOR}"
+         "-DCMAKE_CXX_COMPILER=${CXX}" "-DCMAKE_PREFIX_PATH=${WORK}/install"
+         "-DCOOKCC_JAR=${JAR}" -DCMAKE_BUILD_TYPE=Debug ${ARGN})
+endfunction ()
+
+if (NOT CASE STREQUAL "subdirectory")
+    set (config)
+    if (CONFIG)
+        set (config --config "${CONFIG}")
+    endif ()
+    run ("" "${CMAKE_COMMAND}" --install "${BUILD}" ${config} --prefix "${WORK}/install")
+endif ()
+set (build "${CMAKE_COMMAND}" --build "${WORK}/build" --config Debug)
+
+# runs the calculator of the example on the input
+function (calc input expect)
+    file (WRITE "${WORK}/input" "${input}")
+    find_program (CALC calc PATHS "${WORK}/build" "${WORK}/build/Debug" NO_DEFAULT_PATH NO_CACHE)
+    execute_process (COMMAND "${CALC}" INPUT_FILE "${WORK}/input"
+                     RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE out)
+    string (REPLACE "\r" "" out "${out}")
+    if (NOT code EQUAL 0 OR NOT out STREQUAL expect)
+        message (FATAL_ERROR "exit code ${code}, output:\n${out}")
+    endif ()
+endfunction ()
+
+if (CASE STREQUAL "example")
+    file (COPY "${SOURCE}/examples/calculator" DESTINATION "${WORK}")
+    set (grammar "${WORK}/calculator/calc.hpp")
+    file (READ "${grammar}" text)
+    configure ("${WORK}/calculator")
+    run ("Generating calc_parser.hpp from calc.hpp" ${build})
+    if (output MATCHES "warning")
+        message (FATAL_ERROR "warnings:\n${output}")
+    endif ()
+    calc ("1 + 2 * 3\n(4 - 1) / 3\n" "7\n1\n")
+    calc ("+\n" "syntax error: unexpected ADD, expecting '\\n', '(', a number or end of input\n")
+
+    # nothing to do
+    run ("" ${build})
+    if (output MATCHES "Generating")
+        message (FATAL_ERROR "generated again:\n${output}")
+    endif ()
+
+    # the grammar changes; on some file systems time stamps have whole seconds
+    execute_process (COMMAND "${CMAKE_COMMAND}" -E sleep 1.1)
+    string (REPLACE "ADD [[cookcc::left]]" "ADD [[cookcc::left, cookcc::token_name (\"plus\")]]"
+            changed "${text}")
+    file (WRITE "${grammar}" "${changed}")
+    run ("Generating" ${build})
+    calc ("+\n" "syntax error: unexpected plus, expecting '\\n', '(', a number or end of input\n")
+
+    # a build does not add the #include
+    execute_process (COMMAND "${CMAKE_COMMAND}" -E sleep 1.1)
+    string (REPLACE "#include \"calc_parser.hpp\"\n" "" changed "${text}")
+    file (WRITE "${grammar}" "${changed}")
+    execute_process (COMMAND ${build} RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE out)
+    if (code EQUAL 0 OR NOT out MATCHES "error: the grammar does not include its output")
+        message (FATAL_ERROR "exit code ${code}:\n${out}")
+    endif ()
+
+elseif (CASE STREQUAL "library")
+    configure ("${SOURCE}/tests/cmake/library")
+    run ("" ${build})
+    find_program (APP app PATHS "${WORK}/build" "${WORK}/build/Debug" NO_DEFAULT_PATH NO_CACHE)
+    run ("^3 words\n$" "${APP}")
+
+elseif (CASE STREQUAL "subdirectory")
+    file (WRITE "${WORK}/CMakeLists.txt" "cmake_minimum_required (VERSION 3.20)
+project (outer LANGUAGES CXX)
+add_subdirectory (\"${SOURCE}\" cookcc-cpp)
+add_executable (calc \"${SOURCE}/examples/calculator/main.cpp\")
+cookcc_generate (TARGET calc GRAMMAR \"${SOURCE}/examples/calculator/calc.hpp\"
+                 OUTPUT calc_parser.hpp)
+if (TARGET unit_tests)
+    message (FATAL_ERROR \"the tests of cookcc-cpp are in the build\")
+endif ()
+")
+    configure ("${WORK}" "-DLIBCLANG_ROOT=${LIBCLANG_ROOT}")
+
+else ()
+    message (FATAL_ERROR "unknown case '${CASE}'")
+endif ()
