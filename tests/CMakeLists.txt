@@ -213,7 +213,7 @@ if (COOKCC_JAR)
     endforeach ()
 
     # the CMake function and the example; tests/cmake/cmake.cmake
-    foreach (case example library makefiles duplicate subdirectory)
+    foreach (case example library makefiles duplicate subdirectory fetchcontent)
         add_test (NAME cmake.${case}
                   COMMAND "${CMAKE_COMMAND}" -DSOURCE=${PROJECT_SOURCE_DIR}
                           -DBUILD=${PROJECT_BINARY_DIR} -DCONFIG=$<CONFIG> -DJAR=${COOKCC_JAR}
