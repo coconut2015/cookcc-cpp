@@ -4,8 +4,10 @@ public:
      * CookCC's number of a token, as yyLex () returns it. A template, since Derived is not complete
      * here.
      *
-     * @tparam  Token  the type of {{ tokenEnum }}.
-     * @param   token  the token.
+     * @tparam  Token
+     *          the type of {{ tokenEnum }}.
+     * @param   token
+     *          the token.
      * @return  its number, or -1 if it is not one of the enumerators.
      */
     template <class Token>

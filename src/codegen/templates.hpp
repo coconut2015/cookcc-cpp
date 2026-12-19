@@ -25,9 +25,13 @@ namespace cookcc::codegen
     /**
      * Fills in one of the templates in src/codegen/templates, which are built into the tool.
      *
-     * @param   name    the file name without .inja.
-     * @throws  std::runtime_error if the template is wrong or names data that is missing, which is
-     *          a bug in the tool.
+     * @param   name
+     *          the file name without .inja.
+     * @param   data
+     *          the values that the template names.
+     * @return  the text.
+     * @throws  std::runtime_error
+     *          if the template is wrong or names data that is missing, which is a bug in the tool.
      */
     std::string render (const std::string& name, const json& data);
 }

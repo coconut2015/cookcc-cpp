@@ -57,7 +57,8 @@ public:
  * The lexer and parser of Calc. The grammar class derives from it:
  * class Calc : public CalcParser<Calc>.
  *
- * @tparam  Derived  the grammar class.
+ * @tparam  Derived
+ *          the grammar class.
  */
 template <class Derived>
 class CalcParser
@@ -95,8 +96,10 @@ public:
      * CookCC's number of a token, as yyLex () returns it. A template, since Derived is not complete
      * here.
      *
-     * @tparam  Token  the type of Calc::Token.
-     * @param   token  the token.
+     * @tparam  Token
+     *          the type of Calc::Token.
+     * @param   token
+     *          the token.
      * @return  its number, or -1 if it is not one of the enumerators.
      */
     template <class Token>
@@ -163,7 +166,8 @@ private:
     /**
      * What a state of the DFA accepts.
      *
-     * @param   state  the state.
+     * @param   state
+     *          the state.
      * @return  the case of yyAction (), or 0 if the state does not accept.
      */
     static int yyAccept (int state)
@@ -174,8 +178,10 @@ private:
     /**
      * The state of the DFA after a symbol. The table format is compressed.
      *
-     * @param   state   the state before it.
-     * @param   symbol  a char, or yy_eof.
+     * @param   state
+     *          the state before it.
+     * @param   symbol
+     *          a char, or yy_eof.
      * @return  the next state, or 0 if there is none.
      */
     static int yyNext (int state, int symbol)
@@ -195,9 +201,13 @@ private:
     /**
      * Runs the action of a pattern.
      *
-     * @param   yycase   the case that the DFA accepted.
-     * @param   yytoken  set to the token, if the action returns one.
+     * @param   yycase
+     *          the case that the DFA accepted.
+     * @param   yytoken
+     *          set to the token, if the action returns one.
      * @return  true if it returns a token.
+     * @throws  std::logic_error
+     *          if there is no such case, which is a bug in cookcc-cpp.
      */
     bool yyAction (int yycase, int& yytoken)
     {
@@ -318,7 +328,8 @@ public:
      * synchronized with C's stdio, so call std::ios::sync_with_stdio (false) before reading it, or
      * it goes a char at a time.
      *
-     * @param   is  the stream. It must stay alive while the lexer reads it.
+     * @param   is
+     *          the stream. It must stay alive while the lexer reads it.
      */
     void setInput (std::istream& is)
     {
@@ -329,7 +340,8 @@ public:
     /**
      * Reads from text in memory, from now on.
      *
-     * @param   text  the text. It is not copied, and must stay alive while the lexer reads it.
+     * @param   text
+     *          the text. It is not copied, and must stay alive while the lexer reads it.
      */
     void setInput (std::string_view text)
     {
@@ -342,7 +354,8 @@ public:
      * Reads from a stream until it ends, then goes back to the current input where it stopped. Call
      * yyPopInput () in an end-of-file action or in yyWrap () to go back.
      *
-     * @param   is  the stream. It must stay alive while the lexer reads it.
+     * @param   is
+     *          the stream. It must stay alive while the lexer reads it.
      */
     void yyPushInput (std::istream& is)
     {
@@ -354,7 +367,8 @@ public:
      * Reads from text in memory until it ends, then goes back to the current input where it
      * stopped. Call yyPopInput () in an end-of-file action or in yyWrap () to go back.
      *
-     * @param   text  the text. It is not copied, and must stay alive while the lexer reads it.
+     * @param   text
+     *          the text. It is not copied, and must stay alive while the lexer reads it.
      */
     void yyPushInput (std::string_view text)
     {
@@ -365,7 +379,8 @@ public:
     /**
      * Goes back to the input before the last yyPushInput ().
      *
-     * @throws  std::logic_error if there is none.
+     * @throws  std::logic_error
+     *          if there is none.
      */
     void yyPopInput ()
     {
@@ -442,8 +457,10 @@ public:
     /**
      * Keeps the start of the current token and puts the rest back into the input.
      *
-     * @param   n  the number of chars to keep.
-     * @throws  std::out_of_range if the token is shorter than that.
+     * @param   n
+     *          the number of chars to keep.
+     * @throws  std::out_of_range
+     *          if the token is shorter than that.
      */
     void yyLess (std::size_t n)
     {
@@ -458,8 +475,9 @@ public:
     /**
      * Switches to a lexer state.
      *
-     * @param   baseState  one of the constants of this class, such as INITIAL. Their values depend
-     *                     on the table format.
+     * @param   baseState
+     *          one of the constants of this class, such as INITIAL. Their values depend on the
+     *          table format.
      */
     void begin (int baseState)
     {
@@ -469,7 +487,8 @@ public:
     /**
      * Switches to a lexer state, and saves the current one for yyPopLexerState ().
      *
-     * @param   newState  one of the constants of this class, such as INITIAL.
+     * @param   newState
+     *          one of the constants of this class, such as INITIAL.
      */
     void yyPushLexerState (int newState)
     {
@@ -480,7 +499,8 @@ public:
     /**
      * Goes back to the lexer state before the last yyPushLexerState ().
      *
-     * @throws  std::logic_error if there is none.
+     * @throws  std::logic_error
+     *          if there is none.
      */
     void yyPopLexerState ()
     {
@@ -506,7 +526,8 @@ public:
     /**
      * Says whether the next token starts at the beginning of a line.
      *
-     * @param   bol  true if it does.
+     * @param   bol
+     *          true if it does.
      */
     void setBOL (bool bol)
     {
@@ -547,8 +568,10 @@ public:
     /**
      * Sets the size of the buffer, which still grows for longer tokens.
      *
-     * @param   bufferSize  the number of chars, 4096 by default.
-     * @throws  std::logic_error if the buffer has chars that were not matched yet.
+     * @param   bufferSize
+     *          the number of chars, 4096 by default.
+     * @throws  std::logic_error
+     *          if the buffer has chars that were not matched yet.
      */
     void setBufferSize (std::size_t bufferSize)
     {
@@ -728,8 +751,10 @@ private:
          * Reads what is available, at least one char unless the input is at its end. Like Java's
          * InputStream.read, it does not wait for more than one char.
          *
-         * @param   buffer  where the chars go.
-         * @param   n       the most chars to read.
+         * @param   buffer
+         *          where the chars go.
+         * @param   n
+         *          the most chars to read.
          * @return  the number of chars read, or -1 at the end of the input.
          */
         long read (char* buffer, std::size_t n)
@@ -907,9 +932,12 @@ private:
     /**
      * Finds the first of some chars in the current token.
      *
-     * @param   pos     where to start in the token.
-     * @param   ranges  the first and the last char of each range.
-     * @param   count   the length of ranges.
+     * @param   pos
+     *          where to start in the token.
+     * @param   ranges
+     *          the first and the last char of each range.
+     * @param   count
+     *          the length of ranges.
      * @return  the place of the char, or the end of the token if there is none.
      */
     std::size_t yyGroupScan (std::size_t pos, const unsigned char* ranges, std::size_t count) const
@@ -931,8 +959,10 @@ private:
     /**
      * A part of the current token.
      *
-     * @param   start  where the part starts in the token.
-     * @param   end    where it ends.
+     * @param   start
+     *          where the part starts in the token.
+     * @param   end
+     *          where it ends.
      * @return  the text of the part.
      */
     std::string_view yyGroupText (std::size_t start, std::size_t end) const
@@ -947,8 +977,10 @@ private:
      * Each state of the two DFAs is at an offset in its array: 1 if it accepts, the number of
      * ranges, then the first char, the last char and the next state of each range.
      *
-     * @param   head  a DFA for r.
-     * @param   tail  a DFA for s that reads backward.
+     * @param   head
+     *          a DFA for r.
+     * @param   tail
+     *          a DFA for s that reads backward.
      * @return  the length of the text.
      */
     std::size_t yyTrailSplit (const unsigned short* head, const unsigned short* tail)
@@ -991,9 +1023,12 @@ private:
     /**
      * Moves a DFA of yyTrailSplit () on a char.
      *
-     * @param   dfa    the DFA.
-     * @param   state  its current state.
-     * @param   ch     the char.
+     * @param   dfa
+     *          the DFA.
+     * @param   state
+     *          its current state.
+     * @param   ch
+     *          the char.
      * @return  the next state, or -1 if there is none.
      */
     static int yyTrailMove (const unsigned short* dfa, int state, unsigned char ch)
@@ -1128,7 +1163,8 @@ private:
     /**
      * The [[cookcc::token_name]] of a token.
      *
-     * @param   token  the number of the token.
+     * @param   token
+     *          the number of the token.
      * @return  the name, or null if it has none.
      */
     static const char* yyReadableName (int token)
@@ -1145,9 +1181,13 @@ private:
     /**
      * What the parser does on a token. The table format is compressed.
      *
-     * @param   state   the state of the parser.
-     * @param   column  the column of the token.
-     * @return  a state to shift to, minus a rule to reduce, or 0 for an error.
+     * @param   state
+     *          the state of the parser.
+     * @param   column
+     *          the column of the token.
+     * @return  > 0 a state to shift to,
+     *          < 0 minus a rule to reduce, or
+     *          0   for an error.
      */
     static int yyParserAction (int state, int column)
     {
@@ -1165,8 +1205,10 @@ private:
     /**
      * The state after a nonterminal.
      *
-     * @param   state  the state before it.
-     * @param   rule   the rule that made the nonterminal.
+     * @param   state
+     *          the state before it.
+     * @param   rule
+     *          the rule that made the nonterminal.
      * @return  the next state.
      */
     static int yyParserGoto (int state, int rule)
@@ -1180,9 +1222,13 @@ private:
     /**
      * Runs the action of a rule.
      *
-     * @param   yyrule    the rule.
-     * @param   yyresult  set to the result of yyParse (), if the action ends the parse.
+     * @param   yyrule
+     *          the rule.
+     * @param   yyresult
+     *          set to the result of yyParse (), if the action ends the parse.
      * @return  true if it does.
+     * @throws  std::logic_error
+     *          if there is no such rule, which is a bug in cookcc-cpp.
      */
     bool yyReduce (int yyrule, int& yyresult)
     {
@@ -1240,8 +1286,9 @@ public:
     /**
      * Parses the input.
      *
-     * @return  what the action that ended the parse returned, 0 if the input was accepted without
-     *          one, or 1 on a syntax error that was not recovered from.
+     * @return  what the action that ended the parse returned, or without one:
+     *          0   if the input was accepted, or
+     *          1   on a syntax error that was not recovered from.
      */
     int yyParse ()
     {
@@ -1355,7 +1402,8 @@ public:
     /**
      * The tokens of the capture list that came before a symbol of the rule, for the actions.
      *
-     * @param   arg  the position of the symbol in the rule, from 1. It must be a token.
+     * @param   arg
+     *          the position of the symbol in the rule, from 1. It must be a token.
      * @return  the tokens, in the order of the input.
      */
     const std::vector<YYCaptured>& getCapturedTerminals (int arg) const
@@ -1366,7 +1414,8 @@ public:
     /**
      * The name of a token or a nonterminal as the grammar writes it.
      *
-     * @param   symbol  the number of the symbol.
+     * @param   symbol
+     *          the number of the symbol.
      * @return  its name, such as NUMBER or '+'.
      */
     static std::string getSymbolName (int symbol)
@@ -1413,7 +1462,8 @@ public:
      * The name of a token for error messages. Define this function in the grammar class to show
      * other names.
      *
-     * @param   token  the number of the token.
+     * @param   token
+     *          the number of the token.
      * @return  its [[cookcc::token_name]] if it has one, or getSymbolName ().
      */
     std::string yyGetTokenName (int token)
@@ -1430,8 +1480,10 @@ public:
      * Called on a syntax error. This one prints yyGetErrorMessage () to stderr. Define this
      * function in the grammar class to report errors in another way, or to throw an exception.
      *
-     * @param   token  the token that caused the error.
-     * @return  true to end the parse, false to recover with the rules that have the error token.
+     * @param   token
+     *          the token that caused the error.
+     * @return  true    to end the parse, or
+     *          false   to recover with the rules that have the error token.
      */
     bool yyParseError (int token)
     {
@@ -1448,7 +1500,8 @@ public:
      * A message for a syntax error, such as "syntax error: unexpected ')', expecting NUMBER or
      * '('". For yyParseError ().
      *
-     * @param   token  the token that caused the error.
+     * @param   token
+     *          the token that caused the error.
      * @return  the message. It leaves out the expected tokens if there are more than five.
      */
     std::string yyGetErrorMessage (int token)
@@ -1515,7 +1568,8 @@ public:
     /**
      * Whether no rule uses a token.
      *
-     * @param   token  the number of the token.
+     * @param   token
+     *          the number of the token.
      * @return  true if none does.
      */
     static bool isUnhandledTerminal (int token) { return yyColumn (token) == 2; }
@@ -1524,7 +1578,8 @@ public:
      * The next token. For the actions of rules with the error token.
      *
      * @return  the token, with its value.
-     * @throws  std::logic_error if yyPopLookahead () dropped it.
+     * @throws  std::logic_error
+     *          if yyPopLookahead () dropped it.
      */
     YYSymbol& yyPeekLookahead ()
     {
@@ -1538,7 +1593,8 @@ public:
     /**
      * Drops the next token. For the actions of rules with the error token.
      *
-     * @throws  std::logic_error if it was dropped already.
+     * @throws  std::logic_error
+     *          if it was dropped already.
      */
     void yyPopLookahead ()
     {
@@ -1556,7 +1612,8 @@ private:
     /**
      * The column of a token in the parser tables.
      *
-     * @param   token  the number of the token.
+     * @param   token
+     *          the number of the token.
      * @return  the column; 2 for a token that no rule uses.
      */
     static int yyColumn (int token)
@@ -1568,7 +1625,8 @@ private:
      * Whether the parser can shift a token, or accept. It goes through the reductions on a copy of
      * the states.
      *
-     * @param   column  the column of the token.
+     * @param   column
+     *          the column of the token.
      * @return  true if it can.
      */
     bool yyIsExpected (int column) const
@@ -1600,7 +1658,8 @@ private:
     /**
      * The value of a symbol of the rule, for its action.
      *
-     * @param   arg  the position of the symbol in the rule, from 1.
+     * @param   arg
+     *          the position of the symbol in the rule, from 1.
      * @return  the value.
      */
     YYValue& yyArgValue (int arg)
@@ -1611,10 +1670,13 @@ private:
     /**
      * The value of a symbol of the rule, as its type.
      *
-     * @tparam  I    the alternative of YYValue that has the type.
-     * @param   arg  the position of the symbol in the rule, from 1.
+     * @tparam  I
+     *          the alternative of YYValue that has the type.
+     * @param   arg
+     *          the position of the symbol in the rule, from 1.
      * @return  the value.
-     * @throws  std::logic_error if the value has another type.
+     * @throws  std::logic_error
+     *          if the value has another type.
      */
     template <std::size_t I>
     auto& yyArg (int arg)
@@ -1633,11 +1695,17 @@ private:
     /**
      * The value of a symbol of the rule that can be a group or a list.
      *
-     * @tparam  Node  the type of a group, which the type of a list derives from.
-     * @tparam  N     the alternative of YYValue that is a group.
-     * @tparam  L     the alternative of YYValue that is a list.
-     * @param   arg   the position of the symbol in the rule, from 1.
+     * @tparam  Node
+     *          the type of a group, which the type of a list derives from.
+     * @tparam  N
+     *          the alternative of YYValue that is a group.
+     * @tparam  L
+     *          the alternative of YYValue that is a list.
+     * @param   arg
+     *          the position of the symbol in the rule, from 1.
      * @return  the node.
+     * @throws  std::logic_error
+     *          if the value has another type.
      */
     template <class Node, std::size_t N, std::size_t L>
     Node& yyNodeArg (int arg)
@@ -1652,12 +1720,18 @@ private:
     /**
      * Makes a node of the first symbols of the rule, as the rule's value.
      *
-     * @tparam  Node    the type of the node.
-     * @tparam  I       the alternative of YYValue that has the type.
-     * @param   symbol  the number of the node's symbol.
-     * @param   name    the name of that symbol. It is not copied.
-     * @param   rule    the number of the rule.
-     * @param   count   the number of symbols.
+     * @tparam  Node
+     *          the type of the node.
+     * @tparam  I
+     *          the alternative of YYValue that has the type.
+     * @param   symbol
+     *          the number of the node's symbol.
+     * @param   name
+     *          the name of that symbol. It is not copied.
+     * @param   rule
+     *          the number of the rule.
+     * @param   count
+     *          the number of symbols.
      */
     template <class Node, std::size_t I>
     void yyMakeNode (int symbol, const char* name, int rule, int count)
@@ -1673,9 +1747,14 @@ private:
     /**
      * Adds the other symbols of the rule to the node of the first one, as the rule's value.
      *
-     * @tparam  Node   the type of the node.
-     * @tparam  I      the alternative of YYValue that has the type.
-     * @param   count  the number of symbols, with the first one.
+     * @tparam  Node
+     *          the type of the node.
+     * @tparam  I
+     *          the alternative of YYValue that has the type.
+     * @param   count
+     *          the number of symbols, with the first one.
+     * @throws  std::logic_error
+     *          if the first value has another type.
      */
     template <class Node, std::size_t I>
     void yyAppendNode (int count)
@@ -1722,7 +1801,8 @@ struct CalcParser<Derived>::YYTypes
     /**
      * A type without const, volatile and references.
      *
-     * @tparam  T  the type.
+     * @tparam  T
+     *          the type.
      */
     template <class T>
     using yyBare = std::remove_cv_t<std::remove_reference_t<T>>;
@@ -1730,7 +1810,8 @@ struct CalcParser<Derived>::YYTypes
     /**
      * Finds the result of the overload of an action with these parameters. Only for decltype.
      *
-     * @tparam  Params  the types of the parameters.
+     * @tparam  Params
+     *          the types of the parameters.
      */
     template <class... Params>
     struct yySignature
@@ -1738,8 +1819,10 @@ struct CalcParser<Derived>::YYTypes
         /**
          * For a member function.
          *
-         * @tparam  Class   the class of the action.
-         * @tparam  Result  the type of its result.
+         * @tparam  Class
+         *          the class of the action.
+         * @tparam  Result
+         *          the type of its result.
          * @return  the result of the action.
          */
         template <class Class, class Result>
@@ -1748,8 +1831,10 @@ struct CalcParser<Derived>::YYTypes
         /**
          * For a const member function.
          *
-         * @tparam  Class   the class of the action.
-         * @tparam  Result  the type of its result.
+         * @tparam  Class
+         *          the class of the action.
+         * @tparam  Result
+         *          the type of its result.
          * @return  the result of the action.
          */
         template <class Class, class Result>
@@ -1758,7 +1843,8 @@ struct CalcParser<Derived>::YYTypes
         /**
          * For a static member function.
          *
-         * @tparam  Result  the type of its result.
+         * @tparam  Result
+         *          the type of its result.
          * @return  the result of the action.
          */
         template <class Result>
@@ -1802,17 +1888,22 @@ struct CalcParser<Derived>::YYSymbol
     /**
      * A symbol without a value.
      *
-     * @param   t  the token.
-     * @param   s  the state.
+     * @param   t
+     *          the token.
+     * @param   s
+     *          the state.
      */
     YYSymbol (int t, int s) : token (t), state (s) {}
 
     /**
      * A symbol with a value.
      *
-     * @param   t  the token.
-     * @param   s  the state.
-     * @param   v  the value, which is moved.
+     * @param   t
+     *          the token.
+     * @param   s
+     *          the state.
+     * @param   v
+     *          the value, which is moved.
      */
     YYSymbol (int t, int s, YYValue&& v) : token (t), state (s), value (std::move (v)) {}
     /** Symbols can only be moved, since their values can be move-only. */

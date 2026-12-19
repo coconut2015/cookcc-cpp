@@ -10,7 +10,8 @@ struct {{ base }}<Derived>::YYTypes
     /**
      * A type without const, volatile and references.
      *
-     * @tparam  T  the type.
+     * @tparam  T
+     *          the type.
      */
     template <class T>
     using yyBare = std::remove_cv_t<std::remove_reference_t<T>>;
@@ -19,7 +20,8 @@ struct {{ base }}<Derived>::YYTypes
     /**
      * Finds the result of the overload of an action with these parameters. Only for decltype.
      *
-     * @tparam  Params  the types of the parameters.
+     * @tparam  Params
+     *          the types of the parameters.
      */
     template <class... Params>
     struct yySignature
@@ -27,8 +29,10 @@ struct {{ base }}<Derived>::YYTypes
         /**
          * For a member function.
          *
-         * @tparam  Class   the class of the action.
-         * @tparam  Result  the type of its result.
+         * @tparam  Class
+         *          the class of the action.
+         * @tparam  Result
+         *          the type of its result.
          * @return  the result of the action.
          */
         template <class Class, class Result>
@@ -37,8 +41,10 @@ struct {{ base }}<Derived>::YYTypes
         /**
          * For a const member function.
          *
-         * @tparam  Class   the class of the action.
-         * @tparam  Result  the type of its result.
+         * @tparam  Class
+         *          the class of the action.
+         * @tparam  Result
+         *          the type of its result.
          * @return  the result of the action.
          */
         template <class Class, class Result>
@@ -47,7 +53,8 @@ struct {{ base }}<Derived>::YYTypes
         /**
          * For a static member function.
          *
-         * @tparam  Result  the type of its result.
+         * @tparam  Result
+         *          the type of its result.
          * @return  the result of the action.
          */
         template <class Result>
@@ -93,17 +100,22 @@ struct {{ base }}<Derived>::YYSymbol
     /**
      * A symbol without a value.
      *
-     * @param   t  the token.
-     * @param   s  the state.
+     * @param   t
+     *          the token.
+     * @param   s
+     *          the state.
      */
     YYSymbol (int t, int s) : token (t), state (s) {}
 
     /**
      * A symbol with a value.
      *
-     * @param   t  the token.
-     * @param   s  the state.
-     * @param   v  the value, which is moved.
+     * @param   t
+     *          the token.
+     * @param   s
+     *          the state.
+     * @param   v
+     *          the value, which is moved.
      */
     YYSymbol (int t, int s, YYValue&& v) : token (t), state (s), value (std::move (v)) {}
     /** Symbols can only be moved, since their values can be move-only. */

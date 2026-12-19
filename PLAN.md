@@ -339,6 +339,10 @@ Done 2026-12-18; CI builds the example on Linux, macOS and Windows:
   space before `(`, always braces), with the Apache 2.0 header (`Copyright (c) <year>, Heng Yuan`)
   on new files. [.clang-format](.clang-format) encodes it; run `clang-format-22 -i` on changed C++
   files. Shell scripts indent with tabs, as in cookcc.
+- Comments follow its javadoc rules, in the generated code too (owner, 2026-12-19): `@param`, `@tparam`
+  and `@throws` have only the name on their line, and the description on the next one in the same
+  column; `@return` has its text on the same line, with values listed by case on lines of their own.
+  Types have `@author`, except in the generated code, as in CookCC's own.
 - Changes go through pull requests; only changes to PLAN.md, CLAUDE.md and configuration go straight to
   master (owner, 2026-12-19). Commit messages have no `Claude-Session:` lines.
 - CookCC changes that the tool needs (new XTX data, fixes) are PRs in cookcc, following cookcc's rules.

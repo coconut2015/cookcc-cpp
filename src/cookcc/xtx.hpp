@@ -31,6 +31,11 @@ namespace cookcc::xtx
     /** the newest XTX version this tool reads */
     constexpr int VERSION = 1;
 
+    /**
+     * A message of CookCC.
+     *
+     * @author  Heng Yuan
+     */
     struct Message
     {
         bool error = false;
@@ -46,6 +51,11 @@ namespace cookcc::xtx
         std::string text;
     };
 
+    /**
+     * A token, as CookCC numbers it.
+     *
+     * @author  Heng Yuan
+     */
     struct Token
     {
         std::string name;
@@ -54,6 +64,11 @@ namespace cookcc::xtx
         std::string id;
     };
 
+    /**
+     * An array of a lexer or parser table.
+     *
+     * @author  Heng Yuan
+     */
     struct Array
     {
         std::string name;
@@ -65,13 +80,22 @@ namespace cookcc::xtx
         std::vector<long> values;
     };
 
+    /**
+     * A lexer state, and where its DFA begins.
+     *
+     * @author  Heng Yuan
+     */
     struct State
     {
         std::string name;
         long begin = 0;
     };
 
-    /** a place in the match: offset characters from its start or end, then the scans */
+    /**
+     * A step of a place in the match: forward to the first character in chars, then skip more.
+     *
+     * @author  Heng Yuan
+     */
     struct Scan
     {
         /** pairs of first and last character */
@@ -79,6 +103,12 @@ namespace cookcc::xtx
         long skip = 0;
         bool wholeChars = false;
     };
+
+    /**
+     * A place in the match: offset characters from its start or end, then the scans.
+     *
+     * @author  Heng Yuan
+     */
     struct Position
     {
         long offset = 0;
@@ -86,24 +116,48 @@ namespace cookcc::xtx
         bool wholeChars = false;
         std::vector<Scan> scans;
     };
+
+    /**
+     * A named group of a pattern.
+     *
+     * @author  Heng Yuan
+     */
     struct Group
     {
         std::string name;
         Position start;
         Position end;
     };
+
+    /**
+     * The trailing context of a pattern r/s, where r or s has a fixed length.
+     *
+     * @author  Heng Yuan
+     */
     struct Trail
     {
         bool fromEnd = false;
         long length = 0;
         bool wholeChars = false;
     };
+
+    /**
+     * The trailing context of a pattern r/s, where neither has a fixed length: two DFAs that find
+     * the split.
+     *
+     * @author  Heng Yuan
+     */
     struct TrailSplit
     {
         std::vector<long> head;
         std::vector<long> tail;
     };
 
+    /**
+     * What the lexer does when a pattern matches.
+     *
+     * @author  Heng Yuan
+     */
     struct Case
     {
         long value = 0;
@@ -116,6 +170,11 @@ namespace cookcc::xtx
         std::vector<Group> groups;
     };
 
+    /**
+     * The lexer: its options, states, cases and tables.
+     *
+     * @author  Heng Yuan
+     */
     struct Lexer
     {
         std::string table;
@@ -132,15 +191,32 @@ namespace cookcc::xtx
         std::vector<Case> cases;
         std::vector<Array> arrays;
 
+        /**
+         * Finds an array.
+         *
+         * @param   name
+         *          the name of the array.
+         * @return  the array, or null if there is none.
+         */
         const Array* array (std::string_view name) const;
     };
 
+    /**
+     * A symbol of the grammar.
+     *
+     * @author  Heng Yuan
+     */
     struct Symbol
     {
         long value = 0;
         std::string name;
     };
 
+    /**
+     * A production of the grammar.
+     *
+     * @author  Heng Yuan
+     */
     struct Rule
     {
         long value = 0;
@@ -154,6 +230,11 @@ namespace cookcc::xtx
         std::string translated;
     };
 
+    /**
+     * The parser: its options, symbols, rules and tables.
+     *
+     * @author  Heng Yuan
+     */
     struct Parser
     {
         std::string table;
@@ -168,9 +249,21 @@ namespace cookcc::xtx
         std::vector<Rule> rules;
         std::vector<Array> arrays;
 
+        /**
+         * Finds an array.
+         *
+         * @param   name
+         *          the name of the array.
+         * @return  the array, or null if there is none.
+         */
         const Array* array (std::string_view name) const;
     };
 
+    /**
+     * All that CookCC wrote about a grammar.
+     *
+     * @author  Heng Yuan
+     */
     struct Document
     {
         int version = 0;
@@ -185,7 +278,11 @@ namespace cookcc::xtx
      * Reads an XTX document, and checks its version and that each array has size values between
      * min and max.
      *
-     * @return  an empty string on success, otherwise the error
+     * @param   text
+     *          the document.
+     * @param   doc
+     *          receives what it says.
+     * @return  an empty string on success, otherwise the error.
      */
     std::string read (std::string_view text, Document& doc);
 }

@@ -29,6 +29,15 @@ namespace cookcc::mapping
      * Reports CookCC's errors and warnings at the C++ tags they are about: by the id, else by the
      * line in the .xcc. An error in a pattern is shown at its character in the C++ string, and
      * "(line N)" references to the .xcc in the text become C++ positions.
+     *
+     * @param   doc
+     *          the XTX that CookCC wrote.
+     * @param   g
+     *          the grammar.
+     * @param   xcc
+     *          the input that CookCC read.
+     * @param   diags
+     *          receives the messages.
      */
     void reportMessages (const xtx::Document& doc, const model::Grammar& g,
                          const xcc::XccDocument& xcc, Diagnostics& diags);
@@ -37,7 +46,15 @@ namespace cookcc::mapping
      * Checks that each case and production of the XTX belongs to a tag of the grammar, and that
      * each lex and rule tag has one. A mismatch is a bug in cookcc-cpp or CookCC.
      *
-     * @return  false if there were errors
+     * @param   doc
+     *          the XTX that CookCC wrote.
+     * @param   g
+     *          the grammar.
+     * @param   xcc
+     *          the input that CookCC read.
+     * @param   diags
+     *          receives the errors.
+     * @return  false if there were errors.
      */
     bool checkIds (const xtx::Document& doc, const model::Grammar& g, const xcc::XccDocument& xcc,
                    Diagnostics& diags);
@@ -45,6 +62,14 @@ namespace cookcc::mapping
     /**
      * The tables read from XTX, with each case and production matched to its tag, for tests and
      * debugging. Array values are left out; their names, sizes and ranges are shown.
+     *
+     * @param   doc
+     *          the XTX that CookCC wrote.
+     * @param   g
+     *          the grammar.
+     * @param   xcc
+     *          the input that CookCC read.
+     * @return  the text.
      */
     std::string dump (const xtx::Document& doc, const model::Grammar& g,
                       const xcc::XccDocument& xcc);

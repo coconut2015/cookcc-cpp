@@ -29,10 +29,15 @@ namespace cookcc::codegen
     /**
      * The types of the values of tokens and nonterminals, which are the alternatives of the
      * generated YYValue, after std::monostate.
+     *
+     * @author  Heng Yuan
      */
     class ValueTypes
     {
     public:
+        /**
+         * An alternative of the generated YYValue.
+         */
         struct Alternative
         {
             /** the canonical type, or NODE or LIST */
@@ -45,14 +50,17 @@ namespace cookcc::codegen
             std::string code;
         };
 
-        /** the keys of ASTNode and ASTListNode, which are also their names in the generated class
-         */
+        /** The key of ASTNode, which is also its name in the generated class. */
         static const char* const NODE;
+        /** The key of ASTListNode, which is also its name in the generated class. */
         static const char* const LIST;
 
         /**
-         * What the action of a rule that CookCC added for an operator makes: NODE, LIST, or null if
-         * it passes on the value of its symbol, or has none.
+         * What the action of a rule that CookCC added for an operator makes.
+         *
+         * @param   rule
+         *          the rule.
+         * @return  NODE, LIST, or null if it passes on the value of its symbol, or has none.
          */
         static const char* made (const xtx::Rule& rule);
 
@@ -60,40 +68,96 @@ namespace cookcc::codegen
          * Finds the types, and checks that each parameter of a rule action takes the type that
          * its symbol has.
          *
-         * @param   parser  null for a grammar without a parser.
+         * @param   g
+         *          the grammar.
+         * @param   xtx
+         *          the tables that CookCC computed for it.
+         * @param   xcc
+         *          the input that CookCC computed them from.
+         * @param   parser
+         *          the parser in xtx, or null for a grammar without one.
+         * @param   diags
+         *          receives the errors.
          * @return  false if there were errors.
          */
         bool find (const model::Grammar& g, const xtx::Document& xtx, const xcc::XccDocument& xcc,
                    const xtx::Parser* parser, Diagnostics& diags);
 
+        /**
+         * The types that were found.
+         *
+         * @return  the types, without std::monostate.
+         */
         const std::vector<Alternative>&
         alternatives () const
         {
             return m_alternatives;
         }
 
-        /** whether there are nodes or lists, so that the header needs cookcc/ast.hpp */
+        /**
+         * Whether there are nodes or lists, so that the header needs cookcc/ast.hpp.
+         *
+         * @return  true if there are.
+         */
         bool
         hasNodes () const
         {
             return index (NODE) != 0 || index (LIST) != 0;
         }
 
-        /** the index of the type in the variant; 0 if it is not in it */
+        /**
+         * The index of a type in the variant.
+         *
+         * @param   key
+         *          the key of the type.
+         * @return  the index, or 0 if the type is not in it.
+         */
         std::size_t index (const std::string& key) const;
 
+        /**
+         * The key of a type of the grammar.
+         *
+         * @param   type
+         *          the type.
+         * @return  the key.
+         */
         static std::string key (const model::Type& type);
 
     private:
+        /**
+         * Adds a type if it is not there yet.
+         *
+         * @param   key
+         *          the key of the type.
+         * @param   code
+         *          its C++ code.
+         * @return  true if it was added.
+         */
         bool add (const std::string& key, const std::string& code);
 
         std::vector<Alternative> m_alternatives;
     };
 
-    /** the model's rule of an XTX rule; null for one that CookCC added */
+    /**
+     * Finds the model's rule of an XTX rule.
+     *
+     * @param   g
+     *          the grammar.
+     * @param   xcc
+     *          the input that CookCC read.
+     * @param   rule
+     *          the XTX rule.
+     * @return  the rule, or null for one that CookCC added.
+     */
     const model::Rule* ruleOf (const model::Grammar& g, const xcc::XccDocument& xcc,
                                const xtx::Rule& rule);
 
-    /** the value of a character literal such as '+' or '\n', or -1 */
+    /**
+     * The value of a character literal such as '+' or '\\n'.
+     *
+     * @param   literal
+     *          the literal.
+     * @return  the value, or -1 if it is not a character literal.
+     */
     int charValue (const std::string& literal);
 }

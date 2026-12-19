@@ -23,6 +23,8 @@ namespace cookcc
 {
     /**
      * A place in a source file. Lines and columns count from 1; 0 means unknown.
+     *
+     * @author  Heng Yuan
      */
     struct SourcePos
     {
@@ -33,11 +35,19 @@ namespace cookcc
         unsigned offset = 0;
 
         /**
-         * The position as compilers print it: "file:line:column", or just the file when the line
-         * is unknown.
+         * The position as compilers print it.
+         *
+         * @return  "file:line:column", or just the file when the line is unknown.
          */
         std::string str () const;
 
+        /**
+         * Whether two positions are the same.
+         *
+         * @param   other
+         *          the other position.
+         * @return  true if they are.
+         */
         bool
         operator== (const SourcePos& other) const
         {
@@ -45,6 +55,11 @@ namespace cookcc
         }
     };
 
+    /**
+     * How bad a diagnostic is.
+     *
+     * @author  Heng Yuan
+     */
     enum class Severity
     {
         Error,
@@ -52,6 +67,11 @@ namespace cookcc
         Note
     };
 
+    /**
+     * A message about a place in a source file.
+     *
+     * @author  Heng Yuan
+     */
     struct Diagnostic
     {
         Severity severity;
@@ -61,26 +81,67 @@ namespace cookcc
 
     /**
      * Collects the errors and warnings of a run, in the order they are found.
+     *
+     * @author  Heng Yuan
      */
     class Diagnostics
     {
     public:
+        /**
+         * Adds an error.
+         *
+         * @param   pos
+         *          the place it is about.
+         * @param   message
+         *          the text.
+         */
         void error (const SourcePos& pos, std::string message);
+        /**
+         * Adds a warning.
+         *
+         * @param   pos
+         *          the place it is about.
+         * @param   message
+         *          the text.
+         */
         void warning (const SourcePos& pos, std::string message);
+        /**
+         * Adds a note.
+         *
+         * @param   pos
+         *          the place it is about.
+         * @param   message
+         *          the text.
+         */
         void note (const SourcePos& pos, std::string message);
 
+        /**
+         * Whether there were errors.
+         *
+         * @return  true if there were.
+         */
         bool
         hasErrors () const
         {
             return m_errors > 0;
         }
 
+        /**
+         * The number of errors.
+         *
+         * @return  the number.
+         */
         unsigned
         errorCount () const
         {
             return m_errors;
         }
 
+        /**
+         * All diagnostics.
+         *
+         * @return  the diagnostics, in the order they were found unless sort () was called.
+         */
         const std::vector<Diagnostic>&
         all () const
         {
@@ -95,6 +156,9 @@ namespace cookcc
 
         /**
          * Prints each diagnostic as "file:line:column: error: message".
+         *
+         * @param   out
+         *          where to print.
          */
         void print (std::FILE* out) const;
 

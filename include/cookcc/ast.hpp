@@ -32,6 +32,8 @@ namespace cookcc
     /**
      * What the nodes have in common: the number and the name of their symbol. CookCC makes these up
      * for a part of a rule, such as \@1, and they change when the grammar changes.
+     *
+     * @author  Heng Yuan
      */
     class AST
     {
@@ -42,9 +44,11 @@ namespace cookcc
         /**
          * A node of a symbol.
          *
-         * @param   symbol      the number of the symbol.
-         * @param   symbolName  its name. It is not copied, so it has to outlive the node, as a
-         *                      string literal does.
+         * @param   symbol
+         *          the number of the symbol.
+         * @param   symbolName
+         *          its name. It is not copied, so it has to outlive the node, as a string literal
+         *          does.
          */
         AST (int symbol, const char* symbolName)
             : m_symbol (symbol)
@@ -86,7 +90,9 @@ namespace cookcc
      *
      * In a grammar class, the name ASTNode is this class with its YYValue.
      *
-     * @tparam  Value  the type of the values.
+     * @tparam  Value
+     *          the type of the values.
+     * @author  Heng Yuan
      */
     template <class Value> class ASTNode : public AST
     {
@@ -97,10 +103,13 @@ namespace cookcc
         /**
          * A node of a symbol, without values yet.
          *
-         * @param   symbol      the number of the symbol.
-         * @param   symbolName  its name. It is not copied, so it has to outlive the node, as a
-         *                      string literal does.
-         * @param   rule        the production that made the node.
+         * @param   symbol
+         *          the number of the symbol.
+         * @param   symbolName
+         *          its name. It is not copied, so it has to outlive the node, as a string literal
+         *          does.
+         * @param   rule
+         *          the production that made the node.
          */
         ASTNode (int symbol, const char* symbolName, int rule)
             : AST (symbol, symbolName)
@@ -144,7 +153,8 @@ namespace cookcc
         /**
          * A value.
          *
-         * @param   i  its place, from 0. It is not checked.
+         * @param   i
+         *          its place, from 0. It is not checked.
          * @return  the value.
          */
         Value&
@@ -156,7 +166,8 @@ namespace cookcc
         /**
          * A value.
          *
-         * @param   i  its place, from 0. It is not checked.
+         * @param   i
+         *          its place, from 0. It is not checked.
          * @return  the value.
          */
         const Value&
@@ -212,7 +223,8 @@ namespace cookcc
         /**
          * Adds a value at the end.
          *
-         * @param   value  the value, which is moved.
+         * @param   value
+         *          the value, which is moved.
          */
         void
         add (Value&& value)
@@ -233,7 +245,9 @@ namespace cookcc
      *
      * In a grammar class, the name ASTListNode is this class with its YYValue.
      *
-     * @tparam  Value  the type of the values.
+     * @tparam  Value
+     *          the type of the values.
+     * @author  Heng Yuan
      */
     template <class Value> class ASTListNode : public ASTNode<Value>
     {

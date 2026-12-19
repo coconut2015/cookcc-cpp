@@ -48,7 +48,8 @@ private:
     /**
      * What a state of the DFA accepts.
      *
-     * @param   state  the state.
+     * @param   state
+     *          the state.
      * @return  the case of yyAction (), or 0 if the state does not accept.
      */
     static int yyAccept (int state)
@@ -63,8 +64,10 @@ private:
     /**
      * The state of the DFA after a symbol. The table format is {{ lexer.table }}.
      *
-     * @param   state   the state before it.
-     * @param   symbol  a char, or yy_eof.
+     * @param   state
+     *          the state before it.
+     * @param   symbol
+     *          a char, or yy_eof.
      * @return  the next state, or 0 if there is none.
      */
     static int yyNext (int state, int symbol)
@@ -98,9 +101,13 @@ private:
     /**
      * Runs the action of a pattern.
      *
-     * @param   yycase   the case that the DFA accepted.
-     * @param   yytoken  set to the token, if the action returns one.
+     * @param   yycase
+     *          the case that the DFA accepted.
+     * @param   yytoken
+     *          set to the token, if the action returns one.
      * @return  true if it returns a token.
+     * @throws  std::logic_error
+     *          if there is no such case, which is a bug in cookcc-cpp.
      */
     bool yyAction (int yycase, int& yytoken)
     {
