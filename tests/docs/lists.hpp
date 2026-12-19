@@ -19,7 +19,7 @@ public:
     [[cookcc::lex ("[:,;]")]]
     int punctuation () { return yyText ()[0]; }
 
-    [[cookcc::lex (R"([ \t\n]+)")]]
+    [[cookcc::lex (R"([ \t\r\n]+)")]]
     void space () {}
 
     [[cookcc::lex ("<<EOF>>", token = $)]]

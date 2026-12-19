@@ -26,7 +26,7 @@ public:
     int punctuation () { return yyText ()[0]; }
 
     // nothing to return: go on with the next match
-    [[cookcc::lex (R"([ \t\n]+)")]]
+    [[cookcc::lex (R"([ \t\r\n]+)")]]
     void space () {}
 
     [[cookcc::lex ("<<EOF>>", token = $)]]

@@ -18,7 +18,7 @@ public:
     long number () { return std::stol (std::string (yyText ())); }
 
     [[cookcc::lex ("'+'", token = ADD)]]
-    [[cookcc::lex ("[ \t]+")]]
+    [[cookcc::lex ("[ \t\r]+")]]
     void skip () {}
 
     [[cookcc::lex (R"(\n)")]]
