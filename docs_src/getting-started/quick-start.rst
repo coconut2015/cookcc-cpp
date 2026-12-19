@@ -18,7 +18,8 @@ What the parts do:
 - The class derives from ``CalcParser<Calc>``, which cookcc-cpp generates. The
   ``base`` option says its name.
 - The class includes ``calc_parser.hpp``, the generated header. It does not exist
-  until the first build.
+  until the first build; :source:`here is a copy
+  <examples/calculator/generated/calc_parser.hpp>` to see what it looks like.
 - ``[[cookcc::tokens]]`` marks the enum with the tokens. ``left`` starts a
   precedence level: ``ADD`` and ``SUB`` share one, and ``MUL`` and ``DIV`` bind
   tighter.

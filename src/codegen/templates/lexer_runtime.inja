@@ -4,10 +4,13 @@
    and without positions. #}
 public:
     /**
-     * Reads from a stream. The stream must stay alive while the lexer reads it. The lexer reads
-     * what the stream has buffered; std::cin buffers nothing while it is synchronized with C's
-     * stdio, so call std::ios::sync_with_stdio (false) before reading it, or it goes a char at a
-     * time.
+     * Reads from a stream, from now on.
+     *
+     * The lexer reads what the stream has buffered. std::cin buffers nothing while it is
+     * synchronized with C's stdio, so call std::ios::sync_with_stdio (false) before reading it, or
+     * it goes a char at a time.
+     *
+     * @param   is  the stream. It must stay alive while the lexer reads it.
      */
     void setInput (std::istream& is)
     {
@@ -16,7 +19,9 @@ public:
     }
 
     /**
-     * Reads from text in memory. The text must stay alive while the lexer reads it.
+     * Reads from text in memory, from now on.
+     *
+     * @param   text  the text. It is not copied, and must stay alive while the lexer reads it.
      */
     void setInput (std::string_view text)
     {
@@ -26,8 +31,10 @@ public:
     }
 
     /**
-     * Reads from is until it ends, then goes back to the current input where it stopped. Call
-     * yyPopInput () in an <<EOF>> action or in yyWrap () to go back.
+     * Reads from a stream until it ends, then goes back to the current input where it stopped. Call
+     * yyPopInput () in an end-of-file action or in yyWrap () to go back.
+     *
+     * @param   is  the stream. It must stay alive while the lexer reads it.
      */
     void yyPushInput (std::istream& is)
     {
@@ -35,6 +42,12 @@ public:
         setInput (is);
     }
 
+    /**
+     * Reads from text in memory until it ends, then goes back to the current input where it
+     * stopped. Call yyPopInput () in an end-of-file action or in yyWrap () to go back.
+     *
+     * @param   text  the text. It is not copied, and must stay alive while the lexer reads it.
+     */
     void yyPushInput (std::string_view text)
     {
         yyPushCurrentInput ();
@@ -43,6 +56,8 @@ public:
 
     /**
      * Goes back to the input before the last yyPushInput ().
+     *
+     * @throws  std::logic_error if there is none.
      */
     void yyPopInput ()
     {
@@ -80,6 +95,8 @@ public:
 
     /**
      * The number of inputs saved by yyPushInput ().
+     *
+     * @return  the number of inputs to go back to, 0 in the first one.
      */
     std::size_t yyInputStackSize () const
     {
@@ -87,8 +104,10 @@ public:
     }
 
     /**
-     * The text of the current token. It points into the lexer's buffer and stays valid until
-     * the next call to yyLex ().
+     * The text of the current token.
+     *
+     * @return  the text. It points into the lexer's buffer and stays valid until the next call to
+     *          yyLex ().
      */
     std::string_view yyText () const
     {
@@ -96,16 +115,16 @@ public:
     }
 
     /**
-     * The length of the current token as matched; yyLess () does not change it.
+     * The length of the current token as matched.
+     *
+     * @return  the number of chars, which yyLess () does not change.
      */
     std::size_t yyLength () const
     {
         return _yyLength;
     }
 
-    /**
-     * Writes the current token to the standard output.
-     */
+    /** Writes the current token to the standard output. */
     void echo () const
     {
         std::string_view text = yyText ();
@@ -113,7 +132,10 @@ public:
     }
 
     /**
-     * Keeps the first n characters of the current token and puts the rest back.
+     * Keeps the start of the current token and puts the rest back into the input.
+     *
+     * @param   n  the number of chars to keep.
+     * @throws  std::out_of_range if the token is shorter than that.
      */
     void yyLess (std::size_t n)
     {
@@ -126,20 +148,32 @@ public:
     }
 
     /**
-     * Switches to a lexer state, such as INITIAL. Use the constants: their values depend on the
-     * table format.
+     * Switches to a lexer state.
+     *
+     * @param   baseState  one of the constants of this class, such as INITIAL. Their values depend
+     *                     on the table format.
      */
     void begin (int baseState)
     {
         _yyBaseState = baseState;
     }
 
+    /**
+     * Switches to a lexer state, and saves the current one for yyPopLexerState ().
+     *
+     * @param   newState  one of the constants of this class, such as INITIAL.
+     */
     void yyPushLexerState (int newState)
     {
         _yyLexerStack.push_back (_yyBaseState);
         begin (newState);
     }
 
+    /**
+     * Goes back to the lexer state before the last yyPushLexerState ().
+     *
+     * @throws  std::logic_error if there is none.
+     */
     void yyPopLexerState ()
     {
         if (_yyLexerStack.empty ())
@@ -151,7 +185,10 @@ public:
     }
 
     /**
-     * Whether the current token starts at the beginning of a line.
+     * Whether the current token starts at the beginning of a line. Only a lexer that needs it keeps
+     * track of it.
+     *
+     * @return  true if it does.
      */
     bool isBOL () const
     {
@@ -160,6 +197,8 @@ public:
 
     /**
      * Says whether the next token starts at the beginning of a line.
+     *
+     * @param   bol  true if it does.
      */
     void setBOL (bool bol)
     {
@@ -167,16 +206,16 @@ public:
     }
 
     /**
-     * The line number, counted from 1, in line mode.
+     * The current line, in line mode.
+     *
+     * @return  the line number, counted from 1.
      */
     long getLineNumber () const
     {
         return _yyLineNumber;
     }
 
-    /**
-     * Drops the characters read but not matched yet.
-     */
+    /** Drops the chars that were read but not matched yet. */
     void yyResetBuffer ()
     {
         if constexpr (yy_bol || yy_lineMode)
@@ -198,7 +237,10 @@ public:
     }
 
     /**
-     * Sets the size of the buffer, 4096 by default. The buffer still grows for longer tokens.
+     * Sets the size of the buffer, which still grows for longer tokens.
+     *
+     * @param   bufferSize  the number of chars, 4096 by default.
+     * @throws  std::logic_error if the buffer has chars that were not matched yet.
      */
     void setBufferSize (std::size_t bufferSize)
     {
@@ -217,7 +259,9 @@ public:
     }
 
     /**
-     * Scans the input. It returns at the first action that returns a token.
+     * Scans the input up to the first action that returns a token.
+     *
+     * @return  the token, as CookCC numbers them; 0 is the end of the input.
      */
     int yyLex ()
     {
@@ -338,8 +382,7 @@ public:
     }
 
     /**
-     * Starts over: the lexer state, the buffer, the input stack and the parser. The input
-     * stays.
+     * Starts over: the lexer state, the buffer, the input stack and the parser. The input stays.
      */
     void reset ()
     {
@@ -361,15 +404,26 @@ public:
     }
 
 private:
+    /** An input: a stream, or text in memory. */
     struct YYInput
     {
+        /** The stream, or null for text in memory. */
         std::istream* stream = nullptr;
+        /** The text in memory. */
         const char* data = nullptr;
+        /** The length of the text in memory. */
         std::size_t size = 0;
+        /** The place in the text in memory that is read next. */
         std::size_t pos = 0;
 
-        // Reads what is available, at least one char unless the input is at its end; -1 at
-        // the end. Like Java's InputStream.read, it does not wait for more than one char.
+        /**
+         * Reads what is available, at least one char unless the input is at its end. Like Java's
+         * InputStream.read, it does not wait for more than one char.
+         *
+         * @param   buffer  where the chars go.
+         * @param   n       the most chars to read.
+         * @return  the number of chars read, or -1 at the end of the input.
+         */
         long read (char* buffer, std::size_t n)
         {
             if (stream)
@@ -412,17 +466,26 @@ private:
         }
     };
 
+    /** An input that yyPushInput () saved. */
     struct YYSavedInput
     {
+        /** The input itself. */
         YYInput input;
+        /** The chars of it that were read but not matched yet. */
         std::string leftOver;
     };
 
+    /**
+     * This object as the grammar class.
+     *
+     * @return  the object.
+     */
     Derived& self ()
     {
         return static_cast<Derived&> (*this);
     }
 
+    /** Saves the current input and the chars that were not matched yet, for yyPopInput (). */
     void yyPushCurrentInput ()
     {
         if constexpr (yy_bol || yy_lineMode)
@@ -437,9 +500,12 @@ private:
         _yyBufferEnd = 0;
     }
 
-    // Checks whether the last token ended with a '\n'. This is done after its action, since the
-    // action may put the '\n' back into the buffer. If the action returned, it is done at the
-    // start of the next yyLex () call.
+    /**
+     * Checks whether the last token ended with a newline.
+     *
+     * This is done after its action, since the action may put the newline back into the buffer. If
+     * the action returned, it is done at the start of the next yyLex () call.
+     */
     void yyCheckNewLine ()
     {
         if (_yyNewLineSaved || (_yyMatchStart > 0 && _yyBuffer[_yyMatchStart - 1] == '\n'))
@@ -466,8 +532,10 @@ private:
         _yyNewLineSaved = false;
     }
 
-    // Called before the buffer is replaced, to remember for yyCheckNewLine () that the last
-    // token ended with a '\n'.
+    /**
+     * Remembers for yyCheckNewLine () that the last token ended with a newline. Called before the
+     * buffer is replaced.
+     */
     void yySaveNewLine ()
     {
         if (_yyTokenUnchecked && _yyMatchStart > 0 && _yyMatchStart != _yyTextStart &&
@@ -477,7 +545,11 @@ private:
         }
     }
 
-    // Reads more of the input; false at its end.
+    /**
+     * Reads more of the input into the buffer.
+     *
+     * @return  false at the end of the input.
+     */
     bool yyRefreshBuffer ()
     {
         if (_yyBuffer.empty ())
@@ -524,8 +596,14 @@ private:
         return readSize >= 0;
     }
 
-    // finds the first character in ranges (the first and the last character of each range), or
-    // the end of the token
+    /**
+     * Finds the first of some chars in the current token.
+     *
+     * @param   pos     where to start in the token.
+     * @param   ranges  the first and the last char of each range.
+     * @param   count   the length of ranges.
+     * @return  the place of the char, or the end of the token if there is none.
+     */
     std::size_t yyGroupScan (std::size_t pos, const unsigned char* ranges, std::size_t count) const
     {
         for (; pos < _yyGroupLength; ++pos)
@@ -542,15 +620,29 @@ private:
         return pos;
     }
 
+    /**
+     * A part of the current token.
+     *
+     * @param   start  where the part starts in the token.
+     * @param   end    where it ends.
+     * @return  the text of the part.
+     */
     std::string_view yyGroupText (std::size_t start, std::size_t end) const
     {
         return std::string_view (_yyBuffer.data () + _yyTextStart + start, end - start);
     }
 
-    // Finds where the text of a rule with variable trailing context, r/s, ends: at the end of
-    // the longest r whose rest matches s. head is a DFA for r, tail a DFA for s that reads
-    // backward. Each state is at an offset in the array: 1 if it accepts, the number of ranges,
-    // then the first character, the last character and the next state of each range.
+    /**
+     * Finds where the text of a rule with variable trailing context, r/s, ends: at the end of the
+     * longest r whose rest matches s.
+     *
+     * Each state of the two DFAs is at an offset in its array: 1 if it accepts, the number of
+     * ranges, then the first char, the last char and the next state of each range.
+     *
+     * @param   head  a DFA for r.
+     * @param   tail  a DFA for s that reads backward.
+     * @return  the length of the text.
+     */
     std::size_t yyTrailSplit (const unsigned short* head, const unsigned short* tail)
     {
         std::size_t length = _yyLength;
@@ -588,7 +680,14 @@ private:
         }
     }
 
-    // moves a DFA of yyTrailSplit () on a character; -1 if it cannot
+    /**
+     * Moves a DFA of yyTrailSplit () on a char.
+     *
+     * @param   dfa    the DFA.
+     * @param   state  its current state.
+     * @param   ch     the char.
+     * @return  the next state, or -1 if there is none.
+     */
     static int yyTrailMove (const unsigned short* dfa, int state, unsigned char ch)
     {
         int end = state + 2 + 3 * dfa[state + 1];
@@ -602,33 +701,45 @@ private:
         return -1;
     }
 
+    /** The current input. */
     YYInput _yyInput;
+    /** The inputs that yyPushInput () saved. */
     std::vector<YYSavedInput> _yyInputStack;
+    /** The lexer states that yyPushLexerState () saved. */
     std::vector<int> _yyLexerStack;
 
+    /** The chars that were read. It is empty until the first read. */
     std::vector<char> _yyBuffer;
+    /** The size of the buffer when it is created. */
     std::size_t _yyBufferSize = 4096;
+    /** Where the next token starts in the buffer, which is the end of the current one. */
     std::size_t _yyMatchStart = 0;
+    /** The end of the chars in the buffer. */
     std::size_t _yyBufferEnd = 0;
 
+    /** The current lexer state. */
     int _yyBaseState = 0;
 
+    /** Where the current token starts in the buffer. */
     std::size_t _yyTextStart = 0;
+    /** The length of the current token as matched. */
     std::size_t _yyLength = 0;
-    // the pattern that matched the token, if it has named groups, or 0
+    /** The pattern that matched the token if it has named groups, or 0. */
     int _yyGroupCase = 0;
-    // the token length when it was matched, which yyLess () does not change
+    /** The length of the token when it was matched, which yyLess () does not change. */
     std::size_t _yyGroupLength = 0;
-    // the places where the text of a rule with variable trailing context can end
+    /** The places where the text of a rule with variable trailing context can end. */
     std::vector<bool> _yyTrailEnds;
 
-    // beginning of line (BOL) status
+    /** Whether the next token starts at the beginning of a line. */
     bool _yyIsNextBOL = true;
+    /** Whether the current token starts at the beginning of a line. */
     bool _yyBOL = true;
+    /** The line number in line mode. */
     long _yyLineNumber = 1;
-    // the number of '\n' dropped by yyResetBuffer (), counted after the current token
+    /** The number of newlines dropped by yyResetBuffer (), counted after the current token. */
     long _yyDroppedLines = 0;
-    // whether yyCheckNewLine () is still to be called for the last token
+    /** Whether yyCheckNewLine () is still to be called for the last token. */
     bool _yyTokenUnchecked = false;
-    // whether the last token ended with a '\n' in a buffer that is now gone
+    /** Whether the last token ended with a newline in a buffer that is now gone. */
     bool _yyNewLineSaved = false;

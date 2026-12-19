@@ -1,0 +1,38 @@
+{# The comment of a table, a. The tables of one pattern come with theirs, a.doc. #}
+## if a.name == "yy_next" and lexer.table == "compressed"
+    /** The states after each symbol, with the rows of the states packed into each other. */
+## else if a.name == "yy_next"
+    /** A row for each state: what it accepts, then the state after each symbol. */
+## else if a.name == "yy_ecs"
+    /** The column of each char and of yy_eof; those with the same transitions share one. */
+## else if a.name == "yy_accept"
+    /** What each state accepts: a case of yyAction (), or 0. */
+## else if a.name == "yy_base"
+    /** Where the transitions of each state start in yy_next and yy_check. */
+## else if a.name == "yy_check"
+    /** The state that each entry of yy_next belongs to. */
+## else if a.name == "yy_default"
+    /** The state to look in for the transitions that a state does not have itself. */
+## else if a.name == "yy_meta"
+    /** The column to look in after yy_default leads to a template state. */
+## else if a.name == "yy_parser_ecs"
+    /** The column of each token. */
+## else if a.name == "yy_parser_next"
+    /** The action or the next state: a state, minus a rule, or 0 for an error. */
+## else if a.name == "yy_parser_base"
+    /** Where the entries of each state start in yy_parser_next and yy_parser_check. */
+## else if a.name == "yy_parser_check"
+    /** The state that each entry of yy_parser_next belongs to. */
+## else if a.name == "yy_parser_default"
+    /** The state to look in for the actions that a state does not have itself. */
+## else if a.name == "yy_parser_meta"
+    /** The column to look in after yy_parser_default leads to a template state. */
+## else if a.name == "yy_parser_gotodefault"
+    /** The state to look in for the nonterminals that a state does not have itself. */
+## else if a.name == "yy_parser_lhs"
+    /** The column of the nonterminal that each rule makes. */
+## else if a.name == "yy_parser_rules"
+    /** The number of symbols of each rule. */
+## else
+    /** {{ a.doc }} */
+## endif

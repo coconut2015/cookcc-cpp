@@ -58,7 +58,9 @@ if (COOKCC_JAR)
     set (COOKCC_TEST_CXXFLAGS "" CACHE STRING
          "Extra flags for compiling the generated code in the tests, such as -stdlib=libc++")
     if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-        set (unknown_attributes -Wno-unknown-attributes)
+        # and the comments of the generated code have to match it
+        set (unknown_attributes
+             "-Wno-unknown-attributes -Wdocumentation -Wdocumentation-unknown-command")
     elseif (MSVC)
         set (unknown_attributes /wd5030)
     else ()
@@ -213,6 +215,13 @@ if (COOKCC_JAR)
                           -DWORK=${CMAKE_CURRENT_BINARY_DIR}/output/${case}
                           -P ${CMAKE_CURRENT_SOURCE_DIR}/output/output.cmake)
     endforeach ()
+
+    # the generated header in examples/calculator is what the tool writes
+    add_test (NAME example.generated
+              COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
+                      -DEXAMPLE=${PROJECT_SOURCE_DIR}/examples/calculator
+                      -DWORK=${CMAKE_CURRENT_BINARY_DIR}/example
+                      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/generated.cmake)
 
     # the CMake function and the example; tests/cmake/cmake.cmake
     foreach (case example library operators makefiles duplicate subdirectory fetchcontent)
