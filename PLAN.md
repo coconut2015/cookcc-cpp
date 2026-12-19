@@ -41,6 +41,9 @@ Decided by the owner, 2026-12-17.
 
 ## 3. Scope of the first version (0.1)
 
+0.1 is the minimum that the tool needs to have, not an official release. The first release comes after
+the official release of CookCC 1.0.0 (owner, 2026-12-19). Its version number is open.
+
 In:
 
 - C++17 attribute spelling only (D3): `option`, `tokens` with `left`/`right`/`nonassoc`/`group`,
@@ -282,7 +285,7 @@ Done 2026-12-18:
   `conflict` grammars, which only test the tables.
 - The pre-multiplied table layout of M4 was done after M6.
 
-### M6. Build integration and the first release
+### M6. Build integration
 
 - `cmake/CookCC.cmake`: `cookcc_generate (TARGET ... GRAMMAR ... OUTPUT ...)` with the target's
   include paths and defines, the unknown-attribute flags of D6 on the grammar's sources only, and
@@ -291,9 +294,9 @@ Done 2026-12-18:
 - README: install, the calculator, the tag reference; CI adds macOS (Apple Clang) and Windows
   (MSVC and clang-cl) for the generated code.
 
-Done when: the example builds on all three platforms in CI, and the owner says to tag 0.1.
+Done when: the example builds on all three platforms in CI.
 
-Done 2026-12-18 except the 0.1 tag; CI builds the example on Linux, macOS and Windows:
+Done 2026-12-18; CI builds the example on Linux, macOS and Windows:
 
 - `cookcc_generate ()` in `cmake/CookCC.cmake`, for `find_package` after an install and for
   `add_subdirectory` and `FetchContent`. `OUTPUT` is needed, since CMake has to know the file when it
@@ -326,6 +329,6 @@ Done 2026-12-18 except the 0.1 tag; CI builds the example on Linux, macOS and Wi
   space before `(`, always braces), with the Apache 2.0 header (`Copyright (c) <year>, Heng Yuan`)
   on new files. [.clang-format](.clang-format) encodes it; run `clang-format-22 -i` on changed C++
   files. Shell scripts indent with tabs, as in cookcc.
-- Changes go through pull requests; only configuration changes go straight to master (owner,
-  2026-12-19). Commit messages have no `Claude-Session:` lines.
+- Changes go through pull requests; only changes to PLAN.md, CLAUDE.md and configuration go straight to
+  master (owner, 2026-12-19). Commit messages have no `Claude-Session:` lines.
 - CookCC changes that the tool needs (new XTX data, fixes) are PRs in cookcc, following cookcc's rules.
