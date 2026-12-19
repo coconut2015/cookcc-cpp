@@ -325,5 +325,6 @@ Done 2026-12-18 except the 0.1 tag; CI builds the example on Linux, macOS and Wi
   space before `(`, always braces), with the Apache 2.0 header (`Copyright (c) <year>, Heng Yuan`)
   on new files. [.clang-format](.clang-format) encodes it; run `clang-format-22 -i` on changed C++
   files. Shell scripts indent with tabs, as in cookcc.
-- Commits and pushes go straight to master (owner, 2026-12-17), without `Claude-Session:` lines.
+- Changes go through pull requests; only configuration changes go straight to master (owner,
+  2026-12-19). Commit messages have no `Claude-Session:` lines.
 - CookCC changes that the tool needs (new XTX data, fixes) are PRs in cookcc, following cookcc's rules.

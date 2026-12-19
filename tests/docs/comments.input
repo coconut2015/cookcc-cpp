@@ -1,0 +1,4 @@
+int a; // one
+int b; /* two
+ ** lines */ int c;
+puts ("/* \" no */ // comment");

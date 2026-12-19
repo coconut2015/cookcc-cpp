@@ -1,0 +1,206 @@
+Writing a Lexer
+===============
+
+A lexer splits its input into tokens. Each ``[[cookcc::lex]]`` tag gives a
+member function a pattern, and the lexer calls the function when the pattern
+matches. This one counts lines and words:
+
+.. literalinclude:: ../../tests/docs/wordcount.hpp
+   :language: cpp
+   :start-at: #include "wordcount_lexer.hpp"
+
+.. code-block:: cpp
+
+   WordCount counter;
+   counter.setInput (std::cin);
+   counter.yyLex ();
+
+How matching works
+------------------
+
+- The lexer takes the **longest** match.
+- When several patterns match the same text, the one that comes **first** in the
+  class wins. Put keywords such as ``while`` before ``[a-z]+``.
+- Text that no pattern matches is copied to the standard output. End the class
+  with a pattern such as ``.|\n`` to handle it yourself. CookCC warns when a
+  state does not cover every character.
+
+Patterns
+--------
+
+Patterns follow flex. The most common ones are:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Pattern
+     - Matches
+   * - ``while``
+     - The text ``while``.
+   * - ``'+'`` or ``"+"``
+     - The text in the quotes, without special meaning.
+   * - ``.``
+     - Any character except ``\n``.
+   * - ``[a-z_]``, ``[^a-z]``
+     - A character in the set, or one that is not in it.
+   * - ``r*``, ``r+``, ``r?``, ``r{2,5}``
+     - Repetitions of ``r``.
+   * - ``r|s``, ``(r)``
+     - Either ``r`` or ``s``; a group.
+   * - ``{name}``
+     - The shortcut ``name``; see below.
+   * - ``^r``, ``r$``
+     - ``r`` at the beginning or the end of a line.
+   * - ``r/s``
+     - ``r``, but only when ``s`` follows. ``s`` stays in the input.
+   * - ``(?i:r)``
+     - ``r`` in upper or lower case.
+   * - ``(?<name>r)``
+     - ``r`` as a named group; see `Named groups`_.
+   * - ``<<EOF>>``
+     - The end of the input.
+
+CookCC's :cookcc:`Pattern Syntax <lexer/patterns>` page describes all of them. It
+is written for Java, but the patterns are the same. Unicode patterns, such as
+``\u{1f600}``, do not work in C++ yet: the lexer matches bytes.
+
+``nocase = true`` in the tag ignores the case of the whole pattern:
+
+.. code-block:: cpp
+
+   [[cookcc::lex ("select", token = SELECT, nocase = true)]]
+   void keyword () {}
+
+Returning tokens
+----------------
+
+What an action returns, and whether its tag has a ``token``, decides what
+happens after the match:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 50
+
+   * - ``token =``
+     - Return type
+     - Result
+   * - Yes
+     - ``void``
+     - ``yyLex ()`` returns the token, which has no value.
+   * - Yes
+     - Any other type
+     - ``yyLex ()`` returns the token, and the result is its value.
+   * - No
+     - ``void``
+     - The lexer goes on with the next match.
+   * - No
+     - ``int``
+     - ``yyLex ()`` returns the number. Use it for single characters, such as
+       ``'('``, and for ``0``, the end of the input.
+   * - No
+     - The token enum
+     - ``yyLex ()`` returns that token.
+
+``token = $`` is the end of the input. The action of ``<<EOF>>`` has to end the
+lexer, either with ``token = $`` or by returning ``0``; otherwise the lexer matches
+``<<EOF>>`` forever.
+
+This lexer has an action of each kind but the last:
+
+.. literalinclude:: ../../tests/docs/tokens.hpp
+   :language: cpp
+   :start-at: class [[cookcc::option
+   :end-before: // [loop]
+
+With a parser, ``yyParse ()`` calls the lexer. Without one, call ``yyLex ()``
+until it returns ``0``. ``yyValue ()`` is the value of the last token, a
+``std::variant``, and ``yyTokenValue ()`` gives the number of a token:
+
+.. literalinclude:: ../../tests/docs/tokens.hpp
+   :language: cpp
+   :start-after: // [loop]
+   :end-before: // [loop end]
+
+For ``f(x, 12) -> y`` it prints:
+
+.. literalinclude:: ../../tests/docs/tokens.output
+   :language: text
+
+.. _lexer-text:
+
+The text of a token
+-------------------
+
+``yyText ()`` returns a ``std::string_view`` into the lexer's buffer. It is valid
+until the next call to ``yyLex ()``, so copy what you keep.
+
+A value can be a ``std::string_view``, as in the example above, only when the
+class has no parser. A parser usually reads the next token before it uses the
+value of the last one, so cookcc-cpp reports an error for such a value. Return a
+``std::string`` instead.
+
+``yyLess (n)`` keeps the first ``n`` characters of the match and puts the rest
+back into the input.
+
+States and shortcuts
+--------------------
+
+Patterns belong to lexer *states*, and only those of the current state are
+active. The lexer starts in ``INITIAL``. The ``state`` argument names one state
+or several, and ``begin ()`` switches to another. This lexer copies C++ code
+without its comments:
+
+.. literalinclude:: ../../tests/docs/comments.hpp
+   :language: cpp
+   :start-at: class [[cookcc::option
+
+- A state exists as soon as a tag names it. The generated class has a constant
+  for each one. Always use the constants: their values depend on the table
+  format.
+- ``yyPushLexerState ()`` switches too, and ``yyPopLexerState ()`` goes back.
+- Every state should have an ``<<EOF>>`` pattern, in case the input ends there.
+- ``[[cookcc::shortcut]]`` names a pattern that others use in braces, such as
+  ``{escape}``. It can be on any member function.
+- ``echo ()`` writes the text of the token to the standard output.
+
+Named groups
+------------
+
+``(?<name>r)`` names a part of a pattern, and ``yyText ("name")`` returns the
+text it matched:
+
+.. literalinclude:: ../../tests/docs/settings.hpp
+   :language: cpp
+   :start-at: class [[cookcc::option
+
+For ``height=25``, it prints ``height is 25``. If the pattern that matched has no
+such group, ``yyText ("name")`` throws ``std::invalid_argument``.
+
+CookCC has to be able to tell where the group starts and ends, and reports an
+error when it cannot. See :cookcc:`Named groups <lexer/overview>` in its
+documentation for the rules.
+
+Lines
+-----
+
+- The option ``line_mode = true`` is for interactive input: a ``\n`` always ends
+  the match, so the lexer never waits for the next line before it has handled
+  this one. ``getLineNumber ()`` is then the line of the current token, counted
+  from 1.
+- ``isBOL ()`` tells whether the current token starts a line. It needs a pattern
+  with ``^``, or the option ``bol = true``.
+- Without line mode, count lines in the action that matches ``\n``, as in the
+  first example.
+
+More than one input
+-------------------
+
+``yyPushInput ()`` reads from another input, such as an included file, and
+``yyPopInput ()`` goes back to where the last one stopped. Call ``yyPopInput ()``
+in the action of ``<<EOF>>`` while ``yyInputStackSize ()`` is not 0.
+
+With the option ``yywrap = true``, the lexer calls your function
+``bool yyWrap ()`` at the end of each input. Return ``false`` after you set
+another input with ``setInput ()`` or ``yyPopInput ()``, and ``true`` when there is
+no more.

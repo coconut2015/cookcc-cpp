@@ -1,0 +1,6 @@
+3
+line 2: syntax error: unexpected ADD, expecting a number
+4
+line 4: syntax error: unexpected a number, expecting '\n' or ADD
+15
+2 errors

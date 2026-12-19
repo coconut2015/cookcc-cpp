@@ -1,0 +1,79 @@
+Quick Start
+===========
+
+This page builds a calculator that reads one expression per line and prints its
+value. The complete project is in :source:`examples/calculator
+<examples/calculator>`; copy it to start your own.
+
+The grammar
+-----------
+
+``calc.hpp`` holds the grammar class:
+
+.. literalinclude:: ../../examples/calculator/calc.hpp
+   :language: cpp
+
+What the parts do:
+
+- The class derives from ``CalcParser<Calc>``, which cookcc-cpp generates. The
+  ``base`` option says its name.
+- The class includes ``calc_parser.hpp``, the generated header. It does not exist
+  until the first build.
+- ``[[cookcc::tokens]]`` marks the enum with the tokens. ``left`` starts a
+  precedence level: ``ADD`` and ``SUB`` share one, and ``MUL`` and ``DIV`` bind
+  tighter.
+- ``[[cookcc::lex]]`` gives a function a pattern. ``number ()`` returns the
+  value of the token ``NUMBER``; ``skip ()`` returns nothing, so an operator has
+  no value, and spaces are dropped.
+- ``character ()`` has no ``token``, so the ``int`` it returns is the token
+  itself. That is how ``'('`` and ``'\n'`` reach the parser.
+- ``[[cookcc::rule]]`` gives a function a grammar rule, and ``args`` says which
+  symbols' values the function takes.
+- The rule ``line : error '\n'`` lets the parser go on after a bad line.
+
+The values are ``long``, not ``int``, since a rule function that returns ``int``
+ends the parse; see :ref:`values-int`.
+
+The program
+-----------
+
+``main.cpp`` creates the parser, gives it an input and runs it:
+
+.. literalinclude:: ../../examples/calculator/main.cpp
+   :language: cpp
+
+Without ``sync_with_stdio (false)``, ``std::cin`` is read one character at a
+time.
+
+The build
+---------
+
+.. literalinclude:: ../../examples/calculator/CMakeLists.txt
+   :language: cmake
+
+Configure the project with the place where cookcc-cpp is installed and the
+CookCC jar, then build and run it:
+
+.. code-block:: bash
+
+   cmake -S . -B build -DCMAKE_PREFIX_PATH=<where cookcc-cpp is installed> -DCOOKCC_JAR=<cookcc jar>
+   cmake --build build
+   printf '1 + 2 * 3\n(4 - 1) / 3\n' | build/calc
+
+.. code-block:: text
+
+   7
+   1
+
+A line that is not an expression gives an error message, and the parser goes on
+with the next one:
+
+.. code-block:: text
+
+   syntax error: unexpected ADD, expecting '\n', '(', a number or end of input
+
+Next steps
+----------
+
+- :doc:`../guide/grammar-class` explains the class and its tags.
+- :doc:`../build/cmake` explains ``cookcc_generate ()``.

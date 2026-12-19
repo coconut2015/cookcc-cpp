@@ -1,0 +1,66 @@
+Troubleshooting
+===============
+
+If your problem is not listed here, open an `issue
+<https://github.com/coconut2015/cookcc-cpp/issues>`__.
+
+The compiler cannot find the generated header
+---------------------------------------------
+
+The header does not exist until cookcc-cpp has run. In CMake, check that the
+target in ``cookcc_generate ()`` is the one that includes the grammar, or a library
+that it links. An editor shows the same error until the first build.
+
+The compiler warns about unknown attributes
+-------------------------------------------
+
+See :ref:`compiler-warnings`.
+
+A type or macro is unknown when the header is generated
+-------------------------------------------------------
+
+The tool needs the same flags as the compiler. ``cookcc_generate ()`` takes the
+include directories and macros of the target. Pass others, such as those from
+``CMAKE_CXX_FLAGS``, in ``FLAGS``. On the command line, add them after the file name.
+
+An action is private
+--------------------
+
+The base class calls the actions. Make them ``public``, or add
+``friend class CalcParser<Calc>;`` with the names of your classes.
+
+The parse ends after the first rule
+-----------------------------------
+
+A rule function that returns ``int`` ends the parse. Use another type for values;
+see :ref:`values-int`.
+
+A value of type std::string_view is an error
+--------------------------------------------
+
+The text of a token can change before the parser uses the value. Return
+``std::string (yyText ())``; see :ref:`lexer-text`.
+
+The lexer never stops
+---------------------
+
+The action of ``<<EOF>>`` has to end the lexer: use ``token = $``, or return ``0``.
+
+The program waits for more input
+--------------------------------
+
+For input from a terminal, use the option ``line_mode = true``. A grammar whose
+start rule is complete still waits for the end of the input, unless a rule function
+returns ``int``.
+
+A pattern with a slash is an error
+----------------------------------
+
+``/`` is the operator for trailing context. Write ``'/'``, ``"/"`` or ``[/]`` for the
+character.
+
+CookCC warns that states do not cover all characters
+----------------------------------------------------
+
+Characters that no pattern matches are copied to the standard output. Add a pattern
+such as ``.|\n`` to each state in the warning.

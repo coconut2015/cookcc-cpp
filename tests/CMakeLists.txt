@@ -68,6 +68,11 @@ if (COOKCC_JAR)
         "api api Api test.input"
         "api view View test.input"
         "manystates manystates ManyStates test.input"
+        # the examples of the user guide, docs_src/
+        "../docs wordcount WordCount wordcount.input"
+        "../docs tokens TokensMain tokens.input"
+        "../docs comments Comments comments.input"
+        "../docs settings Settings settings.input"
         "c c CLexer test.input"
         "trail trail1 Trail1 test.input"
         "trail trail2 Trail2 test.input"
@@ -166,7 +171,10 @@ if (COOKCC_JAR)
         "conflict nonassoc NonAssoc nonassoc.input"
         "conflict dangling Dangling dangling.input"
         "values values Values values.input"
-        "values nolexer outer::inner::NoLexer none")
+        "values nolexer outer::inner::NoLexer none"
+        # the examples of the user guide, docs_src/
+        "../docs lists Lists lists.input"
+        "../docs recover Recover recover.input")
     foreach (class Concat1 Concat2 List1 List2 List3 Optional1 Optional2 Optional3 OptionalList1
                    OptionalList2 Or1 Or2 Or3 Or4 Or5 Order1)
         string (TOLOWER ${class} name)
