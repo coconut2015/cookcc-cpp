@@ -23,6 +23,8 @@
 #               flags change
 # duplicate     two targets with the same OUTPUT
 # subdirectory  cookcc-cpp as a part of another project; it is only configured
+# fetchcontent  a project that gets cookcc-cpp with FetchContent: builds the tool, then the
+#               calculator with it
 
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
@@ -45,7 +47,7 @@ function (configure source)
          "-DCOOKCC_JAR=${JAR}" -DCMAKE_BUILD_TYPE=Debug ${ARGN})
 endfunction ()
 
-if (NOT CASE STREQUAL "subdirectory")
+if (NOT CASE MATCHES "^(subdirectory|fetchcontent)$")
     set (config)
     if (CONFIG)
         set (config --config "${CONFIG}")
@@ -168,6 +170,32 @@ if (TARGET unit_tests)
 endif ()
 ")
     configure ("${WORK}" "-DLIBCLANG_ROOT=${LIBCLANG_ROOT}")
+
+elseif (CASE STREQUAL "fetchcontent")
+    file (COPY "${SOURCE}/examples/calculator/calc.hpp" "${SOURCE}/examples/calculator/main.cpp"
+          DESTINATION "${WORK}")
+    file (WRITE "${WORK}/CMakeLists.txt" "cmake_minimum_required (VERSION 3.20)
+project (outer LANGUAGES CXX)
+set (CMAKE_CXX_STANDARD 17)
+include (FetchContent)
+FetchContent_Declare (cookcc-cpp
+    GIT_REPOSITORY https://github.com/coconut2015/cookcc-cpp
+    GIT_TAG master)
+FetchContent_MakeAvailable (cookcc-cpp)
+add_executable (calc main.cpp)
+cookcc_generate (TARGET calc GRAMMAR calc.hpp OUTPUT calc_parser.hpp)
+")
+    # this source instead of a download
+    configure ("${WORK}" "-DLIBCLANG_ROOT=${LIBCLANG_ROOT}"
+               "-DFETCHCONTENT_SOURCE_DIR_COOKCC-CPP=${SOURCE}")
+    run ("Generating calc_parser.hpp from calc.hpp" ${build})
+    calc ("1 + 2 * 3\n" "7\n")
+
+    # nothing to do
+    run ("" ${build})
+    if (output MATCHES "Generating")
+        message (FATAL_ERROR "generated again:\n${output}")
+    endif ()
 
 else ()
     message (FATAL_ERROR "unknown case '${CASE}'")

@@ -129,7 +129,7 @@ jobs:
           "$RUNNER_TEMP/cmake/bin/pip" install -q 'cmake==3.20.*'
           cmake="$RUNNER_TEMP/cmake/bin/cmake"
           "$cmake" --version
-          for case in example library makefiles duplicate; do
+          for case in example library makefiles duplicate fetchcontent; do
             "$cmake" -DSOURCE="$PWD" -DBUILD="$PWD/build" -DCONFIG=Debug -DJAR="$COOKCC_JAR" \
               -DGENERATOR=Ninja -DCXX=${{ matrix.cxx }} -DCASE="$case" \
               -DWORK="$PWD/build/cmake-3.20/$case" -P tests/cmake/cmake.cmake
