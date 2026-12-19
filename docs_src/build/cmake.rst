@@ -76,5 +76,4 @@ Building the tool with your project
 
 Instead of ``find_package ()``, a project can build cookcc-cpp itself with
 ``add_subdirectory ()`` or ``FetchContent``. ``cookcc_generate ()`` is the same. The
-build then needs libclang and a C++20 compiler; see
-:doc:`../getting-started/installation`.
+build then needs libclang; see :doc:`../getting-started/installation`.
