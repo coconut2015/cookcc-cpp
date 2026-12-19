@@ -1,0 +1,27 @@
+{# The text of the named groups. #}
+public:
+    /**
+     * The text of a named group of the current token.
+     */
+    std::string_view yyText (std::string_view name) const
+    {
+        switch (_yyGroupCase)
+        {
+## for c in lexer.groupCases
+            case {{ c.value }}:
+##   for group in c.groups
+                if (name == {{ group.name }})
+                {
+                    return yyGroupText ({{ group.start }},
+                                        {{ group.end }});
+                }
+##   endfor
+                break;
+## endfor
+            default:
+                break;
+        }
+        throw std::invalid_argument ("The matched pattern has no group named " + std::string (name) + ".");
+    }
+
+private:

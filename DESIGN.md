@@ -547,6 +547,10 @@ Either way, a JDK is needed to run the CookCC jar, as for C#, where the tool fin
 `JAVA_HOME`. Proposal: the tool in C++ on libclang (open question 11), route 2 later. Decided: C++17 on
 libclang's C API, see [PLAN.md](PLAN.md) section 2.
 
+The generated code is written with [inja](https://github.com/pantor/inja) templates, as CookCC's Java
+code is with FreeMarker. They are in `src/codegen/templates/` and are built into the tool, so it has
+no files to find when it runs. `src/codegen/header.cpp` only works out their data.
+
 ### Build integration
 
 A CMake function, for example

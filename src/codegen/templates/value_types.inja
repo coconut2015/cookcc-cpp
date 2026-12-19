@@ -1,0 +1,60 @@
+{# The types of the values, defined after the class, since they can be nested in the grammar class. #}
+
+// the types the actions return, from the actions themselves, since their
+// names can be nested in Derived or come after this header
+template <class Derived>
+struct {{ base }}<Derived>::YYTypes
+{
+    template <class T>
+    using yyBare = std::remove_cv_t<std::remove_reference_t<T>>;
+
+## if hasParser
+    // the result of the overload with these parameters
+    template <class... Params>
+    struct yySignature
+    {
+        template <class Class, class Result>
+        static Result result (Result (Class::*) (Params...));
+        template <class Class, class Result>
+        static Result result (Result (Class::*) (Params...) const);
+        template <class Result>
+        static Result result (Result (*) (Params...));
+    };
+
+## endif
+## for type in types
+    using {{ type.name }} = {{ type.code }};
+## endfor
+    using variant = std::variant<{{ variant }}>;
+};
+
+template <class Derived>
+struct {{ base }}<Derived>::YYValue : YYTypes::variant
+{
+    bool empty () const { return this->index () == 0; }
+};
+## if hasParser
+
+template <class Derived>
+struct {{ base }}<Derived>::YYCaptured
+{
+    int token;
+    YYValue value;
+};
+
+template <class Derived>
+struct {{ base }}<Derived>::YYSymbol
+{
+    YYSymbol (int t, int s) : token (t), state (s) {}
+    YYSymbol (int t, int s, YYValue&& v) : token (t), state (s), value (std::move (v)) {}
+    YYSymbol (YYSymbol&&) = default;
+    YYSymbol& operator= (YYSymbol&&) = default;
+
+    // negative for a nonterminal: the rule that made it
+    int token;
+    int state;
+    unsigned long serial = 0;
+    YYValue value;
+    std::vector<YYCaptured> captured;
+};
+## endif

@@ -1,0 +1,105 @@
+{# The members of the lexer, with the data of the grammar in lexer. #}
+## if length (lexer.states) > 0
+public:
+    // lexer states
+## for state in lexer.states
+    static constexpr int {{ state.name }} = {{ state.value }};
+## endfor
+
+## endif
+private:
+    static constexpr bool yy_backup = {{ lexer.backup }};
+    static constexpr bool yy_bol = {{ lexer.bol }};
+    static constexpr bool yy_bolStates = {{ lexer.bolStates }};
+    static constexpr bool yy_lineMode = {{ lexer.lineMode }};
+    static constexpr bool yy_yywrap = {{ lexer.yywrap }};
+    static constexpr bool yy_groups = {{ lexer.hasGroups }};
+    static constexpr bool yy_trailSplits = {{ lexer.trailSplits }};
+    // the symbol of the end of input
+    static constexpr int yy_eof = {{ lexer.eof }};
+    static constexpr int yy_states = {{ lexer.stateCount }};
+    // the numbers of the states are multiples of this
+    static constexpr int yy_row = {{ lexer.row }};
+
+## if not hasParser
+    void yyResetParser () {}
+## endif
+## if hasTokenEnum
+## include "token_value"
+## endif
+## for a in lexer.columns
+## include "array"
+## endfor
+## if lexer.table != "compressed"
+    // a row for each state: its accept value, then the state on each symbol
+## endif
+## for a in lexer.arrays
+## include "array"
+## endfor
+
+    static int yyAccept (int state)
+    {
+## if lexer.table == "compressed"
+        return static_cast<int> (yy_accept[state]);
+## else
+        return static_cast<int> (yy_next[state]);
+## endif
+    }
+
+    // the DFA state after state on symbol, 0 if none (table {{ lexer.table }})
+    static int yyNext (int state, int symbol)
+    {
+## if lexer.table == "full"
+        return static_cast<int> (yy_next[state + 1 + symbol]);
+## else if lexer.table == "ecs"
+        return static_cast<int> (yy_next[state + yy_ecs[symbol]]);
+## else
+        int c = yy_ecs[symbol];
+##   if lexer.hasDefault
+        while (yy_check[c + yy_base[state]] != state)
+        {
+            state = yy_default[state];
+            if (state >= yy_states)
+            {
+##     if lexer.hasMeta
+                c = yy_meta[c];
+##     else
+                c = 0;
+##     endif
+            }
+        }
+        return yy_next[c + yy_base[state]];
+##   else
+        return yy_check[c + yy_base[state]] == state ? yy_next[c + yy_base[state]] : 0;
+##   endif
+## endif
+    }
+
+    // runs the action of a case; true if it returns a token
+    bool yyAction (int yycase, int& yytoken)
+    {
+        switch (yycase)
+        {
+## for c in lexer.cases
+## include "lexer_case"
+## endfor
+            default:
+                (void)yytoken;
+                throw std::logic_error ("internal error in the lexer of {{ class }}");
+        }
+    }
+
+## if hasValue
+## include "value"
+## endif
+## if lexer.hasGroups
+## include "lexer_groups"
+## endif
+
+## include "lexer_runtime"
+## if length (lexer.data) > 0
+
+## for a in lexer.data
+## include "array"
+## endfor
+## endif

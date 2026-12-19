@@ -1,27 +1,7 @@
-/*
- * Copyright (c) 2026, Heng Yuan
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-#include "codegen/runtime.hpp"
-
-// The parts of the generated lexer that do not depend on the grammar. They go inside the
-// generated class template, after the tables and the yy_ constants the header writer emits, so
-// that if constexpr leaves out what a lexer does not use. This follows CookCC's Java template
-// (templates/java/class.ftl) without the end-of-buffer marker (-eob off) and without positions.
-namespace cookcc::codegen
-{
-    const char* const LEXER_RUNTIME = R"cookcc(
+{# The part of the generated lexer that does not depend on the grammar. It comes after the tables and
+   the yy_ constants, so that if constexpr leaves out what a lexer does not use. This follows
+   CookCC's Java template (templates/java/class.ftl) without the end-of-buffer marker (-eob off)
+   and without positions. #}
 public:
     /**
      * Reads from a stream. The stream must stay alive while the lexer reads it. The lexer reads
@@ -344,8 +324,7 @@ public:
             {
                 _yyTokenUnchecked = true;
             }
-)cookcc"
-                                      R"cookcc(
+
             int token = 0;
             if (yyAction (yyAccept (state), token))
             {
@@ -544,8 +523,7 @@ private:
         }
         return readSize >= 0;
     }
-)cookcc"
-                                      R"cookcc(
+
     // finds the first character in ranges (the first and the last character of each range), or
     // the end of the token
     std::size_t yyGroupScan (std::size_t pos, const unsigned char* ranges, std::size_t count) const
@@ -654,5 +632,3 @@ private:
     bool _yyTokenUnchecked = false;
     // whether the last token ended with a '\n' in a buffer that is now gone
     bool _yyNewLineSaved = false;
-)cookcc";
-}

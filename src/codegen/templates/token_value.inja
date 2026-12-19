@@ -1,0 +1,20 @@
+{# The numbers of the tokens of the grammar's enum. #}
+public:
+    /**
+     * CookCC's number of a token of {{ tokenEnum }}, as yyLex () returns it. A template, since
+     * Derived is not complete here.
+     */
+    template <class Token>
+    static constexpr int yyTokenValue (Token token)
+    {
+        static_assert (std::is_same_v<Token, typename Derived::{{ tokenEnumName }}>, "a token of {{ tokenEnum }}");
+## for token in tokens
+        if (token == Derived::{{ tokenEnumName }}::{{ token.name }})
+        {
+            return {{ token.value }};
+        }
+## endfor
+        return -1;
+    }
+
+private:

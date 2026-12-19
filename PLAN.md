@@ -38,6 +38,7 @@ Decided by the owner, 2026-12-17.
 | 7 | Separate lexer and parser classes (D13 q5) | Later. First version: one class has both, or only one. |
 | 8 | Unit test library | **doctest**, one header vendored under `third_party/`, so the build needs nothing else. |
 | 9 | How the tool finds CookCC | `--cookcc <jar>`, else the `COOKCC_JAR` environment variable, else next to the tool; Java from `JAVA_HOME`, else `java` on the PATH. `cookcc_generate` takes a `COOKCC_JAR` CMake cache variable and passes it as `--cookcc`. |
+| 10 | Generated code | **inja** templates (`src/codegen/templates/`), built into the tool. inja and nlohmann/json, which it needs, are vendored under `third_party/`. Decided by the owner, 2026-12-19. |
 
 ## 3. Scope of the first version (0.1)
 
@@ -80,7 +81,7 @@ tests/
     unit/                        doctest: tag parser, model, xcc writer, xtx reader
     grammar/                     golden tests: C++ grammar -> expected .xcc and messages
     run/                         end to end: generate, compile with clang and gcc, run on inputs
-third_party/doctest/doctest.h
+third_party/                     doctest, inja, nlohmann/json: one header each
 cmake/CookCC.cmake               cookcc_generate ()
 ```
 
@@ -225,9 +226,9 @@ Done 2026-12-18; the pre-multiplied table layout came on 2026-12-19:
 
 - `cookcc-cpp` writes the header named by the `output` option, or `-o <file>`, and adds its
   `#include` to the grammar file (`tests/output/`). The parts that do not depend on the grammar
-  (`src/codegen/lexer_runtime.cpp`) follow CookCC's Java template and use `if constexpr` on the
-  lexer's features. The tool emits the tables, with each element type picked from the array's
-  `max`, plus `yyNext ()` for the table format and a `yyAction ()` switch that calls the actions.
+  (`src/codegen/templates/lexer_runtime.inja`) follow CookCC's Java template and use
+  `if constexpr` on the lexer's features. The tool emits the tables, with each element type picked
+  from the array's `max`, plus `yyNext ()` for the table format and a `yyAction ()` switch that calls the actions.
 - CookCC runs with `-eob off`: the end-of-buffer marker is for later (section 3).
 - An action that returns the token enum is turned into CookCC's number by the generated
   `yyTokenValue ()`. `yyLex ()` returns CookCC's numbers, as the Java lexer does. The value of a
@@ -274,8 +275,8 @@ parameter of type `ASTNode` also takes a list.
 
 Done 2026-12-18:
 
-- `src/codegen/parser_runtime.cpp` is the driver, after CookCC's Java template. The tool emits the
-  tables, the two lookups (`yyParserAction ()`, `yyParserGoto ()`) and a `yyReduce ()` switch.
+- `src/codegen/templates/parser_runtime.inja` is the driver, after CookCC's Java template. The
+  tool emits the tables, the two lookups (`yyParserAction ()`, `yyParserGoto ()`) and a `yyReduce ()` switch.
 - `src/codegen/value_types.cpp` finds the types each symbol can have, through the internal rules, and
   checks every parameter against them. The types match exactly: an `int` does not go to a `long`. A
   parameter of type `YYValue` takes any value. The generated code names the types through `decltype`

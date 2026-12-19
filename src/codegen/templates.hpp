@@ -15,20 +15,19 @@
  */
 #pragma once
 
+#include <nlohmann/json.hpp>
+#include <string>
+
 namespace cookcc::codegen
 {
-    /**
-     * The members of the generated lexer that do not depend on the grammar, as C++ text that
-     * goes inside the generated class template.
-     */
-    extern const char* const LEXER_RUNTIME;
-
-    /** The same for the parser. */
-    extern const char* const PARSER_RUNTIME;
+    using nlohmann::json;
 
     /**
-     * The types of the parser that hold values, defined after the class template, since the
-     * types of the values can be nested in the grammar class. BASE stands for its name.
+     * Fills in one of the templates in src/codegen/templates, which are built into the tool.
+     *
+     * @param   name    the file name without .inja.
+     * @throws  std::runtime_error if the template is wrong or names data that is missing, which is
+     *          a bug in the tool.
      */
-    extern const char* const PARSER_TYPES;
+    std::string render (const std::string& name, const json& data);
 }

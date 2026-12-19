@@ -1,0 +1,7 @@
+{# A table, a. #}
+    static constexpr {{ a.type }} {{ a.name }}[] = {
+{{ a.values }}
+    };
+## if a.columns > 0
+    static constexpr int {{ a.name }}Columns = {{ a.columns }};
+## endif
