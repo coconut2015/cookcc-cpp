@@ -82,6 +82,7 @@ cookcc-cpp is licensed under the `Apache License 2.0
    reference/tags
    reference/members
    reference/table-formats
+   reference/performance
    reference/troubleshooting
 
 .. toctree::

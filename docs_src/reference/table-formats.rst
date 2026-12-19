@@ -23,8 +23,7 @@ Lexer
      - One column for each character. Little or no faster than ``ecs``, and much
        larger.
 
-For an SQL lexer with 218 keywords, on 32 MB of text, compiled with clang 22 and
-``-O2``:
+For an SQL lexer with 218 keywords, compiled with clang 22 and ``-O2``:
 
 .. list-table::
    :header-rows: 1
@@ -35,21 +34,20 @@ For an SQL lexer with 218 keywords, on 32 MB of text, compiled with clang 22 and
      - SQL
      - Code and tables
    * - ``compressed``
-     - 178 ms
-     - 181 ms
-     - 19 KB
+     - 184 MB/s
+     - 179 MB/s
+     - 16 KB
    * - ``ecs``
-     - 116 ms
-     - 117 ms
-     - 90 KB
+     - 267 MB/s
+     - 262 MB/s
+     - 85 KB
    * - ``full``
-     - 110 ms
-     - 113 ms
-     - 937 KB
+     - 275 MB/s
+     - 265 MB/s
+     - 913 KB
 
-If the speed of the lexer matters, use ``ecs``. The numbers are from
-:source:`tests/benchmark <tests/benchmark/README.md>`, which also says how to
-repeat them.
+If the speed of the lexer matters, use ``ecs``. :doc:`performance` has more numbers,
+also for other lexer generators.
 
 Many keywords make the tables large. Matching names with one pattern, and looking
 the keywords up in the action, keeps them small.
