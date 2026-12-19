@@ -219,6 +219,10 @@ elseif (CASE STREQUAL "output")
 const char* s = \"\\\" /* // \";
 class [[cookcc::option (base = B, /* \"old\" */ output = \"b.hpp\")]] A {}; // */"
                "${WORK}/b.hpp")
+    output_of ("class [[cookcc:: /* a */ option ( // b
+    output /**/ = /* \"old\" */ \"gen/b.hpp\" // c
+    )]] A {};"
+               "${WORK}/gen/b.hpp")
 
 elseif (CASE STREQUAL "no_output")
     file (COPY "${SOURCE}/examples/calculator" DESTINATION "${WORK}")
