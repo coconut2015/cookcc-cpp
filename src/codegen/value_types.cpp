@@ -187,11 +187,16 @@ namespace cookcc::codegen
         bool
         isStringView (const model::Type& type)
         {
-            // an inline namespace of the standard library can be in between
-            const std::string NAME = "::basic_string_view";
+            // libc++ calls basic_string_view<char> std::string_view; an inline namespace can be in
+            // between
             std::string name = type.canonical.substr (0, type.canonical.find ('<'));
-            return name.rfind ("std::", 0) == 0 && name.size () >= NAME.size () &&
-                   name.compare (name.size () - NAME.size (), NAME.size (), NAME) == 0;
+            std::size_t colons = name.rfind ("::");
+            if (colons == std::string::npos || name.rfind ("std::", 0) != 0)
+            {
+                return false;
+            }
+            std::string last = name.substr (colons + 2);
+            return last == "basic_string_view" || last == "string_view";
         }
 
         bool

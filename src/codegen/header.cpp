@@ -763,16 +763,26 @@ namespace cookcc::codegen
             }
             m_out += "    };\n\n";
             m_out += "    static const char* yyReadableName (int token)\n    {\n";
-            m_out += "        switch (token)\n        {\n";
+            std::string cases;
             for (const xtx::Token& t : m_xtx.tokens)
             {
                 if (!t.readable.empty ())
                 {
-                    m_out += "            case " + std::to_string (t.value) +
+                    cases += "            case " + std::to_string (t.value) +
                              ":\n                return " + stringLiteral (t.readable) + ";\n";
                 }
             }
-            m_out += "            default:\n                return nullptr;\n        }\n    }\n\n";
+            if (cases.empty ())
+            {
+                // MSVC warns about a switch without a case
+                m_out += "        (void)token;\n        return nullptr;\n    }\n\n";
+            }
+            else
+            {
+                m_out += "        switch (token)\n        {\n" + cases +
+                         "            default:\n                return nullptr;\n        }\n"
+                         "    }\n\n";
+            }
             writeParserNext (parser);
             writeReduce (parser);
             m_out += PARSER_RUNTIME;

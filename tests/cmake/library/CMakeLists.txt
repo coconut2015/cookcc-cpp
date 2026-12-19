@@ -17,3 +17,4 @@ target_include_directories (words PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/gen")
 
 add_executable (app app.cpp)
 target_link_libraries (app PRIVATE words)
+target_compile_features (app PRIVATE cxx_std_17)

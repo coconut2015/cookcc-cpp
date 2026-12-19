@@ -344,7 +344,7 @@ public:
                 _yyTokenUnchecked = true;
             }
 )cookcc"
-                                     R"cookcc(
+                                      R"cookcc(
             int token = 0;
             if (yyAction (static_cast<int> (yy_accept[state]), token))
             {
