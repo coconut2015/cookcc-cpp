@@ -18,12 +18,14 @@
 #include "reader/libclang.hpp"
 #include "tags/args.hpp"
 #include "tags/tag.hpp"
+#include "version.hpp"
 
 #include <clang-c/Index.h>
 
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <set>
 #include <utility>
 
@@ -1477,6 +1479,13 @@ namespace cookcc::reader
             args.push_back ("-std=c++17");
         }
 #ifdef __APPLE__
+        std::error_code ec;
+        if (std::find (userArgs.begin (), userArgs.end (), "-resource-dir") == userArgs.end () &&
+            *CLANG_RESOURCE_DIR && std::filesystem::is_directory (CLANG_RESOURCE_DIR, ec))
+        {
+            args.push_back ("-resource-dir");
+            args.push_back (CLANG_RESOURCE_DIR);
+        }
         // the compiler driver of Xcode finds the SDK by itself, but libclang does not
         if (std::find (userArgs.begin (), userArgs.end (), "-isysroot") == userArgs.end () &&
             !std::getenv ("SDKROOT"))

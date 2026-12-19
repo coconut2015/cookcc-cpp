@@ -186,6 +186,12 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure -j "$(sysctl -n hw.ncpu)"
 
+      - name: Show how libclang looks for headers
+        if: failure()
+        run: |
+          ls -d "$(brew --prefix llvm@$LLVM_VERSION)"/lib/clang/*/include
+          build/cookcc-cpp --dump-model tests/grammar/types.hpp -- -v 2>&1 | head -60
+
   # the same on Windows, without the golden tests, whose messages have Unix paths
   windows:
     name: Build and test (${{ matrix.cxx }})

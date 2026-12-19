@@ -40,6 +40,16 @@ if (NOT LIBCLANG_INCLUDE_DIR OR NOT LIBCLANG_LIBRARY)
 endif ()
 message (STATUS "libclang: ${LIBCLANG_LIBRARY}")
 
+# the compiler's own headers, such as stdarg.h; the libclang of Homebrew does not find them
+get_filename_component (_libclang_dir "${LIBCLANG_LIBRARY}" DIRECTORY)
+file (GLOB _clang_headers "${_libclang_dir}/clang/*/include/stdarg.h")
+set (CLANG_RESOURCE_DIR "")
+if (_clang_headers)
+    list (GET _clang_headers 0 _clang_header)
+    get_filename_component (CLANG_RESOURCE_DIR "${_clang_header}/../.." ABSOLUTE)
+endif ()
+message (STATUS "clang headers: ${CLANG_RESOURCE_DIR}")
+
 add_library (libclang UNKNOWN IMPORTED)
 set_target_properties (libclang PROPERTIES
     IMPORTED_LOCATION "${LIBCLANG_LIBRARY}"

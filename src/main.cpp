@@ -414,6 +414,10 @@ main (int argc, char** argv)
                 {
                     found = true;
                     unsaved.emplace_back (name, stub);
+#ifdef _WIN32
+                    // the name that clang makes for a directory of -I
+                    unsaved.emplace_back (dir + "\\" + include.path, stub);
+#endif
                 }
             }
         }
