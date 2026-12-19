@@ -7,7 +7,7 @@ Requirements
 To build the tool:
 
 - CMake 3.20 or later
-- A C++20 compiler
+- A C++17 compiler
 - libclang 22 with its headers
 
 To generate code:
@@ -18,9 +18,6 @@ To generate code:
 To compile the generated header:
 
 - A C++17 compiler. GCC, Clang, Apple Clang, MSVC and clang-cl are tested.
-
-C++20 is only the standard that the tool itself is built with. Your grammar
-classes and the generated header need C++17, so your project can stay on it.
 
 Getting libclang
 ----------------

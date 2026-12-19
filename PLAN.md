@@ -29,7 +29,7 @@ Decided by the owner, 2026-12-17.
 
 | # | Question (DESIGN.md) | Decision |
 |---|---|---|
-| 1 | Tool language (D13 q11) | **C++20 on libclang's C API**, built with CMake. C++ contributors, no JNI, and the C API is stable across LLVM versions. |
+| 1 | Tool language (D13 q11) | **C++17 on libclang's C API** (C++20 until 2026-12-19, but nothing used it), built with CMake. C++ contributors, no JNI, and the C API is stable across LLVM versions. |
 | 2 | Lowest Clang for the tool (D13 q6) | **libclang 22 only for now**: built and tested with LLVM 22. The tool parses with its own libclang, so new syntax needs a new enough one. A lower minimum can come later if users ask, with a CI job for it. |
 | 3 | C++ standard of the generated code | **C++17** (`std::variant`, `std::string_view`, `if constexpr`), so users need not move to C++20 to use it. |
 | 4 | Value type (D13 q3) | **`std::variant`** of the types the actions return and take (with `const` and references removed), with typed `std::get`. A user-supplied value type can come later. |

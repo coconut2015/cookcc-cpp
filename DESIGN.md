@@ -541,7 +541,7 @@ The tool runs only when generating; the generated code needs nothing.
 | **C++26 route 2** (section 7) | No libclang at all | C++26 reflection only; two-step build |
 
 Either way, a JDK is needed to run the CookCC jar, as for C#, where the tool finds it through
-`JAVA_HOME`. Proposal: the tool in C++ on libclang (open question 11), route 2 later. Decided: C++20 on
+`JAVA_HOME`. Proposal: the tool in C++ on libclang (open question 11), route 2 later. Decided: C++17 on
 libclang's C API, see [PLAN.md](PLAN.md) section 2.
 
 ### Build integration
@@ -608,7 +608,7 @@ decisions. Question 1 was answered by the M0 spikes and decided on 2026-12-18.
    vocabulary across languages? **Decided:** snake_case.
 9. With UTF-8 input, do `yyLength ()`, `yyLess (n)` and columns count bytes or characters?
 10. UTF-16 input: convert to UTF-8 in the input layer, or leave it to the user?
-11. Tool language: C++ on libclang (proposed) or Java on the Bytedeco presets? **Decided:** C++20 on
+11. Tool language: C++ on libclang (proposed) or Java on the Bytedeco presets? **Decided:** C++17 on
     libclang's C API.
 
 ## Sources

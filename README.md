@@ -70,9 +70,8 @@ The [user guide](https://coconut2015.github.io/cookcc-cpp/) covers writing
 
 ## Building
 
-The tool needs CMake 3.20+, a C++20 compiler and libclang 22 (on Debian and Ubuntu,
+The tool needs CMake 3.20+, a C++17 compiler and libclang 22 (on Debian and Ubuntu,
 `libclang-22-dev` from [apt.llvm.org](https://apt.llvm.org)). Running CookCC also needs Java 8+.
-C++20 is only for building the tool: grammar classes and generated headers need C++17.
 
 ```sh
 cmake -S . -B build -G Ninja -DLIBCLANG_ROOT=/usr/lib/llvm-22
