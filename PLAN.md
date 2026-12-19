@@ -2,8 +2,9 @@
 
 Status: decisions made (section 2), M0 done ([SPIKES.md](SPIKES.md)), M1 done (CI green), M2 done
 (`--dump-model`, golden tests in `tests/grammar/`), M3 done (`--dump-xcc`, `--dump-xtx`, golden
-tests in `tests/xtx/`), M4 done (the lexer, tests in `tests/lexer/`) and M5 done
-(the parser, tests in `tests/parser/`), 2026-12-18; M6 is next.
+tests in `tests/xtx/`), M4 done (the lexer, tests in `tests/lexer/`), M5 done
+(the parser, tests in `tests/parser/`) and M6 done (CMake, the example, macOS and Windows),
+2026-12-18. Before 0.1: the pre-multiplied table layout with the benchmarks.
 [DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
 how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
@@ -289,7 +290,7 @@ Done 2026-12-18:
 
 Done when: the example builds on all three platforms in CI, and the owner says to tag 0.1.
 
-Written 2026-12-18, not yet run on macOS and Windows:
+Done 2026-12-18 except the 0.1 tag; CI builds the example on Linux, macOS and Windows:
 
 - `cookcc_generate ()` in `cmake/CookCC.cmake`, for `find_package` after an install and for
   `add_subdirectory` and `FetchContent`. `OUTPUT` is needed, since CMake has to know the file when it
