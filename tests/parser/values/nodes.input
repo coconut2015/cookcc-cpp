@@ -3,3 +3,7 @@ a: c c c;
 b: ;
 b: c c;
 c: b b;
+a (b b b);
+a <b c>;
+a c;
+a ;

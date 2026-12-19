@@ -1,5 +1,5 @@
 // Parameters of the types ASTNode and ASTListNode: a list is also an ASTNode, and a symbol can be
-// either.
+// either. Actions can also make a value of a node.
 #include "nodes_parser.hpp"
 
 #include <iostream>
@@ -15,7 +15,7 @@ public:
     [[cookcc::lex ("c", token = C)]]
     std::string letter () { return std::string (yyText ()); }
 
-    [[cookcc::lex ("[:;]")]]
+    [[cookcc::lex (R"([:;()<>])")]]
     int punctuation () { return yyText ()[0]; }
 
     [[cookcc::lex (R"([ \t\r\n]+)")]]
@@ -39,7 +39,33 @@ public:
     [[cookcc::rule (line, "C ':' B+ ';'", args = 3)]]
     void listAsNode (ASTNode node) { print ("list as node", node); }
 
+    // values made from a list, a node and any value
+    [[cookcc::rule (line, "A joined ';'", args = 2)]]
+    void joined (const std::string& text) { std::cout << "joined: " << text << "\n"; }
+
+    [[cookcc::rule (joined, "'(' B+ ')'", args = 2)]]
+    std::string joinList (const ASTListNode& node) { return "list " + join (node); }
+
+    [[cookcc::rule (joined, "'<' (B C) '>'", args = 2)]]
+    std::string joinNode (ASTNode&& node) { return "node " + join (node); }
+
+    [[cookcc::rule (joined, "C?", args = 1)]]
+    std::string joinAny (const YYValue& value)
+    {
+        return value.empty () ? "nothing" : "any " + std::get<std::string> (value);
+    }
+
 private:
+    static std::string join (const ASTNode& node)
+    {
+        std::string r;
+        for (const YYValue& value : node)
+        {
+            r += std::get<std::string> (value);
+        }
+        return r;
+    }
+
     static void print (const char* what, const ASTNode& node)
     {
         std::cout << what << ":";
