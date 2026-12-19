@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_pattern_unknown_escape.hpp:7:23: error: pattern: ab\p+, Unsupported escape sequence \p.
+1 error.

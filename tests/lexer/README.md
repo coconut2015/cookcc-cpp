@@ -24,6 +24,9 @@ checked by hand.
 needs `std::uint32_t` entries, and the test checks that it does. Its output comes from a separate
 longest match with Python's regular expressions.
 
+`escape/classes` has three rules that CookCC's does not, for `$`, `#` and `@`. They match the last two
+lines of its input, and the last seven lines of its output were checked by hand.
+
 CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with a `main ()` that
 prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,
 built from cookcc a27317b with `-class Lexer`.
