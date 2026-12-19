@@ -50,11 +50,12 @@ set (COOKCC_JAR "${_cookcc_jar}" CACHE FILEPATH "The CookCC jar (1.0.0 or newer)
 # cookcc:".
 function (_cookcc_output grammar result)
     file (READ "${grammar}" text)
-    # leave out the comments, but not what looks like one in a string
+    # Leave out the comments, but not what looks like one in a string. Each leaves its first '/', which
+    # counts as a space below: in CMake 3.20, \1 has to be a group that always matches.
     string (REGEX REPLACE
-            "(\"[^\"\\\n]*(\\\\.[^\"\\\n]*)*\")|//[^\n]*|/\\*[^*]*\\*+([^/*][^*]*\\*+)*/" "\\1"
+            "(\"[^\"\\\n]*(\\\\.[^\"\\\n]*)*\"|/)(/[^\n]*|\\*[^*]*\\*+([^/*][^*]*\\*+)*/)?" "\\1"
             text "${text}")
-    set (space "[ \t\r\n]*")
+    set (space "[ \t\r\n/]*")
     string (REGEX MATCH
             "cookcc${space}::?${space}option${space}\\(([^\"()]|\"[^\"]*\")*output${space}=${space}\"([^\"]+)\""
             found "${text}")
