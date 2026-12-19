@@ -20,6 +20,10 @@ buffers of 1 and 3 chars and from memory (`lexer.<name>.buf1`, `.buf3`, `.mem`).
 `std::string_view` values, which only a grammar without a parser can have. Their outputs were
 checked by hand.
 
+`manystates/` is not from CookCC either. Its DFA has more than 255 states, so that the `full` table
+needs `std::uint32_t` entries, and the test checks that it does. Its output comes from a separate
+longest match with Python's regular expressions.
+
 CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with a `main ()` that
 prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,
 built from cookcc a27317b with `-class Lexer`.

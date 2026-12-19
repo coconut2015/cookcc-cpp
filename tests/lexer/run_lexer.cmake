@@ -18,9 +18,10 @@
 #
 #   cmake -DTOOL=<cookcc-cpp> -DJAR=<jar> -DCXX=<compiler> [-DCXXFLAGS=<flags>] -DDIR=<dir>
 #         -DNAME=<name> -DCLASS=<class> -DINPUT=<input> -DTABLE=<table> -DWORK=<dir>
-#         [-DARGS=<buffer size> [mem]] -P run_lexer.cmake
+#         [-DARGS=<buffer size> [mem]] [-DCONTAINS=<text>] -P run_lexer.cmake
 #
 # ARGS go to driver.cpp after the input: a buffer size, and "mem" to read from memory.
+# CONTAINS is text that the generated header must have.
 
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
@@ -33,6 +34,13 @@ execute_process (
     ERROR_VARIABLE err)
 if (NOT exit_code EQUAL 0)
     message (FATAL_ERROR "cookcc-cpp failed (${exit_code}):\n${out}${err}")
+endif ()
+if (CONTAINS)
+    file (READ "${WORK}/${NAME}_lexer.hpp" header)
+    string (FIND "${header}" "${CONTAINS}" found)
+    if (found EQUAL -1)
+        message (FATAL_ERROR "the generated header has no '${CONTAINS}'")
+    endif ()
 endif ()
 
 # The tags are unknown attributes to the compiler; DESIGN.md section 6. Everything else, the

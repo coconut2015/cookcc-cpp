@@ -67,6 +67,7 @@ if (COOKCC_JAR)
     set (lexer_tests
         "api api Api test.input"
         "api view View test.input"
+        "manystates manystates ManyStates test.input"
         "c c CLexer test.input"
         "trail trail1 Trail1 test.input"
         "trail trail2 Trail2 test.input"
@@ -96,12 +97,18 @@ if (COOKCC_JAR)
         list (GET entry 2 class)
         list (GET entry 3 input)
         foreach (table full ecs compressed)
+            set (contains "")
+            if (name STREQUAL "manystates" AND table STREQUAL "full")
+                # what this grammar is for: more than 65535 entries
+                set (contains "std::uint32_t yy_next[]")
+            endif ()
             add_test (NAME lexer.${name}.${table}
                       COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
                               -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER} "-DMSVC=${MSVC}"
                               "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
                               -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/lexer/${dir} -DNAME=${name}
                               -DCLASS=${class} -DINPUT=${input} -DTABLE=${table}
+                              "-DCONTAINS=${contains}"
                               -DWORK=${CMAKE_CURRENT_BINARY_DIR}/lexer/${name}.${table}
                               -P ${CMAKE_CURRENT_SOURCE_DIR}/lexer/run_lexer.cmake)
         endforeach ()

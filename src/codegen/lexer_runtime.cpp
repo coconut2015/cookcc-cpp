@@ -146,7 +146,8 @@ public:
     }
 
     /**
-     * Switches to a lexer state, such as INITIAL.
+     * Switches to a lexer state, such as INITIAL. Use the constants: their values depend on the
+     * table format.
      */
     void begin (int baseState)
     {
@@ -258,7 +259,7 @@ public:
                 _yyIsNextBOL = false;
                 if (yy_bolStates && _yyBOL)
                 {
-                    ++state;
+                    state += yy_row;
                 }
             }
 
@@ -289,7 +290,7 @@ public:
                     ++matchedLength;
                     if constexpr (yy_backup)
                     {
-                        if (yy_accept[state] > 0)
+                        if (yyAccept (state) > 0)
                         {
                             backupState = state;
                             backupLength = matchedLength;
@@ -346,7 +347,7 @@ public:
 )cookcc"
                                       R"cookcc(
             int token = 0;
-            if (yyAction (static_cast<int> (yy_accept[state]), token))
+            if (yyAction (yyAccept (state), token))
             {
                 return token;
             }
