@@ -19,6 +19,7 @@
 #
 # example       installs the tool, builds examples/calculator with it, and changes its grammar
 # library       cookcc_generate () for a library: its include directories, macros and standard
+# operators     a grammar whose generated header needs cookcc/ast.hpp, from the installed tool
 # makefiles     a Makefile generator: the header is generated again when it is deleted or when the
 #               flags change
 # duplicate     two targets with the same OUTPUT
@@ -108,6 +109,28 @@ elseif (CASE STREQUAL "library")
     run ("" ${build})
     find_program (APP app PATHS "${WORK}/build" "${WORK}/build/Debug" NO_DEFAULT_PATH NO_CACHE)
     run ("^3 words\n$" "${APP}")
+
+elseif (CASE STREQUAL "operators")
+    file (COPY "${SOURCE}/tests/docs/lists.hpp" DESTINATION "${WORK}")
+    file (WRITE "${WORK}/main.cpp" "#include \"lists.hpp\"
+int main ()
+{
+    Lists lists;
+    lists.setInput (\"a: 1 2 3;\");
+    return lists.yyParse ();
+}
+")
+    file (WRITE "${WORK}/CMakeLists.txt" "cmake_minimum_required (VERSION 3.20)
+project (operators LANGUAGES CXX)
+set (CMAKE_CXX_STANDARD 17)
+find_package (cookcc-cpp REQUIRED)
+add_executable (app main.cpp)
+cookcc_generate (TARGET app GRAMMAR lists.hpp OUTPUT lists_parser.hpp)
+")
+    configure ("${WORK}")
+    run ("" ${build})
+    find_program (APP app PATHS "${WORK}/build" "${WORK}/build/Debug" NO_DEFAULT_PATH NO_CACHE)
+    run ("^a: 6\n$" "${APP}")
 
 elseif (CASE STREQUAL "makefiles")
     if (GENERATOR MATCHES "Makefiles")

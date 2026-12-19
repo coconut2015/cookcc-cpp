@@ -32,5 +32,5 @@ public:
     void skip () {}
 
     [[cookcc::rule (stmt, "A (B)*", args = 2)]]
-    void stmt (YYNode b) { std::cout << "statement: " << show (b) << "\n"; }
+    void stmt (ASTListNode b) { std::cout << "statement: " << show (b) << "\n"; }
 };

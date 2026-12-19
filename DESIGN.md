@@ -464,7 +464,10 @@ private:
 Points worth noting:
 
 - **Header-only, no runtime library**, matching the rule that generated Java code has no runtime
-  dependency. Tables are `static constexpr` arrays.
+  dependency. Tables are `static constexpr` arrays. As in Java, where the extended grammar needs
+  `cookcc-rt`, the classes of its values are not generated: `AST`, `ASTNode` and `ASTListNode` are in
+  `include/cookcc/ast.hpp`, as templates on the value type. The generated header includes it only if
+  the grammar has lists or groups (decided by the owner, 2026-12-19).
 - **Typed values.** Java passes values around as `Object` and casts. libclang gives the tool every
   action's exact return and parameter types, so it can build a `std::variant` of exactly the types
   used and emit typed `get<>` calls. A mismatch between what a rule produces and what a consumer

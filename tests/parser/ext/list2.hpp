@@ -29,7 +29,7 @@ public:
     void skip () {}
 
     [[cookcc::rule (stmt, "A ( B A )+")]]
-    void stmt (const std::string& a, YYNode b)
+    void stmt (const std::string& a, ASTNode b)
     {
         std::cout << "@1 = " << a << "\n";
         std::cout << "@2 = " << show (b) << "\n";

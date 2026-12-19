@@ -1,0 +1,5 @@
+either: a b, 2
+either: c c c, 3
+list:, empty
+list: c c, 2
+list as node: b b, 2

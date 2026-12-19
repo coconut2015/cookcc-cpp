@@ -20,7 +20,7 @@ public:
     [[cookcc::lex ("<<EOF>>", token = $)]]
     void eof ();
 
-    [[cookcc::rule (program, "a b c d e f g")]]
+    [[cookcc::rule (program, "a b c d e f g h")]]
     int program ();
 
     // another type
@@ -46,6 +46,10 @@ public:
     // a list
     [[cookcc::rule (f, "'f' NUMBER+", args = 2)]]
     void f (long value);
+
+    // a group is not a list
+    [[cookcc::rule (h, "'h' ( NUMBER NUMBER )", args = 2)]]
+    void h (ASTListNode value);
 
     // an action cannot return any value
     [[cookcc::rule (g, "'g'")]]

@@ -183,7 +183,8 @@ namespace cookcc::codegen
                    "\n"
                    "{\n"
                    "public:\n"
-                   "    struct YYNode\n    {\n    };\n"
+                   "    struct ASTNode\n    {\n    };\n"
+                   "    struct ASTListNode : ASTNode\n    {\n    };\n"
                    "    struct YYValue\n    {\n    };\n"
                    "    struct YYCaptured\n    {\n    };\n"
                    "    struct YYSymbol\n    {\n    };\n"
@@ -219,7 +220,7 @@ namespace cookcc::codegen
             void writeParser (const xtx::Parser& parser);
             void writeParserNext (const xtx::Parser& parser);
             void writeReduce (const xtx::Parser& parser);
-            void writeInternalRule (const xtx::Rule& r, const std::string& node);
+            void writeInternalRule (const xtx::Rule& r);
             void writeArray (const xtx::Array& a, const std::string& prefix);
             std::string argument (const model::Rule& rule, std::size_t param,
                                   const model::Type& type) const;
@@ -308,6 +309,16 @@ namespace cookcc::codegen
                 m_out += "#include <" + std::string (h) + ">\n";
             }
             m_out += "\n";
+            if (!m_values.find (m_g, m_xtx, m_xcc, m_xtx.parser ? &*m_xtx.parser : nullptr,
+                                m_diags))
+            {
+                return "";
+            }
+            if (m_values.hasNodes ())
+            {
+                m_out += "// a file of cookcc-cpp, in its directory include\n"
+                         "#include <cookcc/ast.hpp>\n\n";
+            }
             m_out += "/**\n"
                      " * The " +
                      std::string (!m_xtx.parser  ? "lexer"
@@ -321,11 +332,6 @@ namespace cookcc::codegen
                      " */\n";
             m_out += "template <class Derived>\n";
             m_out += "class " + base + "\n{\n";
-            if (!m_values.find (m_g, m_xtx, m_xcc, m_xtx.parser ? &*m_xtx.parser : nullptr,
-                                m_diags))
-            {
-                return "";
-            }
             if (m_xtx.lexer)
             {
                 writeLexer ();
@@ -716,7 +722,15 @@ namespace cookcc::codegen
             m_out += "    /**\n     * A value: a std::variant of std::monostate, for none, and the "
                      "types that the actions\n     * return. Use std::get, std::get_if and "
                      "std::visit on it.\n     */\n";
-            m_out += "    struct YYValue;\n\nprivate:\n";
+            m_out += "    struct YYValue;\n\n";
+            if (m_values.hasNodes ())
+            {
+                m_out += "    /** The values of a group, such as (A B). */\n"
+                         "    using ASTNode = cookcc::ASTNode<YYValue>;\n"
+                         "    /** The values of a list, A* or A+. */\n"
+                         "    using ASTListNode = cookcc::ASTListNode<YYValue>;\n\n";
+            }
+            m_out += "private:\n";
             m_out += "    std::unique_ptr<YYValue> _yyValue;\n\n";
             m_out += "    YYValue& yyValueRef ()\n    {\n";
             m_out += "        if (!_yyValue)\n        {\n";
@@ -931,7 +945,6 @@ namespace cookcc::codegen
         HeaderWriter::writeReduce (const xtx::Parser& parser)
         {
             const std::string in = "                ";
-            const std::string node = std::to_string (m_values.index (ValueTypes::NODE));
             m_out += "    // runs the action of a rule; true if it ends the parse\n";
             m_out += "    bool yyReduce (int yyrule, int& yyresult)\n    {\n";
             m_out += "        (void)yyresult;\n";
@@ -950,7 +963,7 @@ namespace cookcc::codegen
                         return;
                     }
                     m_out += start + commentText (r.lhs + " : " + r.terms) + "\n";
-                    writeInternalRule (r, node);
+                    writeInternalRule (r);
                     m_out += in + "return false;\n";
                     continue;
                 }
@@ -990,22 +1003,24 @@ namespace cookcc::codegen
          * the values that its Java template gives them.
          */
         void
-        HeaderWriter::writeInternalRule (const xtx::Rule& r, const std::string& node)
+        HeaderWriter::writeInternalRule (const xtx::Rule& r)
         {
             const std::string in = "                ";
             const std::string count = std::to_string (r.symbols.size ());
-            bool list = r.internal == "*" || r.internal == "+";
-            if (r.internal == "?" && r.symbols.empty ())
+            const char* key = ValueTypes::made (r);
+            if (!key)
             {
+                if (!r.symbols.empty ())
+                {
+                    m_out += in + "yyValueRef () = std::move (yyArgValue (1));\n";
+                }
                 return;
             }
-            if (list && !r.symbols.empty () && r.symbols[0] == r.symbol)
+            const std::string node =
+                std::string (key) + ", " + std::to_string (m_values.index (key));
+            if (key == ValueTypes::LIST && !r.symbols.empty () && r.symbols[0] == r.symbol)
             {
                 m_out += in + "this->template yyAppendNode<" + node + "> (" + count + ");\n";
-            }
-            else if ((r.internal == "?" || r.internal == "|") && r.symbols.size () == 1)
-            {
-                m_out += in + "yyValueRef () = std::move (yyArgValue (1));\n";
             }
             else
             {
@@ -1021,11 +1036,29 @@ namespace cookcc::codegen
                                 const model::Type& type) const
         {
             const std::string arg = std::to_string (rule.args[param]);
-            std::string value = type.kind == model::Type::Kind::AnyValue
-                                    ? "yyArgValue (" + arg + ")"
-                                    : "this->template yyArg<" +
-                                          std::to_string (m_values.index (ValueTypes::key (type))) +
-                                          "> (" + arg + ")";
+            std::string value;
+            if (type.kind == model::Type::Kind::AnyValue)
+            {
+                value = "yyArgValue (" + arg + ")";
+            }
+            else
+            {
+                std::size_t index = m_values.index (ValueTypes::key (type));
+                std::size_t list = m_values.index (ValueTypes::LIST);
+                if (type.kind != model::Type::Kind::Node || list == 0)
+                {
+                    value = "this->template yyArg<" + std::to_string (index) + "> (" + arg + ")";
+                }
+                else if (index == 0)
+                {
+                    value = "this->template yyArg<" + std::to_string (list) + "> (" + arg + ")";
+                }
+                else
+                {
+                    value = "this->template yyNodeArg<ASTNode, " + std::to_string (index) + ", " +
+                            std::to_string (list) + "> (" + arg + ")";
+                }
+            }
             // a value that goes to two parameters is copied
             int uses = 0;
             for (int a : rule.args)

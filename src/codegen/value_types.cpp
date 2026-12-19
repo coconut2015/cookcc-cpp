@@ -148,17 +148,17 @@ namespace cookcc::codegen
                     }
                     // the parse ends with an action that returns int: its symbol is never used
                 }
-                else if (r->internal == "?" && r->symbols.empty ())
+                else if (const char* node = ValueTypes::made (*r))
+                {
+                    add (node, node, {});
+                }
+                else if (r->symbols.empty ())
                 {
                     add ("", "", {});
                 }
-                else if ((r->internal == "?" || r->internal == "|") && r->symbols.size () == 1)
-                {
-                    collect (r->symbols[0], seen, out, order);
-                }
                 else
                 {
-                    add (ValueTypes::NODE, "YYNode", {});
+                    collect (r->symbols[0], seen, out, order);
                 }
             }
         }
@@ -233,7 +233,8 @@ namespace cookcc::codegen
                 bool match = false;
                 for (const Source& s : sources)
                 {
-                    if (s.key == want)
+                    // a list is a node
+                    if (s.key == want || (want == ValueTypes::NODE && s.key == ValueTypes::LIST))
                     {
                         match = true;
                     }
@@ -268,12 +269,37 @@ namespace cookcc::codegen
         }
     }
 
-    const char* const ValueTypes::NODE = "YYNode";
+    const char* const ValueTypes::NODE = "ASTNode";
+    const char* const ValueTypes::LIST = "ASTListNode";
+
+    const char*
+    ValueTypes::made (const xtx::Rule& rule)
+    {
+        if (rule.internal.empty ())
+        {
+            return nullptr;
+        }
+        if (rule.internal == "*" || rule.internal == "+")
+        {
+            return LIST;
+        }
+        bool empty = rule.internal == "?" && rule.symbols.empty ();
+        bool one = (rule.internal == "?" || rule.internal == "|") && rule.symbols.size () == 1;
+        return empty || one ? nullptr : NODE;
+    }
 
     std::string
     ValueTypes::key (const model::Type& type)
     {
-        return type.kind == model::Type::Kind::Node ? NODE : type.canonical;
+        switch (type.kind)
+        {
+            case model::Type::Kind::Node:
+                return NODE;
+            case model::Type::Kind::ListNode:
+                return LIST;
+            default:
+                return type.canonical;
+        }
     }
 
     std::size_t
@@ -388,10 +414,12 @@ namespace cookcc::codegen
 
         SymbolTypes types (g, xtx, xcc, *parser);
         std::vector<const model::Rule*> pending;
-        bool node = false;
         for (const xtx::Rule& r : parser->rules)
         {
-            node = node || !r.internal.empty ();
+            if (const char* node = ValueTypes::made (r))
+            {
+                add (node, node);
+            }
             if (const model::Rule* rule = ruleOf (g, xcc, r))
             {
                 ok = checkArguments (g, *rule, r, types, diags) && ok;
@@ -412,10 +440,6 @@ namespace cookcc::codegen
         {
             return false;
         }
-        if (node)
-        {
-            add (NODE, "YYNode");
-        }
 
         // An action's type is taken from the action, found by its parameters, whose types come
         // from other actions: each one after those it needs. A nonterminal that can be made at
@@ -434,15 +458,30 @@ namespace cookcc::codegen
                 bool known = true;
                 for (const model::Param& p : m.params)
                 {
-                    std::size_t i = index (key (p.type));
-                    bool any = p.type.kind == model::Type::Kind::AnyValue;
-                    known = known && (any || i != 0);
+                    std::string type;
+                    switch (p.type.kind)
+                    {
+                        case model::Type::Kind::AnyValue:
+                            type = "YYValue";
+                            break;
+                        case model::Type::Kind::Node:
+                        case model::Type::Kind::ListNode:
+                            type = key (p.type);
+                            break;
+                        default:
+                        {
+                            std::size_t i = index (key (p.type));
+                            known = known && i != 0;
+                            type = "yyType" + std::to_string (i);
+                            break;
+                        }
+                    }
                     params += params.empty () ? "" : ", ";
                     if (p.type.ref != model::Type::Ref::None && p.type.isConst)
                     {
                         params += "const ";
                     }
-                    params += any ? "YYValue" : "yyType" + std::to_string (i);
+                    params += type;
                     params += p.type.ref == model::Type::Ref::LValue   ? "&"
                               : p.type.ref == model::Type::Ref::RValue ? "&&"
                                                                        : "";

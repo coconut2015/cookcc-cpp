@@ -1127,10 +1127,15 @@ namespace cookcc::reader
             {
                 type.kind = model::Type::Kind::TokenEnum;
             }
-            else if (!m_basePrefix.empty () && type.canonical == m_basePrefix + "YYNode")
+            else if (!m_basePrefix.empty () && type.canonical == m_basePrefix + "ASTNode")
             {
                 type.kind = model::Type::Kind::Node;
-                type.spelling = "YYNode";
+                type.spelling = "ASTNode";
+            }
+            else if (!m_basePrefix.empty () && type.canonical == m_basePrefix + "ASTListNode")
+            {
+                type.kind = model::Type::Kind::ListNode;
+                type.spelling = "ASTListNode";
             }
             else if (!m_basePrefix.empty () && type.canonical == m_basePrefix + "YYValue")
             {

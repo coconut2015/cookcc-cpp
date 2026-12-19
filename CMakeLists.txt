@@ -121,6 +121,8 @@ set_target_properties (cookcc-cpp PROPERTIES INSTALL_RPATH_USE_LINK_PATH ON)
 install (TARGETS cookcc-cpp EXPORT cookcc-cpp RUNTIME DESTINATION bin)
 install (EXPORT cookcc-cpp NAMESPACE cookcc:: FILE cookcc-cppTargets.cmake
          DESTINATION lib/cmake/cookcc-cpp)
+# what the generated headers include for the operators of the extended grammar
+install (FILES include/cookcc/ast.hpp DESTINATION include/cookcc)
 write_basic_package_version_file ("${CMAKE_CURRENT_BINARY_DIR}/cookcc-cppConfigVersion.cmake"
                                   COMPATIBILITY SameMinorVersion)
 install (FILES cmake/cookcc-cppConfig.cmake cmake/CookCC.cmake

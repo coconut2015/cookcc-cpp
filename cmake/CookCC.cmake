@@ -30,9 +30,9 @@ TARGET    an executable or a library. The header is generated before it is compi
 GRAMMAR   the file with the grammar class. It has to #include the output itself: the build never
           changes it. It is generated again when this file changes.
 OUTPUT    the header to generate, relative to CMAKE_CURRENT_BINARY_DIR. Its directory is added to
-          the include directories of the target. It wins over the output option of the class. Only
-          one call can generate a file: when several targets use a grammar, put it in a library, such
-          as an INTERFACE one, that they link.
+          the include directories of the target, as is that of cookcc/ast.hpp. It wins over the output
+          option of the class. Only one call can generate a file: when several targets use a grammar,
+          put it in a library, such as an INTERFACE one, that they link.
 SOURCES   the sources that include the grammar. The compiler flag that turns off the warnings about
           the [[cookcc::...]] tags is added to these only; without SOURCES, to the whole target.
 DEPENDS   other files that change the grammar, such as headers with macros it uses.
@@ -113,6 +113,16 @@ function (cookcc_generate)
         set (scope PUBLIC)
     endif ()
     target_include_directories ("${arg_TARGET}" ${scope} "$<BUILD_INTERFACE:${output_dir}>")
+    # cookcc/ast.hpp: next to this file in the source, and in <prefix>/include after an install. The
+    # compiler finds the include directory of the system by itself, and libclang may not get it twice.
+    get_filename_component (include_dir "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../include" ABSOLUTE)
+    if (NOT EXISTS "${include_dir}/cookcc/ast.hpp")
+        get_filename_component (include_dir "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../../include"
+                                ABSOLUTE)
+    endif ()
+    if (NOT include_dir IN_LIST CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES)
+        target_include_directories ("${arg_TARGET}" ${scope} "$<BUILD_INTERFACE:${include_dir}>")
+    endif ()
     set (dirs "$<TARGET_PROPERTY:${arg_TARGET},${prefix}INCLUDE_DIRECTORIES>")
     set (macros "$<TARGET_PROPERTY:${arg_TARGET},${prefix}COMPILE_DEFINITIONS>")
     list (APPEND flags "$<$<BOOL:${dirs}>:-I$<JOIN:${dirs},;-I>>"

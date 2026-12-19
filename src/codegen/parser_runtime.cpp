@@ -19,45 +19,6 @@ namespace cookcc::codegen
 {
     const char* const PARSER_RUNTIME = R"cookcc(
 public:
-    /**
-     * The value of a part of a rule with the operators *, + or ( ): the values of its symbols. A
-     * list of groups, such as (A B)*, has all their values in one node. The values are YYValue;
-     * a symbol without a value has an empty one.
-     */
-    class YYNode
-    {
-    public:
-        YYNode () = default;
-        YYNode (int symbol, const char* name, int rule)
-            : m_symbol (symbol)
-            , m_name (name)
-            , m_rule (rule)
-        {
-        }
-
-        /** the number and the name that CookCC gave the part, such as "@1" */
-        int symbol () const { return m_symbol; }
-        std::string_view name () const { return m_name; }
-        /** the production of the part that made the node, which tells alternatives apart */
-        int rule () const { return m_rule; }
-
-        std::size_t size () const { return m_values.size (); }
-        bool empty () const { return m_values.empty (); }
-        YYValue& operator[] (std::size_t i) { return m_values[i]; }
-        const YYValue& operator[] (std::size_t i) const { return m_values[i]; }
-        auto begin () { return m_values.begin (); }
-        auto begin () const { return m_values.begin (); }
-        auto end () { return m_values.end (); }
-        auto end () const { return m_values.end (); }
-        void add (YYValue&& value) { m_values.push_back (std::move (value)); }
-
-    private:
-        int m_symbol = 0;
-        const char* m_name = "";
-        int m_rule = 0;
-        std::vector<YYValue> m_values;
-    };
-
     /** A token of the capture list: int token and YYValue value. */
     struct YYCaptured;
 
@@ -415,11 +376,22 @@ private:
         return *value;
     }
 
-    // a node of the first count symbols of the rule
-    template <std::size_t I>
+    // a node, which can also be a list: alternative N or L of YYValue
+    template <class Node, std::size_t N, std::size_t L>
+    Node& yyNodeArg (int arg)
+    {
+        if (auto* list = std::get_if<L> (&yyArgValue (arg)))
+        {
+            return *list;
+        }
+        return yyArg<N> (arg);
+    }
+
+    // a node of the first count symbols of the rule, which is alternative I of YYValue
+    template <class Node, std::size_t I>
     void yyMakeNode (int symbol, const char* name, int rule, int count)
     {
-        YYNode node (symbol, name, rule);
+        Node node (symbol, name, rule);
         for (int i = 1; i <= count; ++i)
         {
             node.add (std::move (yyArgValue (i)));
@@ -428,10 +400,10 @@ private:
     }
 
     // the node of the first symbol, with the other ones added
-    template <std::size_t I>
+    template <class Node, std::size_t I>
     void yyAppendNode (int count)
     {
-        YYNode node (std::move (yyArg<I> (1)));
+        Node node (std::move (yyArg<I> (1)));
         for (int i = 2; i <= count; ++i)
         {
             node.add (std::move (yyArgValue (i)));

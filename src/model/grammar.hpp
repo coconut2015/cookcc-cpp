@@ -82,8 +82,10 @@ namespace cookcc::model
             Int,
             /** the grammar's token enum */
             TokenEnum,
-            /** the generated YYNode: the values of a list or a group */
+            /** ASTNode: the values of a group, or of a list */
             Node,
+            /** ASTListNode: the values of a list */
+            ListNode,
             /** the generated YYValue: any value */
             AnyValue,
             Other
