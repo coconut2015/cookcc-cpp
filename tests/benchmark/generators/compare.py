@@ -86,7 +86,7 @@ def lexers (args):
     for table in ('full', 'ecs', 'compressed'):
         found.append (('cookcc-cpp ' + table, args.tool, 'cookcc',
                        ['--keep-grammar', '--cookcc-jar', os.path.abspath (args.jar),
-                        '--lexer-table', table, '-o', 'cookcc_lexer.hpp', 'cookcc_grammar.hpp'], []))
+                        '--lexer-table', table, 'cookcc_grammar.hpp'], []))
     for options in ('-Cf', '-CF', '-Cfe', '-Ce', '-Cem'):
         found.append (('flex ' + options, args.flex, 'flex',
                        [options, '-o', 'flex_lexer.inc', 'flex.l'], []))

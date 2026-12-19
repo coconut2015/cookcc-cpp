@@ -50,12 +50,13 @@ namespace
         "Reads a C++ class whose members carry [[cookcc::...]] tags, runs CookCC to compute\n"
         "the lexer and parser tables, and writes a header-only lexer and parser.\n"
         "\n"
+        "The class names its generated base class and the header to write, relative to the\n"
+        "grammar file, and derives from Name<Class>:\n"
+        "  [[cookcc::option (base = Name, output = \"<file>\")]]\n"
+        "If the grammar file does not include the header, an #include is added to it.\n"
+        "\n"
         "Options:\n"
-        "  -o <file>      The header to write, instead of the grammar's\n"
-        "                 [[cookcc::option (output = \"<file>\")]]. The grammar class names\n"
-        "                 its base with [[cookcc::option (base = Name)]] and derives from\n"
-        "                 Name<Class>. If the grammar file does not include the header,\n"
-        "                 an #include is added to it.\n"
+        "  -o <file>      Write the header to this file instead.\n"
         "  --lexer-table <full|ecs|compressed>\n"
         "                 Use this lexer table format instead of the grammar's.\n"
         "  --parser-table <ecs|compressed>\n"
@@ -394,8 +395,8 @@ main (int argc, char** argv)
         return 1;
     };
 
-    // The output, relative to the grammar file unless -o names it. The grammar file includes
-    // it, but it may not exist yet, and an old one may not match the grammar: the parse gets a
+    // The output is relative to the grammar file; -o replaces it. The grammar file includes it,
+    // but it may not exist yet, and an old one may not match the grammar: the parse gets a
     // stand-in in memory, and -include of it when the grammar file does not include it yet.
     namespace fs = std::filesystem;
     cookcc::reader::EarlyOptions early = cookcc::reader::findEarlyOptions (header, clangArgs);
@@ -409,11 +410,11 @@ main (int argc, char** argv)
     {
         outPath = (headerDir / fs::path (early.output)).lexically_normal ();
     }
-    if (dump == Dump::None && outPath.empty ())
+    if (dump == Dump::None && early.output.empty ())
     {
         std::fprintf (stderr,
                       "cookcc-cpp: error: no output file: name it with [[cookcc::option (output "
-                      "= \"<file>\")]] on the grammar class, or with -o <file>\n");
+                      "= \"<file>\")]] on the grammar class, relative to its file\n");
         return 1;
     }
     std::string source;

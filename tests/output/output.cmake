@@ -190,10 +190,10 @@ elseif (CASE STREQUAL "read_only")
 
 elseif (CASE STREQUAL "no_base")
     # writing code needs the base class name
-    run ("${TESTS}/xtx/calculator.hpp" 1
-         "calculator.hpp:6:[0-9]+: error: the generated base class needs a name: \\[\\[cookcc::option \\(base = CalcBase\\)\\]\\]"
-         -o "${WORK}/calculator.hpp")
-    if (EXISTS "${WORK}/calculator.hpp")
+    copy (no_base.hpp calc.hpp)
+    run (calc.hpp 1
+         "calc.hpp:3:[0-9]+: error: the generated base class needs a name: \\[\\[cookcc::option \\(base = CalcBase\\)\\]\\]")
+    if (EXISTS "${header}")
         message (FATAL_ERROR "a header was written without a base class name")
     endif ()
 

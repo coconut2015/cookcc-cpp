@@ -5,7 +5,8 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = DanglingParser, start = program)]] Dangling
+class [[cookcc::option (base = DanglingParser, output = "dangling_parser.hpp",
+                        start = program)]] Dangling
     : public DanglingParser<Dangling>
 {
 public:

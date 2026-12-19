@@ -1,7 +1,8 @@
 // Lexer states and a shortcut (docs_src/guide/lexer.rst): takes the comments out of C code.
 #include "comments_lexer.hpp"
 
-class [[cookcc::option (base = CommentsLexer)]] Comments : public CommentsLexer<Comments>
+class [[cookcc::option (base = CommentsLexer, output = "comments_lexer.hpp")]]
+    Comments : public CommentsLexer<Comments>
 {
 public:
     [[cookcc::shortcut (escape, R"(\\(.|\n))")]]

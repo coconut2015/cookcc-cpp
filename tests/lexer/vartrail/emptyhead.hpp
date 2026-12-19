@@ -5,7 +5,8 @@
 #include <iostream>
 #include <string_view>
 
-class [[cookcc::option (base = EmptyHeadLexer)]] EmptyHead : public EmptyHeadLexer<EmptyHead>
+class [[cookcc::option (base = EmptyHeadLexer, output = "emptyhead_lexer.hpp")]]
+    EmptyHead : public EmptyHeadLexer<EmptyHead>
 {
 public:
     // comes first, so that it wins on a "b" that has no "a" before it

@@ -10,7 +10,8 @@
 
 namespace outer::inner
 {
-    class [[cookcc::option (base = NoLexerParser, start = list)]] NoLexer
+    class [[cookcc::option (base = NoLexerParser, output = "nolexer_parser.hpp",
+                            start = list)]] NoLexer
         : public NoLexerParser<NoLexer>
     {
     public:

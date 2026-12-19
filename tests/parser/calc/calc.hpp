@@ -33,7 +33,8 @@ namespace calc
         }
     };
 
-    class [[cookcc::option (base = CalcParser, start = program)]] Calc : public CalcParser<Calc>
+    class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp",
+                            start = program)]] Calc : public CalcParser<Calc>
     {
     public:
         enum class [[cookcc::tokens]] Token

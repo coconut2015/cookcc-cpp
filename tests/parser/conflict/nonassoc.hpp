@@ -6,7 +6,8 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = NonAssocParser, start = program)]] NonAssoc
+class [[cookcc::option (base = NonAssocParser, output = "nonassoc_parser.hpp",
+                        start = program)]] NonAssoc
     : public NonAssocParser<NonAssoc>
 {
 public:

@@ -12,10 +12,10 @@ target_include_directories (words PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURR
                             PRIVATE src)
 target_compile_definitions (words PRIVATE WORDS_INTERNAL "WORDS_NAME=\"a name\""
                             $<$<COMPILE_LANGUAGE:CXX>:WORDS_CXX=1>)
-cookcc_generate (TARGET words GRAMMAR src/words.hpp OUTPUT gen/words/words_lexer.hpp
+cookcc_generate (TARGET words GRAMMAR src/words.hpp
                  SOURCES src/words.cpp DEPENDS include/count.hpp LEXER_TABLE compressed)
 # the source includes it as <words/words_lexer.hpp>
-target_include_directories (words PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/gen")
+target_include_directories (words PRIVATE gen)
 set_target_properties (words PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_compile_definitions (words PRIVATE WORDS_LATE)
 

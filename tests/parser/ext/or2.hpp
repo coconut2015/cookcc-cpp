@@ -6,7 +6,8 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = Or2Parser, start = program)]] Or2 : public Or2Parser<Or2>
+class [[cookcc::option (base = Or2Parser, output = "or2_parser.hpp",
+                        start = program)]] Or2 : public Or2Parser<Or2>
 {
 public:
     enum class [[cookcc::tokens]] Token { A, B, C };

@@ -17,7 +17,6 @@ Generates the lexer and parser of a grammar class in the build of a target:
 
     cookcc_generate (TARGET <target>
                      GRAMMAR <file>
-                     OUTPUT <file>
                      [SOURCES <file>...]
                      [DEPENDS <file>...]
                      [LEXER_TABLE full|ecs|compressed]
@@ -27,17 +26,18 @@ Generates the lexer and parser of a grammar class in the build of a target:
 TARGET    an executable or a library. The header is generated before it is compiled, and its
           include directories, macros and CXX_STANDARD are used to read the grammar. They can be set
           before or after the call.
-GRAMMAR   the file with the grammar class. It has to #include the output itself: the build never
-          changes it. It is generated again when this file changes.
-OUTPUT    the header to generate, relative to CMAKE_CURRENT_BINARY_DIR. Its directory is added to
-          the include directories of the target, as is that of cookcc/ast.hpp. It wins over the output
-          option of the class. Only one call can generate a file: when several targets use a grammar,
-          put it in a library, such as an INTERFACE one, that they link.
+GRAMMAR   the file with the grammar class. The class names the header to generate, relative to this
+          file: [[cookcc::option (base = Name, output = "<file>")]]. The file has to #include the
+          header itself: the build never changes it. The header is generated again when this file
+          changes. Only one call can generate a header: when several targets use a grammar, put it in
+          a library, such as an INTERFACE one, that they link.
 SOURCES   the sources that include the grammar. The compiler flag that turns off the warnings about
           the [[cookcc::...]] tags is added to these only; without SOURCES, to the whole target.
 DEPENDS   other files that change the grammar, such as headers with macros it uses.
 FLAGS     more flags for reading the grammar, such as -std=c++20. The standard is the CXX_STANDARD
           of the target, or C++17.
+
+The directory of cookcc/ast.hpp is added to the include directories of the target.
 
 The CookCC jar is the cache variable COOKCC_JAR, which starts as the environment variable.
 ]=]
@@ -45,13 +45,37 @@ The CookCC jar is the cache variable COOKCC_JAR, which starts as the environment
 file (TO_CMAKE_PATH "$ENV{COOKCC_JAR}" _cookcc_jar)
 set (COOKCC_JAR "${_cookcc_jar}" CACHE FILEPATH "The CookCC jar (1.0.0 or newer)")
 
+# The output option of the grammar class in a file, as an absolute path. The tool may not be built yet
+# when CMake needs the name, so this looks in the text for cookcc::option, or for option after "using
+# cookcc:".
+function (_cookcc_output grammar result)
+    file (READ "${grammar}" text)
+    # leave out the comments, but not what looks like one in a string
+    string (REGEX REPLACE
+            "(\"[^\"\\\n]*(\\\\.[^\"\\\n]*)*\")|//[^\n]*|/\\*[^*]*\\*+([^/*][^*]*\\*+)*/" "\\1"
+            text "${text}")
+    set (space "[ \t\r\n]*")
+    string (REGEX MATCH
+            "cookcc${space}::?${space}option${space}\\(([^\"()]|\"[^\"]*\")*output${space}=${space}\"([^\"]+)\""
+            found "${text}")
+    set (name "${CMAKE_MATCH_2}")
+    if (NOT found)
+        message (FATAL_ERROR "cookcc_generate: the grammar class in '${grammar}' does not name the "
+                             "header to generate; add output = \"<file>\" to its "
+                             "[[cookcc::option (...)]]")
+    endif ()
+    get_filename_component (dir "${grammar}" DIRECTORY)
+    get_filename_component (output "${name}" ABSOLUTE BASE_DIR "${dir}")
+    set (${result} "${output}" PARENT_SCOPE)
+endfunction ()
+
 function (cookcc_generate)
-    cmake_parse_arguments (PARSE_ARGV 0 arg "" "TARGET;GRAMMAR;OUTPUT;LEXER_TABLE;PARSER_TABLE"
+    cmake_parse_arguments (PARSE_ARGV 0 arg "" "TARGET;GRAMMAR;LEXER_TABLE;PARSER_TABLE"
                            "SOURCES;DEPENDS;FLAGS")
     if (DEFINED arg_UNPARSED_ARGUMENTS)
         message (FATAL_ERROR "cookcc_generate: unknown arguments: ${arg_UNPARSED_ARGUMENTS}")
     endif ()
-    foreach (name TARGET GRAMMAR OUTPUT)
+    foreach (name TARGET GRAMMAR)
         if (NOT arg_${name})
             message (FATAL_ERROR "cookcc_generate: ${name} is missing")
         endif ()
@@ -64,12 +88,14 @@ function (cookcc_generate)
     endif ()
 
     get_filename_component (grammar "${arg_GRAMMAR}" ABSOLUTE)
-    get_filename_component (output "${arg_OUTPUT}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
-    get_filename_component (output_dir "${output}" DIRECTORY)
-    get_filename_component (output_name "${output}" NAME)
     if (NOT EXISTS "${grammar}")
         message (FATAL_ERROR "cookcc_generate: there is no file '${grammar}'")
     endif ()
+    _cookcc_output ("${grammar}" output)
+    # the option can change
+    set_property (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${grammar}")
+    get_filename_component (output_dir "${output}" DIRECTORY)
+    get_filename_component (output_name "${output}" NAME)
 
     string (MD5 id "${output}")
     string (SUBSTRING "${id}" 0 8 id)
@@ -77,7 +103,7 @@ function (cookcc_generate)
     if (other)
         message (FATAL_ERROR "cookcc_generate: '${output}' is already generated for the target "
                              "'${other}'. To use one grammar in several targets, put it in a "
-                             "library that they link; different grammars need different OUTPUTs.")
+                             "library that they link; different grammars need different outputs.")
     endif ()
     set_property (GLOBAL PROPERTY "cookcc_generate_${id}" "${arg_TARGET}")
 
@@ -112,7 +138,6 @@ function (cookcc_generate)
         set (prefix)
         set (scope PUBLIC)
     endif ()
-    target_include_directories ("${arg_TARGET}" ${scope} "$<BUILD_INTERFACE:${output_dir}>")
     # cookcc/ast.hpp: next to this file in the source, and in <prefix>/include after an install. The
     # compiler finds the include directory of the system by itself, and libclang may not get it twice.
     get_filename_component (include_dir "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../include" ABSOLUTE)
@@ -161,7 +186,7 @@ function (cookcc_generate)
         OUTPUT "${stamp}"
         ${byproducts}
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${output_dir}"
-        COMMAND ${tool} --cookcc-jar "${COOKCC_JAR}" --keep-grammar -o "${output}" "${grammar}"
+        COMMAND ${tool} --cookcc-jar "${COOKCC_JAR}" --keep-grammar "${grammar}"
                 "@${flags_file}"
         COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
         DEPENDS "${grammar}" "${flags_file}" "${COOKCC_JAR}" ${tool} ${arg_DEPENDS} ${missing}

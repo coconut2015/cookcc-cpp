@@ -8,7 +8,8 @@ in the ``cookcc`` namespace, called *tags* here, say when each one is called:
 
    #include "calc_parser.hpp"
 
-   class [[cookcc::option (base = CalcParser)]] Calc : public CalcParser<Calc>
+   class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]] Calc
+       : public CalcParser<Calc>
    {
    public:
        enum class [[cookcc::tokens]] Token { NUMBER, NAME };
@@ -22,6 +23,8 @@ in the ``cookcc`` namespace, called *tags* here, say when each one is called:
 - ``base`` names the base class to generate. It is a template that takes the
   grammar class as its argument, so that it can call your functions directly,
   without virtual functions.
+- ``output`` names the header to generate, relative to the file with the class.
+  That file has to include it.
 - A class with ``lex`` tags gets a lexer, and one with ``rule`` tags gets a
   parser. A class with both gets both. A class with only ``rule`` tags defines
   its own ``int yyLex ()``.
@@ -42,7 +45,8 @@ not allow the other orders:
 
 .. code-block:: cpp
 
-   class [[cookcc::option (base = CalcParser)]] Calc : public CalcParser<Calc>
+   class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]] Calc
+       : public CalcParser<Calc>
 
    enum class [[cookcc::tokens]] Token
    {

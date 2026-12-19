@@ -5,7 +5,7 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = Error1Parser, start = program)]] Error1
+class [[cookcc::option (base = Error1Parser, output = "error1_parser.hpp", start = program)]] Error1
     : public Error1Parser<Error1>
 {
 public:

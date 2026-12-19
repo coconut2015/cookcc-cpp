@@ -17,7 +17,8 @@
 #error "not the C++ standard of the target"
 #endif
 
-class [[cookcc::option (base = WordsLexer)]] Words : public WordsLexer<Words>
+class [[cookcc::option (base = WordsLexer, output = "../gen/words/words_lexer.hpp")]]
+    Words : public WordsLexer<Words>
 {
 public:
     [[cookcc::lex ("[a-z]+")]]

@@ -8,7 +8,8 @@
 
 #define GRAMMAR_HAS_MAIN
 
-class [[cookcc::option (base = ResetParser, start = program)]] Reset : public ResetParser<Reset>
+class [[cookcc::option (base = ResetParser, output = "reset_parser.hpp",
+                        start = program)]] Reset : public ResetParser<Reset>
 {
 public:
     enum class [[cookcc::tokens]] Token { NUMBER };

@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <string>
 
-class [[cookcc::option (base = LineModePushLexer, line_mode = true, yywrap = true)]] LineModePush : public LineModePushLexer<LineModePush>
+class [[cookcc::option (base = LineModePushLexer, output = "linemode_lexer.hpp",
+                        line_mode = true, yywrap = true)]] LineModePush
+    : public LineModePushLexer<LineModePush>
 {
 public:
     [[cookcc::shortcut (optws, "[ \t]*")]]

@@ -19,7 +19,7 @@
 
 #include "sql_lexer.hpp"
 
-class [[cookcc::option (base = SqlLexer)]] Sql : public SqlLexer<Sql>
+class [[cookcc::option (base = SqlLexer, output = "sql_lexer.hpp")]] Sql : public SqlLexer<Sql>
 {
 public:
     [[cookcc::lex ("access")]]

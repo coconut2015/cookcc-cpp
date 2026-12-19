@@ -5,7 +5,8 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = Lr0Parser, start = S)]] Lr0 : public Lr0Parser<Lr0>
+class [[cookcc::option (base = Lr0Parser, output = "lr0_parser.hpp",
+                        start = S)]] Lr0 : public Lr0Parser<Lr0>
 {
 public:
     [[cookcc::lex ("[()]")]]

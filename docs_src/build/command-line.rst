@@ -9,10 +9,11 @@ For example:
 
 .. code-block:: bash
 
-   cookcc-cpp --cookcc-jar cookcc.jar -o calc_parser.hpp calc.hpp -I include -std=c++20
+   cookcc-cpp --cookcc-jar cookcc.jar calc.hpp -I include -std=c++20
 
-The first time, if the grammar file does not include the header yet, the tool adds
-the ``#include`` after the last one in the file and says so. Move it if you
+The ``output`` option of the grammar class names the header to write, relative to
+the grammar file. The first time, if the grammar file does not include the header yet,
+the tool adds the ``#include`` after the last one in the file and says so. Move it if you
 like. The tool never replaces a file that it did not write itself.
 
 Options
@@ -25,8 +26,8 @@ Options
    * - Option
      - Meaning
    * - ``-o <file>``
-     - The header to write. Without it, the ``output`` option of the class names
-       the header.
+     - Write the header to this file instead, relative to the current directory.
+       The class still needs its ``output`` option.
    * - ``--cookcc-jar <file>``
      - The CookCC jar. Without it, the environment variable ``COOKCC_JAR``.
    * - ``--lexer-table <format>``

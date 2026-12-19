@@ -5,7 +5,8 @@
 #include <string>
 #include <string_view>
 
-class [[cookcc::option (base = TokensLexer)]] Tokens : public TokensLexer<Tokens>
+class [[cookcc::option (base = TokensLexer, output = "tokens_lexer.hpp")]]
+    Tokens : public TokensLexer<Tokens>
 {
 public:
     enum class [[cookcc::tokens]] Token { NUMBER, NAME, ARROW };

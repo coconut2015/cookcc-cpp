@@ -48,7 +48,7 @@ function (configure source)
          "-DCOOKCC_JAR=${JAR}" -DCMAKE_BUILD_TYPE=Debug ${ARGN})
 endfunction ()
 
-if (NOT CASE MATCHES "^(subdirectory|fetchcontent)$")
+if (NOT CASE MATCHES "^(output|subdirectory|fetchcontent)$")
     set (config)
     if (CONFIG)
         set (config --config "${CONFIG}")
@@ -71,6 +71,7 @@ endfunction ()
 
 if (CASE STREQUAL "example")
     file (COPY "${SOURCE}/examples/calculator" DESTINATION "${WORK}")
+    file (REMOVE "${WORK}/calculator/calc_parser.hpp")
     set (grammar "${WORK}/calculator/calc.hpp")
     file (READ "${grammar}" text)
     configure ("${WORK}/calculator")
@@ -95,6 +96,16 @@ if (CASE STREQUAL "example")
     run ("Generating" ${build})
     calc ("+\n" "syntax error: unexpected plus, expecting '\\n', '(', a number or end of input\n")
 
+    # the class names another header: it goes next to the grammar too
+    execute_process (COMMAND "${CMAKE_COMMAND}" -E sleep 1.1)
+    string (REPLACE "calc_parser.hpp" "gen/other.hpp" changed "${text}")
+    file (WRITE "${grammar}" "${changed}")
+    run ("Generating other.hpp" ${build})
+    calc ("1 + 2 * 3\n" "7\n")
+    if (NOT EXISTS "${WORK}/calculator/gen/other.hpp")
+        message (FATAL_ERROR "the header is not where the output option says")
+    endif ()
+
     # a build does not add the #include
     execute_process (COMMAND "${CMAKE_COMMAND}" -E sleep 1.1)
     string (REPLACE "#include \"calc_parser.hpp\"\n" "" changed "${text}")
@@ -105,10 +116,14 @@ if (CASE STREQUAL "example")
     endif ()
 
 elseif (CASE STREQUAL "library")
-    configure ("${SOURCE}/tests/cmake/library")
+    file (COPY "${SOURCE}/tests/cmake/library" DESTINATION "${WORK}")
+    configure ("${WORK}/library")
     run ("" ${build})
     find_program (APP app PATHS "${WORK}/build" "${WORK}/build/Debug" NO_DEFAULT_PATH NO_CACHE)
     run ("^3 words\n$" "${APP}")
+    if (NOT EXISTS "${WORK}/library/gen/words/words_lexer.hpp")
+        message (FATAL_ERROR "the header is not where the output option says")
+    endif ()
 
 elseif (CASE STREQUAL "operators")
     file (COPY "${SOURCE}/tests/docs/lists.hpp" DESTINATION "${WORK}")
@@ -125,7 +140,7 @@ project (operators LANGUAGES CXX)
 set (CMAKE_CXX_STANDARD 17)
 find_package (cookcc-cpp REQUIRED)
 add_executable (app main.cpp)
-cookcc_generate (TARGET app GRAMMAR lists.hpp OUTPUT lists_parser.hpp)
+cookcc_generate (TARGET app GRAMMAR lists.hpp)
 ")
     configure ("${WORK}")
     run ("" ${build})
@@ -147,7 +162,7 @@ elseif (CASE STREQUAL "makefiles")
         message (FATAL_ERROR "generated again:\n${output}")
     endif ()
 
-    file (REMOVE "${WORK}/build/calc_parser.hpp")
+    file (REMOVE "${WORK}/calculator/calc_parser.hpp")
     run ("Generating calc_parser.hpp from calc.hpp" ${build})
     calc ("1 + 2 * 3\n" "7\n")
     run ("" ${build})
@@ -168,7 +183,7 @@ project (duplicate LANGUAGES CXX)
 find_package (cookcc-cpp REQUIRED)
 foreach (name calc calc_test)
     add_executable (\${name} \"${calculator}/main.cpp\")
-    cookcc_generate (TARGET \${name} GRAMMAR \"${calculator}/calc.hpp\" OUTPUT calc_parser.hpp)
+    cookcc_generate (TARGET \${name} GRAMMAR \"${calculator}/calc.hpp\")
 endforeach ()
 ")
     execute_process (COMMAND "${CMAKE_COMMAND}" -S "${WORK}" -B "${WORK}/build" -G "${GENERATOR}"
@@ -181,13 +196,50 @@ endforeach ()
         message (FATAL_ERROR "exit code ${code}:\n${out}")
     endif ()
 
+elseif (CASE STREQUAL "output")
+    # how CMake finds the output option in the text
+    set (COOKCC_JAR "${JAR}")
+    include ("${SOURCE}/cmake/CookCC.cmake")
+    function (output_of text expect)
+        file (WRITE "${WORK}/grammar.hpp" "${text}")
+        _cookcc_output ("${WORK}/grammar.hpp" found)
+        if (NOT found STREQUAL expect)
+            message (FATAL_ERROR "'${found}', not '${expect}' in:\n${text}")
+        endif ()
+    endfunction ()
+    get_filename_component (parent "${WORK}" DIRECTORY)
+    output_of ("class [[cookcc::option (base = B, output = \"b.hpp\")]] A {};" "${WORK}/b.hpp")
+    output_of ("class [[cookcc::option(output=\"gen/b.hpp\",base=B)]] A {};" "${WORK}/gen/b.hpp")
+    output_of ("class [[cookcc::option (lexer_table = \"ecs\",\r\n    output =\r\n\"../b.hpp\")]] A;"
+               "${parent}/b.hpp")
+    output_of ("class [[using cookcc: option (base = B, output = \"b.hpp\")]] A;" "${WORK}/b.hpp")
+    # not in comments, and strings with quotes and // are no comments
+    output_of ("/* See http://a.b/: \n * [[cookcc::option (output = \"1.hpp\")]] **/
+// [[cookcc::option (output = \"2.hpp\")]] /*
+const char* s = \"\\\" /* // \";
+class [[cookcc::option (base = B, /* \"old\" */ output = \"b.hpp\")]] A {}; // */"
+               "${WORK}/b.hpp")
+
+elseif (CASE STREQUAL "no_output")
+    file (COPY "${SOURCE}/examples/calculator" DESTINATION "${WORK}")
+    file (READ "${WORK}/calculator/calc.hpp" text)
+    string (REPLACE ", output = \"calc_parser.hpp\"" "" text "${text}")
+    file (WRITE "${WORK}/calculator/calc.hpp" "${text}")
+    execute_process (COMMAND "${CMAKE_COMMAND}" -S "${WORK}/calculator" -B "${WORK}/build"
+                             -G "${GENERATOR}" "-DCMAKE_CXX_COMPILER=${CXX}"
+                             "-DCMAKE_PREFIX_PATH=${WORK}/install" "-DCOOKCC_JAR=${JAR}"
+                     RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE out)
+    string (REGEX REPLACE "[ \r\n]+" " " out "${out}")
+    if (code EQUAL 0 OR NOT out MATCHES "does not name the header to generate")
+        message (FATAL_ERROR "exit code ${code}:\n${out}")
+    endif ()
+
 elseif (CASE STREQUAL "subdirectory")
     file (WRITE "${WORK}/CMakeLists.txt" "cmake_minimum_required (VERSION 3.20)
 project (outer LANGUAGES CXX)
 add_subdirectory (\"${SOURCE}\" cookcc-cpp)
 add_executable (calc \"${SOURCE}/examples/calculator/main.cpp\")
-cookcc_generate (TARGET calc GRAMMAR \"${SOURCE}/examples/calculator/calc.hpp\"
-                 OUTPUT calc_parser.hpp)
+cookcc_generate (TARGET calc GRAMMAR \"${SOURCE}/examples/calculator/calc.hpp\")
 if (TARGET unit_tests)
     message (FATAL_ERROR \"the tests of cookcc-cpp are in the build\")
 endif ()
@@ -206,7 +258,7 @@ FetchContent_Declare (cookcc-cpp
     GIT_TAG master)
 FetchContent_MakeAvailable (cookcc-cpp)
 add_executable (calc main.cpp)
-cookcc_generate (TARGET calc GRAMMAR calc.hpp OUTPUT calc_parser.hpp)
+cookcc_generate (TARGET calc GRAMMAR calc.hpp)
 ")
     # this source instead of a download
     configure ("${WORK}" "-DLIBCLANG_ROOT=${LIBCLANG_ROOT}"
