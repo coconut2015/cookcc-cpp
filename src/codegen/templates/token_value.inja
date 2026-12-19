@@ -1,8 +1,12 @@
 {# The numbers of the tokens of the grammar's enum. #}
 public:
     /**
-     * CookCC's number of a token of {{ tokenEnum }}, as yyLex () returns it. A template, since
-     * Derived is not complete here.
+     * CookCC's number of a token, as yyLex () returns it. A template, since Derived is not complete
+     * here.
+     *
+     * @tparam  Token  the type of {{ tokenEnum }}.
+     * @param   token  the token.
+     * @return  its number, or -1 if it is not one of the enumerators.
      */
     template <class Token>
     static constexpr int yyTokenValue (Token token)

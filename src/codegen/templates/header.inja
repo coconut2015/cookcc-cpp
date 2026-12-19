@@ -14,6 +14,11 @@
 ## include "placeholder"
 #else
 
+/**
+ * @file
+ * The {{ kind }} of {{ class }}, written by cookcc-cpp.
+ */
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -38,6 +43,8 @@
 /**
  * The {{ kind }} of {{ class }}. The grammar class derives from it:
  * class {{ className }} : public {{ base }}<{{ className }}>.
+ *
+ * @tparam  Derived  the grammar class.
  */
 template <class Derived>
 class {{ base }}

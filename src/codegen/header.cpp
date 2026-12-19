@@ -186,10 +186,20 @@ namespace cookcc::codegen
             return it == stats.end () ? 0 : it->second;
         }
 
+        /**
+         * A table.
+         *
+         * @param   doc     its comment, if the template array_doc does not have one for the name.
+         */
         json
-        array (const std::string& name, const std::string& type, const std::vector<long>& v)
+        array (const std::string& name, const std::string& type, const std::vector<long>& v,
+               const std::string& doc = "")
         {
-            return {{"name", name}, {"type", type}, {"values", values (v)}, {"columns", 0}};
+            return {{"name", name},
+                    {"type", type},
+                    {"values", values (v)},
+                    {"columns", 0},
+                    {"doc", doc}};
         }
 
         json
@@ -539,8 +549,12 @@ namespace cookcc::codegen
             {
                 data["trail"] = "split";
                 std::string name = "yy_trail" + std::to_string (c.value);
-                m_data.push_back (array (name + "Head", "unsigned short", c.trailSplit->head));
-                m_data.push_back (array (name + "Tail", "unsigned short", c.trailSplit->tail));
+                m_data.push_back (array (name + "Head", "unsigned short", c.trailSplit->head,
+                                         "The DFA for the text of case " +
+                                             std::to_string (c.value) + ", for yyTrailSplit ()."));
+                m_data.push_back (array (name + "Tail", "unsigned short", c.trailSplit->tail,
+                                         "The DFA for the trailing context of case " +
+                                             std::to_string (c.value) + ", for yyTrailSplit ()."));
             }
             data["hasGroups"] = !c.groups.empty ();
             data["method"] = method.name;
@@ -757,7 +771,9 @@ namespace cookcc::codegen
                                             "lexer, which cookcc-cpp does not generate yet");
                 }
                 std::string name = "yy_scan" + std::to_string (m_scans++);
-                m_data.push_back (array (name, "unsigned char", s.chars));
+                m_data.push_back (
+                    array (name, "unsigned char", s.chars,
+                           "Ranges of chars that end a part of a token, for yyGroupScan ()."));
                 expr = "yyGroupScan (" + expr + ", " + name + ", " +
                        std::to_string (s.chars.size ()) + ")";
                 if (s.skip != 0)

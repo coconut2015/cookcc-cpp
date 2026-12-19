@@ -9,24 +9,41 @@ public:
     void reset () { yyResetParser (); }
 
 private:
+    /**
+     * This object as the grammar class.
+     *
+     * @return  the object.
+     */
     Derived& self () { return static_cast<Derived&> (*this); }
 ## endif
 
+    /** Whether the parser can go on after a syntax error, with the error token. */
     static constexpr bool yy_recovery = {{ parser.recovery }};
+    /** Whether the parser skips the tokens of an ignore list. */
     static constexpr bool yy_ignore = {{ parser.ignore }};
+    /** Whether the parser collects the tokens of a capture list. */
     static constexpr bool yy_capture = {{ parser.capture }};
+    /** The largest number of a token. */
     static constexpr int yy_maxTerminal = {{ parser.maxTerminal }};
+    /** The number of states of the parser. */
     static constexpr int yy_parserStates = {{ parser.stateCount }};
 
 ## for a in parser.arrays
 ## include "array"
 ## endfor
+    /** The names of the named tokens and the nonterminals, which are numbered from 256. */
     static constexpr const char* yy_symbolNames[] = {
 ## for name in parser.symbolNames
         {{ name }},
 ## endfor
     };
 
+    /**
+     * The [[cookcc::token_name]] of a token.
+     *
+     * @param   token  the number of the token.
+     * @return  the name, or null if it has none.
+     */
     static const char* yyReadableName (int token)
     {
 ## if length (parser.readableNames) == 0
@@ -45,8 +62,13 @@ private:
 ## endif
     }
 
-    // the action of a state on the column of a token: a state to shift to, minus a rule to
-    // reduce, or 0 for an error (table {{ parser.table }})
+    /**
+     * What the parser does on a token. The table format is {{ parser.table }}.
+     *
+     * @param   state   the state of the parser.
+     * @param   column  the column of the token.
+     * @return  a state to shift to, minus a rule to reduce, or 0 for an error.
+     */
     static int yyParserAction (int state, int column)
     {
 ## if parser.table == "ecs"
@@ -71,7 +93,13 @@ private:
 ## endif
     }
 
-    // the state after a state on the nonterminal of a rule
+    /**
+     * The state after a nonterminal.
+     *
+     * @param   state  the state before it.
+     * @param   rule   the rule that made the nonterminal.
+     * @return  the next state.
+     */
     static int yyParserGoto (int state, int rule)
     {
 ## if parser.table == "ecs"
@@ -92,7 +120,13 @@ private:
 ## endif
     }
 
-    // runs the action of a rule; true if it ends the parse
+    /**
+     * Runs the action of a rule.
+     *
+     * @param   yyrule    the rule.
+     * @param   yyresult  set to the result of yyParse (), if the action ends the parse.
+     * @return  true if it does.
+     */
     bool yyReduce (int yyrule, int& yyresult)
     {
         (void)yyresult;

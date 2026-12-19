@@ -1,7 +1,9 @@
 {# A table, a. #}
+## include "array_doc"
     static constexpr {{ a.type }} {{ a.name }}[] = {
 {{ a.values }}
     };
 ## if a.columns > 0
+    /** The number of columns of {{ a.name }}. */
     static constexpr int {{ a.name }}Columns = {{ a.columns }};
 ## endif

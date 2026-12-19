@@ -1,27 +1,38 @@
 {# The members of the lexer, with the data of the grammar in lexer. #}
 ## if length (lexer.states) > 0
 public:
-    // lexer states
 ## for state in lexer.states
+    /** A lexer state, for begin () and yyPushLexerState (). */
     static constexpr int {{ state.name }} = {{ state.value }};
 ## endfor
 
 ## endif
 private:
+    /**
+     * Whether the DFA can stop in a state that does not accept, so that the lexer has to go back.
+     */
     static constexpr bool yy_backup = {{ lexer.backup }};
+    /** Whether the lexer keeps track of the beginning of lines. */
     static constexpr bool yy_bol = {{ lexer.bol }};
+    /** Whether each lexer state has a second start state for the beginning of a line. */
     static constexpr bool yy_bolStates = {{ lexer.bolStates }};
+    /** Whether the lexer matches line by line and counts the lines. */
     static constexpr bool yy_lineMode = {{ lexer.lineMode }};
+    /** Whether the lexer calls yyWrap () at the end of the input. */
     static constexpr bool yy_yywrap = {{ lexer.yywrap }};
+    /** Whether a pattern has named groups. */
     static constexpr bool yy_groups = {{ lexer.hasGroups }};
+    /** Whether a pattern has variable trailing context. */
     static constexpr bool yy_trailSplits = {{ lexer.trailSplits }};
-    // the symbol of the end of input
+    /** The symbol of the end of the input. */
     static constexpr int yy_eof = {{ lexer.eof }};
+    /** The number of states of the DFA. */
     static constexpr int yy_states = {{ lexer.stateCount }};
-    // the numbers of the states are multiples of this
+    /** The numbers of the states are multiples of this. */
     static constexpr int yy_row = {{ lexer.row }};
 
 ## if not hasParser
+    /** Does nothing, since there is no parser. */
     void yyResetParser () {}
 ## endif
 ## if hasTokenEnum
@@ -30,13 +41,16 @@ private:
 ## for a in lexer.columns
 ## include "array"
 ## endfor
-## if lexer.table != "compressed"
-    // a row for each state: its accept value, then the state on each symbol
-## endif
 ## for a in lexer.arrays
 ## include "array"
 ## endfor
 
+    /**
+     * What a state of the DFA accepts.
+     *
+     * @param   state  the state.
+     * @return  the case of yyAction (), or 0 if the state does not accept.
+     */
     static int yyAccept (int state)
     {
 ## if lexer.table == "compressed"
@@ -46,7 +60,13 @@ private:
 ## endif
     }
 
-    // the DFA state after state on symbol, 0 if none (table {{ lexer.table }})
+    /**
+     * The state of the DFA after a symbol. The table format is {{ lexer.table }}.
+     *
+     * @param   state   the state before it.
+     * @param   symbol  a char, or yy_eof.
+     * @return  the next state, or 0 if there is none.
+     */
     static int yyNext (int state, int symbol)
     {
 ## if lexer.table == "full"
@@ -75,7 +95,13 @@ private:
 ## endif
     }
 
-    // runs the action of a case; true if it returns a token
+    /**
+     * Runs the action of a pattern.
+     *
+     * @param   yycase   the case that the DFA accepted.
+     * @param   yytoken  set to the token, if the action returns one.
+     * @return  true if it returns a token.
+     */
     bool yyAction (int yycase, int& yytoken)
     {
         switch (yycase)
