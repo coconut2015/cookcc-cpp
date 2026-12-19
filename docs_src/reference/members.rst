@@ -1,0 +1,126 @@
+Members of the Generated Class
+==============================
+
+The generated base class has these members. Names that start with ``_yy`` or
+``yy_`` are internal and can change.
+
+Input
+-----
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Member
+     - Meaning
+   * - ``setInput (std::istream&)``, ``setInput (std::string_view)``
+     - Sets the input. It has to stay alive while it is read.
+   * - ``yyPushInput (...)``
+     - Reads from another input, and keeps the current one for later.
+   * - ``yyPopInput ()``
+     - Goes back to the input before the last ``yyPushInput ()``.
+   * - ``yyInputStackSize ()``
+     - The number of inputs kept.
+   * - ``setBufferSize (n)``
+     - The size of the buffer, 4096 by default. It grows for longer tokens.
+   * - ``yyResetBuffer ()``
+     - Drops what was read but not matched yet.
+   * - ``reset ()``
+     - Starts over. The input stays.
+
+Lexer
+-----
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Member
+     - Meaning
+   * - ``yyLex ()``
+     - Returns the next token, ``0`` at the end of the input.
+   * - ``yyText ()``
+     - The text of the token, valid until the next ``yyLex ()``.
+   * - ``yyText ("name")``
+     - The text of a named group. Exists when a pattern has one.
+   * - ``yyLength ()``
+     - The length of the token as it was matched. ``yyLess ()`` does not change it.
+   * - ``yyLess (n)``
+     - Keeps ``n`` characters of the token, and puts the rest back.
+   * - ``yyValue ()``
+     - The value of the last token, a ``std::variant``. Exists when a token has a
+       value and the class has no parser.
+   * - ``yyTokenValue (token)``
+     - The number of a token of the enum, as ``yyLex ()`` returns it.
+   * - ``echo ()``
+     - Writes the text of the token to the standard output.
+   * - ``begin (state)``
+     - Switches to a lexer state.
+   * - ``yyPushLexerState (state)``, ``yyPopLexerState ()``
+     - Switches to a state, and goes back.
+   * - ``isBOL ()``, ``setBOL (bol)``
+     - Whether the token starts a line; whether the next one does.
+   * - ``getLineNumber ()``
+     - The line of the token, in line mode.
+
+Parser
+------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Member
+     - Meaning
+   * - ``yyParse ()``
+     - Parses the input. Returns ``0``, ``1`` after a syntax error, or what an
+       action that returns ``int`` returned.
+   * - ``YYValue``, ``YYNode``
+     - The types of :ref:`values of lists and options <values-operators>`.
+   * - ``yyGetErrorMessage (token)``
+     - The message for a syntax error.
+   * - ``yyGetExpectedTokens ()``
+     - The numbers of the tokens that the parser can go on with.
+   * - ``getSymbolName (symbol)``
+     - The name of a symbol as the grammar writes it.
+   * - ``isUnhandledTerminal (token)``
+     - Whether no rule uses the token.
+   * - ``yyPeekLookahead ()``, ``yyPopLookahead ()``
+     - The next token, after an error; drops it.
+   * - ``yyClearError ()``
+     - Ends the recovery, so that the next error is reported.
+   * - ``getCapturedTerminals (n)``
+     - The captured tokens before symbol ``n`` of the rule.
+
+Functions you can define
+------------------------
+
+Define these in the grammar class, and the generated code calls yours. They are
+not virtual, so do not write ``override``. Like the actions, they have to be
+``public`` or the class has to befriend its base.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Function
+     - Called
+   * - ``bool yyParseError (int token)``
+     - On a syntax error. Return ``true`` to end the parse. See
+       :doc:`../guide/error-recovery`.
+   * - ``std::string yyGetTokenName (int token)``
+     - For the name of a token in an error message, for example to translate it.
+   * - ``std::string yyGetErrorMessage (int token)``
+     - For the message of the default ``yyParseError ()``.
+   * - ``bool yyWrap ()``
+     - At the end of an input, with the option ``yywrap``. Return ``true`` if there
+       is no more.
+   * - ``int yyLex ()``
+     - For the next token, in a class without ``lex`` tags.
+
+Exceptions
+----------
+
+Exceptions from your actions pass through ``yyLex ()`` and ``yyParse ()``. The
+generated code throws ``std::logic_error`` or a type derived from it when a function
+is misused, such as ``yyPopInput ()`` without ``yyPushInput ()``.

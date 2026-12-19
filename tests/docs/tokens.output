@@ -1,0 +1,8 @@
+name f
+'('
+name x
+','
+number 12
+')'
+'->'
+name y
