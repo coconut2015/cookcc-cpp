@@ -68,11 +68,23 @@ endif ()
 
 configure_file (src/version.hpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/version.hpp" @ONLY)
 
+# the templates of the generated code, as string literals
+file (GLOB _templates CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/codegen/templates/*.inja")
+string (REPLACE ";" "|" _template_list "${_templates}")
+add_custom_command (
+    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/codegen/templates_data.hpp"
+    COMMAND "${CMAKE_COMMAND}"
+            "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/generated/codegen/templates_data.hpp"
+            "-DTEMPLATES=${_template_list}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/src/codegen/templates.cmake"
+    DEPENDS ${_templates} src/codegen/templates.cmake
+    COMMENT "Embedding the templates of the generated code"
+    VERBATIM)
+
 # everything but main (), so that the tests can link it
 add_library (cookcc_core STATIC
     src/codegen/header.cpp
-    src/codegen/lexer_runtime.cpp
-    src/codegen/parser_runtime.cpp
+    src/codegen/templates.cpp
     src/codegen/value_types.cpp
     src/cookcc/mapping.cpp
     src/cookcc/runner.cpp
@@ -86,8 +98,11 @@ add_library (cookcc_core STATIC
     src/tags/args.cpp
     src/tags/string_literal.cpp
     src/tags/tag_parser.cpp
-    src/xcc/writer.cpp)
+    src/xcc/writer.cpp
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/codegen/templates_data.hpp")
 target_include_directories (cookcc_core PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/generated")
+# inja and nlohmann/json, for the templates only
+target_include_directories (cookcc_core SYSTEM PRIVATE third_party)
 target_link_libraries (cookcc_core PUBLIC libclang PRIVATE cookcc_warnings)
 if (COOKCC_COVERAGE)
     # the library holds all of the tool's code but main (); the tests and the tool link it

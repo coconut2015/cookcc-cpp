@@ -1,0 +1,44 @@
+{# The code of a case c of the lexer. #}
+            case {{ c.value }}: // {{ c.text }}
+## if c.action == "eof"
+                yytoken = 0;
+                return true;
+## else if c.action == "echo"
+                echo ();
+                return false;
+## else
+            {
+##   if c.trail == "end"
+                _yyLength -= {{ c.trailLength }};
+                _yyMatchStart -= {{ c.trailLength }};
+##   else if c.trail == "start"
+                _yyLength = {{ c.trailLength }};
+                _yyMatchStart = _yyTextStart + {{ c.trailLength }};
+##   else if c.trail == "split"
+                _yyLength = yyTrailSplit (yy_trail{{ c.value }}Head, yy_trail{{ c.value }}Tail);
+                _yyMatchStart = _yyTextStart + _yyLength;
+##   endif
+##   if c.hasGroups
+                _yyGroupCase = {{ c.value }};
+                _yyGroupLength = _yyLength;
+##   endif
+##   if c.action == "continue"
+                self ().{{ c.method }} ();
+                return false;
+##   else if c.action == "returnEnum"
+                yytoken = yyTokenValue (self ().{{ c.method }} ());
+                return true;
+##   else if c.action == "returnInt"
+                yytoken = self ().{{ c.method }} ();
+                return true;
+##   else
+##     if c.action == "value"
+                yyValueRef ().template emplace<{{ c.type }}> (self ().{{ c.method }} ());
+##     else
+                self ().{{ c.method }} ();
+##     endif
+                yytoken = {{ c.token }};{{ c.tokenComment }}
+                return true;
+##   endif
+            }
+## endif

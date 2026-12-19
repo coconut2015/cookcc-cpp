@@ -1,0 +1,42 @@
+{# The members for the value of the last token. #}
+    // the value of the last token; defined after the class, since its types can be
+    // nested in Derived, which is not complete here
+    struct YYTypes;
+
+public:
+    /**
+     * A value: a std::variant of std::monostate, for none, and the types that the actions
+     * return. Use std::get, std::get_if and std::visit on it.
+     */
+    struct YYValue;
+
+## if hasNodes
+    /** The values of a group, such as (A B). */
+    using ASTNode = cookcc::ASTNode<YYValue>;
+    /** The values of a list, A* or A+. */
+    using ASTListNode = cookcc::ASTListNode<YYValue>;
+
+## endif
+private:
+    std::unique_ptr<YYValue> _yyValue;
+
+    YYValue& yyValueRef ()
+    {
+        if (!_yyValue)
+        {
+            _yyValue = std::make_unique<YYValue> ();
+        }
+        return *_yyValue;
+    }
+
+public:
+    /**
+     * The value of the last token, a std::variant of std::monostate and the types
+     * the lex actions return.
+     */
+    const auto& yyValue ()
+    {
+        return yyValueRef ();
+    }
+
+private:

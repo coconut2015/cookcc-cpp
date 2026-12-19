@@ -1,0 +1,126 @@
+{# The members of the parser, with the data of the grammar in parser. #}
+## if not hasLexer
+##   if hasTokenEnum
+## include "token_value"
+##   endif
+## include "value"
+public:
+    /** Starts over. */
+    void reset () { yyResetParser (); }
+
+private:
+    Derived& self () { return static_cast<Derived&> (*this); }
+## endif
+
+    static constexpr bool yy_recovery = {{ parser.recovery }};
+    static constexpr bool yy_ignore = {{ parser.ignore }};
+    static constexpr bool yy_capture = {{ parser.capture }};
+    static constexpr int yy_maxTerminal = {{ parser.maxTerminal }};
+    static constexpr int yy_parserStates = {{ parser.stateCount }};
+
+## for a in parser.arrays
+## include "array"
+## endfor
+    static constexpr const char* yy_symbolNames[] = {
+## for name in parser.symbolNames
+        {{ name }},
+## endfor
+    };
+
+    static const char* yyReadableName (int token)
+    {
+## if length (parser.readableNames) == 0
+        (void)token;
+        return nullptr;
+## else
+        switch (token)
+        {
+##   for token in parser.readableNames
+            case {{ token.value }}:
+                return {{ token.name }};
+##   endfor
+            default:
+                return nullptr;
+        }
+## endif
+    }
+
+    // the action of a state on the column of a token: a state to shift to, minus a rule to
+    // reduce, or 0 for an error (table {{ parser.table }})
+    static int yyParserAction (int state, int column)
+    {
+## if parser.table == "ecs"
+        return yy_parser_next[state * yy_parser_nextColumns + column];
+## else if parser.hasDefault
+        while (yy_parser_check[column + yy_parser_base[state]] != state)
+        {
+            state = yy_parser_default[state];
+            if (state >= yy_parserStates)
+            {
+##   if parser.hasMeta
+                column = yy_parser_meta[column];
+##   else
+                column = 0;
+##   endif
+            }
+        }
+        return yy_parser_next[column + yy_parser_base[state]];
+## else
+        int i = column + yy_parser_base[state];
+        return yy_parser_check[i] == state ? yy_parser_next[i] : 0;
+## endif
+    }
+
+    // the state after a state on the nonterminal of a rule
+    static int yyParserGoto (int state, int rule)
+    {
+## if parser.table == "ecs"
+        return yy_parser_next[state * yy_parser_nextColumns + yy_parser_lhs[rule]];
+## else
+        int column = yy_parser_lhs[rule] - {{ parser.usedTerminals }};
+        state += {{ parser.baseAdd }};
+##   if parser.hasGotoDefault
+        while (yy_parser_check[column + yy_parser_base[state]] != state)
+        {
+            state = yy_parser_gotodefault[state - {{ parser.baseAdd }}];
+        }
+        return yy_parser_next[column + yy_parser_base[state]];
+##   else
+        int i = column + yy_parser_base[state];
+        return yy_parser_check[i] == state ? yy_parser_next[i] : 0;
+##   endif
+## endif
+    }
+
+    // runs the action of a rule; true if it ends the parse
+    bool yyReduce (int yyrule, int& yyresult)
+    {
+        (void)yyresult;
+        switch (yyrule)
+        {
+## for rule in parser.rules
+            case {{ rule.value }}: // {{ rule.text }}
+##   if rule.action == "endParse"
+                yyresult = {{ rule.call }};
+                return true;
+##   else
+##     if rule.action == "call"
+                {{ rule.call }};
+##     else if rule.action == "value"
+                yyValueRef ().template emplace<{{ rule.type }}> ({{ rule.call }});
+##     else if rule.action == "copy"
+                yyValueRef () = std::move (yyArgValue (1));
+##     else if rule.action == "appendNode"
+                this->template yyAppendNode<{{ rule.node }}, {{ rule.type }}> ({{ rule.size }});
+##     else if rule.action == "makeNode"
+                this->template yyMakeNode<{{ rule.node }}, {{ rule.type }}> ({{ rule.symbol }}, {{ rule.name }}, {{ rule.value }}, {{ rule.size }});
+##     endif
+                return false;
+##   endif
+## endfor
+            default:
+                throw std::logic_error ("internal error in the parser of {{ class }}");
+        }
+    }
+
+## include "parser_runtime"

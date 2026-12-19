@@ -1,23 +1,4 @@
-/*
- * Copyright (c) 2026, Heng Yuan
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-#include "codegen/runtime.hpp"
-
-namespace cookcc::codegen
-{
-    const char* const PARSER_RUNTIME = R"cookcc(
+{# The part of the generated parser that does not depend on the grammar. #}
 public:
     /** A token of the capture list: int token and YYValue value. */
     struct YYCaptured;
@@ -428,30 +409,3 @@ private:
     // numbers the tokens, to know the one that the last error message was for
     unsigned long _yySerial = 0;
     unsigned long _yyErrorSerial = 0;
-)cookcc";
-
-    const char* const PARSER_TYPES = R"cookcc(
-template <class Derived>
-struct BASE<Derived>::YYCaptured
-{
-    int token;
-    YYValue value;
-};
-
-template <class Derived>
-struct BASE<Derived>::YYSymbol
-{
-    YYSymbol (int t, int s) : token (t), state (s) {}
-    YYSymbol (int t, int s, YYValue&& v) : token (t), state (s), value (std::move (v)) {}
-    YYSymbol (YYSymbol&&) = default;
-    YYSymbol& operator= (YYSymbol&&) = default;
-
-    // negative for a nonterminal: the rule that made it
-    int token;
-    int state;
-    unsigned long serial = 0;
-    YYValue value;
-    std::vector<YYCaptured> captured;
-};
-)cookcc";
-}

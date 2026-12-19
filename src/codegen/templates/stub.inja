@@ -1,0 +1,11 @@
+{# What the tool reads the grammar class with, before it writes the real header. #}
+// Written by cookcc-cpp {{ version }} as a stand-in until it writes the real header.
+{{ baseMarker }}
+#ifndef {{ guard }}
+#define {{ guard }}
+
+## include "placeholder"
+#else
+#error "run cookcc-cpp to write this header"
+#endif // __COOKCC__
+#endif // {{ guard }}

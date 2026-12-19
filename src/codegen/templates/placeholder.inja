@@ -1,0 +1,23 @@
+{# The base class for the tool's own parse: only the types that a grammar class can name. #}
+#ifdef __COOKCC__
+// cookcc-cpp reads the grammar class with this placeholder instead of the code below.
+template <class Derived>
+class {{ base }}
+{
+public:
+    struct ASTNode
+    {
+    };
+    struct ASTListNode : ASTNode
+    {
+    };
+    struct YYValue
+    {
+    };
+    struct YYCaptured
+    {
+    };
+    struct YYSymbol
+    {
+    };
+};
