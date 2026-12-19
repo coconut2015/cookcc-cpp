@@ -21,6 +21,9 @@ The header is generated before the target is compiled, and again when the
 grammar, the flags, the tool or the jar changes. When the new header is the same
 as the old one, nothing is compiled again.
 
+The function also adds the directory of ``cookcc/ast.hpp`` to the target, a header that
+grammars with :ref:`lists and groups <values-operators>` need.
+
 Arguments
 ---------
 

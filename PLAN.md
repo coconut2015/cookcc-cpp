@@ -52,12 +52,13 @@ In:
   named groups, line mode, `yywrap`, push and pop of inputs, byte input (`char` buffer).
 - Parser: both table formats, error recovery with the `error` token, the extended grammar (`?`, `*`,
   `+`, `|`, groups), typed values, `args`, ignore and capture lists.
-- Output: one header, CRTP base class (D8), no runtime library.
+- Output: one header, CRTP base class (D8), no runtime library. Lists and groups need
+  `cookcc/ast.hpp` as well.
 - Errors from the tool and from CookCC shown at the C++ source position.
 - CMake function `cookcc_generate` (D10).
 
 Later (not 0.1): C++20 tag members (D4), `COOKCC(...)` macro and structured comments, C++26
-annotations (D7), positions (`position` option), AST nodes, Unicode input
+annotations (D7), positions (`position` option) of tokens and nodes, Unicode input
 (D9, after the benchmark), `-eob`, debug output, `compile_commands.json` reading (0.1 takes
 `-I`/`-D`/`-std` on the command line).
 
@@ -65,7 +66,8 @@ annotations (D7), positions (`position` option), AST nodes, Unicode input
 
 ```
 CMakeLists.txt
-include/cookcc/cookcc.hpp        public header: tag types later (the placeholder base is in each -o file)
+include/cookcc/ast.hpp           AST, ASTNode and ASTListNode, for grammars with lists or groups
+include/cookcc/cookcc.hpp        later: tag types (the placeholder base is in each -o file)
 src/
     main.cpp                     command line
     reader/                      libclang: find the grammar class, methods, types, token enum
@@ -181,8 +183,8 @@ Decided by the owner, 2026-12-18:
 - The generated base class is named by `[[cookcc::option (base = CalcBase)]]`, and the class
   derives from `CalcBase<Calc>`. Every generated header holds a placeholder base under
   `__COOKCC__`, so the tool's own parse never sees stale code. The placeholder is a class
-  template that declares only the types that the signatures of actions can name: `YYNode`,
-  `YYValue`, `YYCaptured` and `YYSymbol` (since M5). That is enough because the reader skips
+  template that declares only the types that the signatures of actions can name: `ASTNode`,
+  `ASTListNode`, `YYValue`, `YYCaptured` and `YYSymbol` (since M5). That is enough because the reader skips
   function bodies (`CXTranslationUnit_SkipFunctionBodies`). Only a use of another member outside a
   body, such as a `decltype` in a return type, would need more.
 - Replaced the same day by the owner: the output file is named in the option as well,
@@ -265,6 +267,10 @@ Done when: those pass as in M4.
 Decided by the owner, 2026-12-18: the value of an extended-grammar part (`*`, `+`, a group) is a
 generated node class, `YYNode`, with the name of the part and the values of its symbols, close to
 Java's `ASTNode`. There is still no runtime library.
+
+Replaced by the owner, 2026-12-19: the node classes are not generated. They have CookCC's names,
+`AST`, `ASTNode` and `ASTListNode`, and are in a header of their own, `include/cookcc/ast.hpp`. A
+parameter of type `ASTNode` also takes a list.
 
 Done 2026-12-18:
 

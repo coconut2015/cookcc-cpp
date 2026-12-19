@@ -75,7 +75,7 @@ Parser
    * - ``yyParse ()``
      - Parses the input. Returns ``0``, ``1`` after a syntax error, or what an
        action that returns ``int`` returned.
-   * - ``YYValue``, ``YYNode``
+   * - ``YYValue``, ``ASTNode``, ``ASTListNode``
      - The types of :ref:`values of lists and options <values-operators>`.
    * - ``yyGetErrorMessage (token)``
      - The message for a syntax error.

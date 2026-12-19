@@ -173,6 +173,7 @@ if (COOKCC_JAR)
         "conflict dangling Dangling dangling.input"
         "values values Values values.input"
         "values nolexer outer::inner::NoLexer none"
+        "values nodes Nodes nodes.input"
         # the examples of the user guide, docs_src/
         "../docs lists Lists lists.input"
         "../docs recover Recover recover.input")
@@ -214,7 +215,7 @@ if (COOKCC_JAR)
     endforeach ()
 
     # the CMake function and the example; tests/cmake/cmake.cmake
-    foreach (case example library makefiles duplicate subdirectory fetchcontent)
+    foreach (case example library operators makefiles duplicate subdirectory fetchcontent)
         add_test (NAME cmake.${case}
                   COMMAND "${CMAKE_COMMAND}" -DSOURCE=${PROJECT_SOURCE_DIR}
                           -DBUILD=${PROJECT_BINARY_DIR} -DCONFIG=$<CONFIG> -DJAR=${COOKCC_JAR}

@@ -31,7 +31,7 @@ public:
     // [rules]
     // one or more numbers, after an optional name
     [[cookcc::rule (sum, "NAME? ':' NUMBER+ ';'", args = (1, 3))]]
-    void sum (YYValue name, YYNode numbers)
+    void sum (YYValue name, ASTListNode numbers)
     {
         long total = 0;
         for (const YYValue& number : numbers)

@@ -53,8 +53,8 @@ input, and ``1`` after a syntax error it could not recover from.
 Values of lists and options
 ---------------------------
 
-The operators of the right-hand side have values of two types that are members of
-the generated class:
+The operators of the right-hand side have values of three types, which a grammar
+class can use by these names:
 
 ``YYValue``
    One value of any type, or none. It is a ``std::variant`` of
@@ -62,9 +62,13 @@ the generated class:
    ``std::get``, ``std::get_if`` and ``std::visit`` work on it. ``empty ()`` tells
    whether there is no value.
 
-``YYNode``
-   A list of ``YYValue``, with ``size ()``, ``empty ()``, ``[]`` and ``begin ()`` and
-   ``end ()`` for loops.
+``ASTNode``
+   The values of a group of symbols. It has ``size ()``, ``empty ()``, ``[]``, and
+   ``begin ()`` and ``end ()`` for loops. Each value is a ``YYValue``.
+
+``ASTListNode``
+   The values of a list. It derives from ``ASTNode``, so a parameter of type
+   ``ASTNode`` takes a list too.
 
 .. list-table::
    :header-rows: 1
@@ -73,11 +77,11 @@ the generated class:
    * - In the rule
      - Value
    * - ``X*``, ``X+``
-     - A ``YYNode`` with the value of each ``X``.
+     - An ``ASTListNode`` with the value of each ``X``.
    * - ``(X Y)*``, ``(X Y)+``
-     - One ``YYNode`` with all the values in order: ``X``, ``Y``, ``X``, ``Y``.
+     - One ``ASTListNode`` with all the values in order: ``X``, ``Y``, ``X``, ``Y``.
    * - ``(X Y)``
-     - A ``YYNode`` with the two values.
+     - An ``ASTNode`` with the two values.
    * - ``X?``, ``(X | Y)``
      - The value of the symbol. Take it as a ``YYValue``, since it can be missing
        or have several types.
@@ -94,6 +98,15 @@ The input ``a: 1 2 3; : 4 5;`` prints:
 
 .. literalinclude:: ../../tests/docs/lists.output
    :language: text
+
+The node classes have the names of CookCC's Java classes. They are in the header
+``cookcc/ast.hpp``, which comes with cookcc-cpp, and the generated header includes it
+if the grammar has lists or groups. ``cookcc_generate ()`` adds its directory to the
+target. Without CMake, pass it to the compiler: ``-I <where cookcc-cpp is
+installed>/include``.
+
+If your program has an ``ASTNode`` class of its own, write its full name in such a
+grammar class, such as ``::ASTNode`` or ``mylib::ASTNode``.
 
 A parameter of type ``YYValue`` is also the way to take a symbol whose rules
 return different types.

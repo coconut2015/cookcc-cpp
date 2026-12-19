@@ -19,9 +19,10 @@ is an ordinary C++ class.
    are no ``$1`` and ``$$`` placeholders, and the types are checked when the
    parser is generated.
 
-**One header, no library.**
+**Headers only, no library.**
    The tool writes a single C++17 header with the tables, the lexer and the
-   parser. Your program needs nothing else.
+   parser. Your program needs nothing else, except for lists and groups in
+   rules: their values are in a small header that comes with cookcc-cpp.
 
 **Part of the build.**
    One call of a CMake function generates the header and keeps it up to date.
@@ -42,7 +43,7 @@ Status
 
 The documentation is for version |version|, which is in development. There is
 no release yet. These CookCC features are not available in C++ so far: Unicode
-lexers, token positions, AST nodes and debug output.
+lexers, positions of tokens and nodes, and debug output.
 
 cookcc-cpp is licensed under the `Apache License 2.0
 <https://www.apache.org/licenses/LICENSE-2.0>`__.

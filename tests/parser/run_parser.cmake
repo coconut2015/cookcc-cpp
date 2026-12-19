@@ -46,6 +46,7 @@ else ()
 endif ()
 execute_process (
     COMMAND "${CXX}" ${flags} "-I${WORK}" "-I${DIR}"
+            "-I${CMAKE_CURRENT_LIST_DIR}/../../include"
             "-DGRAMMAR_HEADER=\"${NAME}.hpp\"" -DGRAMMAR_CLASS=${CLASS}
             "${CMAKE_CURRENT_LIST_DIR}/driver.cpp" ${output}
     RESULT_VARIABLE exit_code

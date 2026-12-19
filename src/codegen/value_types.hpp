@@ -35,7 +35,7 @@ namespace cookcc::codegen
     public:
         struct Alternative
         {
-            /** the canonical type, or NODE */
+            /** the canonical type, or NODE or LIST */
             std::string key;
             /**
              * The type as C++ code inside a member of the generated class. It is taken from the
@@ -45,8 +45,16 @@ namespace cookcc::codegen
             std::string code;
         };
 
-        /** the key of YYNode */
+        /** the keys of ASTNode and ASTListNode, which are also their names in the generated class
+         */
         static const char* const NODE;
+        static const char* const LIST;
+
+        /**
+         * What the action of a rule that CookCC added for an operator makes: NODE, LIST, or null if
+         * it passes on the value of its symbol, or has none.
+         */
+        static const char* made (const xtx::Rule& rule);
 
         /**
          * Finds the types, and checks that each parameter of a rule action takes the type that
@@ -62,6 +70,13 @@ namespace cookcc::codegen
         alternatives () const
         {
             return m_alternatives;
+        }
+
+        /** whether there are nodes or lists, so that the header needs cookcc/ast.hpp */
+        bool
+        hasNodes () const
+        {
+            return index (NODE) != 0 || index (LIST) != 0;
         }
 
         /** the index of the type in the variant; 0 if it is not in it */

@@ -11,6 +11,13 @@ The header does not exist until cookcc-cpp has run. In CMake, check that the
 target in ``cookcc_generate ()`` is the one that includes the grammar, or a library
 that it links. An editor shows the same error until the first build.
 
+The compiler cannot find cookcc/ast.hpp
+---------------------------------------
+
+A grammar with lists or groups needs this header of cookcc-cpp; see
+:ref:`values-operators`. ``cookcc_generate ()`` takes care of it. Without CMake, add
+``-I <where cookcc-cpp is installed>/include`` to the compiler flags.
+
 The compiler warns about unknown attributes
 -------------------------------------------
 

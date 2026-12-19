@@ -19,8 +19,8 @@ show (const T& value)
     }
     else
     {
-        // YYNode
-        std::string r = std::string (value.name ()) + " : [";
+        // ASTNode or ASTListNode
+        std::string r = std::string (value.getSymbolName ()) + " : [";
         for (const auto& child : value)
         {
             r += r.back () == '[' ? "" : ", ";

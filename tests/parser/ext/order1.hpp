@@ -32,7 +32,7 @@ public:
     void skip () {}
 
     [[cookcc::rule (stmt, "A B* C")]]
-    void star (std::string a, YYNode b, std::string c)
+    void star (std::string a, ASTListNode b, std::string c)
     {
         std::cout << "star: " << a << " " << show (b) << " " << c << "\n";
     }
