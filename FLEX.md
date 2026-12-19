@@ -78,7 +78,8 @@ section 2). So a missing feature lands in one of two places:
 | Grammar on the code | Patterns and rules can be annotations on the Java methods that act on them | The grammar is a separate `.l` file |
 | AST nodes | Extended grammar operators (`?`, `*`, `+`, groups) give ready-made tree nodes | Not applicable |
 | Yacc export | `-lang yacc` writes the grammar as a bison/yacc file | Not applicable |
-| `\e` and `\s` | Escape and space | Not supported |
+| `\e` | The escape character | Not supported; `\e` is the letter `e` |
+| `\s`, `\d`, `\w` and `\S`, `\D`, `\W` | White space, digits, word characters, and their opposites, also inside `[]` | Not supported; they are the letters. `[[:space:]]` and `[[:digit:]]` work in both |
 
 ## C. Features both have, under different names
 

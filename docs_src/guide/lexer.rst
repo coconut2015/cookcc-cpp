@@ -44,6 +44,9 @@ Patterns follow flex. The most common ones are:
      - Any character except ``\n``.
    * - ``[a-z_]``, ``[^a-z]``
      - A character in the set, or one that is not in it.
+   * - ``\s``, ``\d``, ``\w``
+     - White space (new lines too), a digit, a letter, digit or ``_``. ``\S``,
+       ``\D`` and ``\W`` are the opposites.
    * - ``r*``, ``r+``, ``r?``, ``r{2,5}``
      - Repetitions of ``r``.
    * - ``r|s``, ``(r)``

@@ -85,6 +85,7 @@ if (COOKCC_JAR)
         "bol bol1 Bol1 test.input"
         "bol bol2 Bol2 test.input"
         "bol bol3 Bol3 test.input"
+        "escape classes Classes classes.input"
         "eof eof1 Eof1 test.input"
         "eof eof2 Eof2 test.input"
         "linemode linemode1 LineMode1 linemode1.input"

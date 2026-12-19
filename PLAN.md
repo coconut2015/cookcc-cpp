@@ -168,7 +168,8 @@ Done 2026-12-18:
   when configuring. Without it they are left out with a warning.
 - CookCC gaps found and fixed in cookcc a27317b (PR 123): "Missing production for non-terminal" now
   names the rule that uses the symbol, so it is shown at that rule's tag (also inside `t*` and
-  `(A t)*`), and the incomplete-state warning wording is fixed. CI builds the jar from a27317b.
+  `(A t)*`), and the incomplete-state warning wording is fixed. CI builds the jar from a later
+  master; `COOKCC_COMMIT` in `ci.yml` names the commit.
 
 ### M4. Lexer code
 

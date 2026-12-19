@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_pattern_class_in_quotes.hpp:6:26: error: pattern: ab"\d", \d is a character class, which cannot be in quotes.
+1 error.
