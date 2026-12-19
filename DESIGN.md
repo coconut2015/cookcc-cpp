@@ -478,8 +478,8 @@ Points worth noting:
   `std::unique_ptr` AST nodes work.
 - **Token text without copies.** `yyText ()` returns a `std::string_view` into the buffer, valid until
   the next `yyLex ()`. The action copies it only when it keeps it.
-- **Table layout is the tool's choice.** XTX gives plain state numbers; the tool can store the
-  pre-multiplied flat layout that made the Java lexer faster, and pick `uint8_t`, `uint16_t` or
+- **Table layout is the tool's choice.** XTX gives plain state numbers; the tool stores the
+  pre-multiplied flat layout that made the Java lexer faster, and picks `uint8_t`, `uint16_t` or
   `uint32_t` from each array's `max`.
 - **Input.** A pointer/length buffer and `std::istream`. Section 9 covers text encodings.
 

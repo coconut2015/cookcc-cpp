@@ -245,7 +245,7 @@ token, and `int` or the token enum is the token itself. `token = $` is the end o
 | `base` | | the name of the generated base class; needed |
 | `output` | | the header to generate, unless `-o` or `cookcc_generate ()` names it |
 | `start` | the first rule's | the start symbol |
-| `lexer_table` | `compressed` | `full`, `ecs` or `compressed`: from fast to small |
+| `lexer_table` | `compressed` | `full`, `ecs` or `compressed`: from fast to small; `ecs` is about as fast as `full` ([benchmark](tests/benchmark/README.md)) |
 | `parser_table` | `compressed` | `ecs` or `compressed` |
 | `recovery` | `true` | `false` ends the parse at the first syntax error |
 | `line_mode` | `false` | CookCC's line mode |

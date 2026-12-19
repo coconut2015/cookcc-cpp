@@ -19,6 +19,7 @@
 #include "codegen/value_types.hpp"
 #include "version.hpp"
 
+#include <algorithm>
 #include <map>
 #include <set>
 #include <string_view>
@@ -208,6 +209,7 @@ namespace cookcc::codegen
             unsigned m_addedLine = 0;
             void writeLexer ();
             void writeTables (const xtx::Lexer& lexer);
+            bool writeRows (const xtx::Lexer& lexer);
             void writeNext (const xtx::Lexer& lexer);
             void writeActions (const xtx::Lexer& lexer);
             void writeCase (const xtx::Case& c);
@@ -232,6 +234,8 @@ namespace cookcc::codegen
             const xcc::XccDocument& m_xcc;
             Diagnostics& m_diags;
             std::string m_out;
+            /** what the number of a lexer state is multiplied by in the generated code */
+            long m_row = 1;
             /** the members after the runtime: group and trail data */
             std::string m_data;
             ValueTypes m_values;
@@ -346,13 +350,18 @@ namespace cookcc::codegen
                                         "cookcc-cpp does not generate yet");
                 return;
             }
+            if (const xtx::Array* next = lexer.array ("next"); next && lexer.table != "compressed")
+            {
+                // the accept value and the transitions
+                m_row = next->columns + 1;
+            }
             if (!lexer.states.empty ())
             {
                 m_out += "public:\n    // lexer states\n";
                 for (const xtx::State& s : lexer.states)
                 {
                     m_out += "    static constexpr int " + s.name + " = " +
-                             std::to_string (s.begin) + ";\n";
+                             std::to_string (s.begin * m_row) + ";\n";
                 }
                 m_out += "\n";
             }
@@ -383,8 +392,10 @@ namespace cookcc::codegen
             };
             m_out += "    // the symbol of the end of input\n";
             m_out += "    static constexpr int yy_eof = " + std::to_string (stat ("eof")) + ";\n";
-            m_out += "    static constexpr int yy_states = " + std::to_string (stat ("states")) +
-                     ";\n\n";
+            m_out +=
+                "    static constexpr int yy_states = " + std::to_string (stat ("states")) + ";\n";
+            m_out += "    // the numbers of the states are multiples of this\n";
+            m_out += "    static constexpr int yy_row = " + std::to_string (m_row) + ";\n\n";
             if (!m_xtx.parser)
             {
                 m_out += "    void yyResetParser () {}\n";
@@ -429,6 +440,15 @@ namespace cookcc::codegen
         void
         HeaderWriter::writeTables (const xtx::Lexer& lexer)
         {
+            if (lexer.table != "compressed")
+            {
+                if (!writeRows (lexer))
+                {
+                    m_diags.error (m_g.pos, "CookCC wrote a lexer table '" + lexer.table +
+                                                "' with missing parts");
+                }
+                return;
+            }
             for (const xtx::Array& a : lexer.arrays)
             {
                 if (a.name == "nul")
@@ -441,19 +461,71 @@ namespace cookcc::codegen
             m_out += "\n";
         }
 
+        // The full and ecs tables as one array with a row for each state: its accept value, then
+        // the state on each symbol. A state is the offset of its row, so that a transition is one
+        // lookup without a multiplication, as in CookCC's Java lexers (cookcc PR 85).
+        bool
+        HeaderWriter::writeRows (const xtx::Lexer& lexer)
+        {
+            const xtx::Array* next = lexer.array ("next");
+            const xtx::Array* accept = lexer.array ("accept");
+            const xtx::Array* ecs = lexer.array ("ecs");
+            if (!next || !accept || (lexer.table == "ecs" && !ecs) || next->columns <= 0 ||
+                next->rows <= 0 || (long)next->values.size () != next->rows * next->columns ||
+                (long)accept->values.size () < next->rows)
+            {
+                return false;
+            }
+            if (lexer.table == "ecs")
+            {
+                // column 0 is the accept value
+                xtx::Array columns = *ecs;
+                ++columns.min;
+                ++columns.max;
+                for (long& v : columns.values)
+                {
+                    ++v;
+                }
+                writeArray (columns, "yy_");
+            }
+            xtx::Array rows;
+            rows.name = "next";
+            rows.min = std::min (accept->min, 0L);
+            rows.max = std::max (accept->max, (next->rows - 1) * m_row);
+            rows.values.reserve ((std::size_t)(next->rows * m_row));
+            for (long row = 0; row < next->rows; ++row)
+            {
+                rows.values.push_back (accept->values[(std::size_t)row]);
+                for (long column = 0; column < next->columns; ++column)
+                {
+                    rows.values.push_back (
+                        next->values[(std::size_t)(row * next->columns + column)] * m_row);
+                }
+            }
+            m_out +=
+                "    // a row for each state: its accept value, then the state on each symbol\n";
+            writeArray (rows, "yy_");
+            m_out += "\n";
+            return true;
+        }
+
         void
         HeaderWriter::writeNext (const xtx::Lexer& lexer)
         {
+            m_out +=
+                "    static int yyAccept (int state)\n    {\n        return static_cast<int> (";
+            m_out += lexer.table == "compressed" ? "yy_accept" : "yy_next";
+            m_out += "[state]);\n    }\n\n";
             m_out += "    // the DFA state after state on symbol, 0 if none (table " + lexer.table +
                      ")\n";
             m_out += "    static int yyNext (int state, int symbol)\n    {\n";
             if (lexer.table == "full")
             {
-                m_out += "        return yy_next[state * yy_nextColumns + symbol];\n";
+                m_out += "        return static_cast<int> (yy_next[state + 1 + symbol]);\n";
             }
             else if (lexer.table == "ecs")
             {
-                m_out += "        return yy_next[state * yy_nextColumns + yy_ecs[symbol]];\n";
+                m_out += "        return static_cast<int> (yy_next[state + yy_ecs[symbol]]);\n";
             }
             else
             {

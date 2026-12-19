@@ -4,7 +4,7 @@ Status: decisions made (section 2), M0 done ([SPIKES.md](SPIKES.md)), M1 done (C
 (`--dump-model`, golden tests in `tests/grammar/`), M3 done (`--dump-xcc`, `--dump-xtx`, golden
 tests in `tests/xtx/`), M4 done (the lexer, tests in `tests/lexer/`), M5 done
 (the parser, tests in `tests/parser/`) and M6 done (CMake, the example, macOS and Windows),
-2026-12-18. Before 0.1: the pre-multiplied table layout with the benchmarks.
+2026-12-18, and the pre-multiplied table layout with its benchmark (`tests/benchmark/`), 2026-12-19.
 [DESIGN.md](DESIGN.md) says what the tool is and why; this file says in what order to build it and
 how to tell each step is done. Section numbers like "D5" refer to DESIGN.md.
 
@@ -215,7 +215,7 @@ Decided by the owner, 2026-12-18:
 Done when: those tests pass with all three table formats, compiled with clang-22 (libc++ and
 libstdc++) and gcc 15, with `-Wall -Wextra -Werror` on the generated code.
 
-Done 2026-12-18, except the pre-multiplied table layout:
+Done 2026-12-18; the pre-multiplied table layout came on 2026-12-19:
 
 - `cookcc-cpp` writes the header named by the `output` option, or `-o <file>`, and adds its
   `#include` to the grammar file (`tests/output/`). The parts that do not depend on the grammar
@@ -237,8 +237,10 @@ Done 2026-12-18, except the pre-multiplied table layout:
   not wait. `std::cin` synchronized with stdio has no buffer and is read a char at a time; the
   README says to call `std::ios::sync_with_stdio (false)`. Check this before the benchmarks of
   DESIGN.md section 9.
-- Not done: the pre-multiplied layout for `ecs` and `full` (cookcc PR 85). The tables are plain
-  rows for now.
+- `ecs` and `full` are one array with a row for each state, its accept value first, and a state is the
+  offset of its row (cookcc PR 85). `tests/benchmark/` has the numbers: `ecs` is 10 to 29% faster
+  and now about as fast as `full`. `full` gains up to 10%, and little on real text, but its table
+  doubles above 65535 entries, which is 255 states.
 
 ### M5. Parser code
 
@@ -277,7 +279,7 @@ Done 2026-12-18:
 - Not ported from CookCC's tests: `position` (later, section 3), `debug` (no debug output in 0.1),
   `api/api` (it prints the state stack with Java's `getStateString ()`), and two of the four
   `conflict` grammars, which only test the tables.
-- The pre-multiplied table layout of M4 is still open; it comes with the benchmarks, before 0.1.
+- The pre-multiplied table layout of M4 was done after M6.
 
 ### M6. Build integration and the first release
 
