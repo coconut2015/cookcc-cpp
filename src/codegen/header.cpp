@@ -432,6 +432,7 @@ namespace cookcc::codegen
             data["bolStates"] = lexer.bolStates;
             data["lineMode"] = lexer.lineMode;
             data["yywrap"] = lexer.yywrap;
+            data["longTokens"] = m_g.options.longTokens;
             data["hasGroups"] = groups;
             data["trailSplits"] = trailSplits;
             data["eof"] = stat (lexer.stats, "eof");

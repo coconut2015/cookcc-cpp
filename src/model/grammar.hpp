@@ -298,6 +298,8 @@ namespace cookcc::model
         /** track the beginning of a line even when no pattern uses ^ */
         bool bol = false;
         bool warnBackup = false;
+        /** a faster lexer for long tokens, with more code */
+        bool longTokens = false;
         /** call yyWrap () at the end of each input */
         bool yywrap = false;
         /** false: a syntax error ends the parse */

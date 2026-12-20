@@ -2,7 +2,7 @@ exit 1
 --- stdout
 --- stderr
 error_tag_names.hpp:3:46: error: option 'unicode' is not supported yet in cookcc-cpp
-error_tag_names.hpp:3:62: error: unknown option 'colour'; the options are base, bol, lexer_table, line_mode, output, parser_table, recovery, start, warn_backup and yywrap
+error_tag_names.hpp:3:62: error: unknown option 'colour'; the options are base, bol, lexer_table, line_mode, long_tokens, output, parser_table, recovery, start, warn_backup and yywrap
 error_tag_names.hpp:4:18: error: 'cookcc::lex' does not go on a class
 error_tag_names.hpp:8:42: error: 'cookcc::lex' does not go on an enum
 error_tag_names.hpp:11:35: error: 'cookcc::rule' does not go on an enumerator

@@ -115,6 +115,9 @@ The arguments of ``[[cookcc::option (...)]]`` are always named:
    * - ``bol``
      - ``false``
      - Keeps track of the beginning of a line even when no pattern uses ``^``.
+   * - ``long_tokens``
+     - ``false``
+     - Makes the lexer faster for long tokens. See :doc:`table-formats`.
    * - ``yywrap``
      - ``false``
      - Calls ``yyWrap ()`` at the end of each input.

@@ -18,17 +18,19 @@
 #
 #   cmake -DTOOL=<cookcc-cpp> -DJAR=<jar> -DCXX=<compiler> [-DCXXFLAGS=<flags>] -DDIR=<dir>
 #         -DNAME=<name> -DCLASS=<class> -DINPUT=<input> -DTABLE=<table> -DWORK=<dir>
-#         [-DARGS=<buffer size> [mem]] [-DCONTAINS=<text>] -P run_lexer.cmake
+#         [-DARGS=<buffer size> [mem]] [-DCONTAINS=<text>] [-DTOOLFLAGS=<flags>]
+#         -P run_lexer.cmake
 #
 # ARGS go to driver.cpp after the input: a buffer size, and "mem" to read from memory.
-# CONTAINS is text that the generated header must have.
+# CONTAINS is text that the generated header must have. TOOLFLAGS go to cookcc-cpp.
 
+separate_arguments (tool_flags UNIX_COMMAND "${TOOLFLAGS}")
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
 
 execute_process (
     COMMAND "${TOOL}" -o "${WORK}/${NAME}_lexer.hpp" --lexer-table ${TABLE} --cookcc-jar "${JAR}"
-            "${DIR}/${NAME}.hpp" "-I${WORK}"
+            ${tool_flags} "${DIR}/${NAME}.hpp" "-I${WORK}"
     RESULT_VARIABLE exit_code
     OUTPUT_VARIABLE out
     ERROR_VARIABLE err)

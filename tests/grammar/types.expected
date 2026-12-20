@@ -1,7 +1,7 @@
 exit 0
 --- stdout
 grammar calc::inner::Types types.hpp:22:9
-option lexer_table=full parser_table=ecs line_mode=true bol=false warn_backup=true yywrap=false base=- output=- start=list
+option lexer_table=full parser_table=ecs line_mode=true bol=false warn_backup=true yywrap=false base=- long_tokens=true output=- start=list
 tokens calc::inner::Types::Token unscoped types.hpp:30:13
   none: NUMBER=0 WORD=1
 method number types.hpp:37:19: calc::inner::Types::Token ()

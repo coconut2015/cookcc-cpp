@@ -81,6 +81,8 @@ if (COOKCC_JAR)
         "trail trail3 Trail3 test.input"
         "states fileheader FileHeader test.input"
         "states names Names names.input"
+        "longtokens longtokens LongTokens longtokens.input"
+        "longtokens longlines LongLines longlines.input"
         "states tight Tight test.input"
         "vartrail vartrail VarTrail vartrail.input"
         "vartrail emptyhead EmptyHead emptyhead.input"
@@ -112,6 +114,9 @@ if (COOKCC_JAR)
             if (name STREQUAL "manystates" AND table STREQUAL "full")
                 # what this grammar is for: more than 65535 entries
                 set (contains "std::uint32_t yy_next[]")
+            elseif (dir STREQUAL "longtokens")
+                # the option of the class
+                set (contains "yySkipSame")
             endif ()
             add_test (NAME lexer.${name}.${table}
                       COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
@@ -123,10 +128,22 @@ if (COOKCC_JAR)
                               -DWORK=${CMAKE_CURRENT_BINARY_DIR}/lexer/${name}.${table}
                               -P ${CMAKE_CURRENT_SOURCE_DIR}/lexer/run_lexer.cmake)
         endforeach ()
+        if (NOT dir STREQUAL "longtokens")
+            # --long-tokens changes only the speed
+            add_test (NAME lexer.${name}.long
+                      COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp>
+                              -DJAR=${COOKCC_JAR} -DCXX=${CMAKE_CXX_COMPILER} "-DMSVC=${MSVC}"
+                              "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
+                              -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/lexer/${dir} -DNAME=${name}
+                              -DCLASS=${class} -DINPUT=${input} -DTABLE=ecs
+                              -DTOOLFLAGS=--long-tokens -DCONTAINS=yySkipSame
+                              -DWORK=${CMAKE_CURRENT_BINARY_DIR}/lexer/${name}.long
+                              -P ${CMAKE_CURRENT_SOURCE_DIR}/lexer/run_lexer.cmake)
+        endif ()
     endforeach ()
 
-    # a few grammars again with a buffer of 1 and 3 chars, so that tokens cross refills, and
-    # from memory: <dir> <grammar> <class> <input>
+    # a few grammars again with a buffer of 1, 3 and 7 chars, so that tokens cross refills, from
+    # memory, and with --long-tokens and a buffer of 7 chars: <dir> <grammar> <class> <input>
     set (lexer_buffer_tests
         "c c CLexer test.input"
         "states tight Tight test.input"
@@ -135,16 +152,22 @@ if (COOKCC_JAR)
         "group group Group test.input"
         "backup backup Backup backup.input"
         "backup gaps Gaps backup.input"
-        "bol bol2 Bol2 test.input")
+        "bol bol2 Bol2 test.input"
+        "longtokens longtokens LongTokens longtokens.input"
+        "longtokens longlines LongLines longlines.input")
     foreach (entry ${lexer_buffer_tests})
         separate_arguments (entry)
         list (GET entry 0 dir)
         list (GET entry 1 name)
         list (GET entry 2 class)
         list (GET entry 3 input)
-        foreach (variant buf1 buf3 mem)
+        foreach (variant buf1 buf3 buf7 mem long7)
+            set (tool_flags "")
             if (variant STREQUAL "mem")
                 set (args "0 mem")
+            elseif (variant STREQUAL "long7")
+                set (args 7)
+                set (tool_flags --long-tokens)
             else ()
                 string (SUBSTRING "${variant}" 3 -1 args)
             endif ()
@@ -154,7 +177,7 @@ if (COOKCC_JAR)
                               "-DCXXFLAGS=${unknown_attributes} ${COOKCC_TEST_CXXFLAGS}"
                               -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/lexer/${dir} -DNAME=${name}
                               -DCLASS=${class} -DINPUT=${input} -DTABLE=compressed
-                              "-DARGS=${args}"
+                              "-DARGS=${args}" "-DTOOLFLAGS=${tool_flags}"
                               -DWORK=${CMAKE_CURRENT_BINARY_DIR}/lexer/${name}.${variant}
                               -P ${CMAKE_CURRENT_SOURCE_DIR}/lexer/run_lexer.cmake)
         endforeach ()
