@@ -62,7 +62,7 @@ it goes back for the longest match only if it read too far, and rules with the s
 ### Actions in yyLex (), 2026-12-19
 
 Before, `yyLex ()` called a function, `yyAction ()`, that chose the action of each token. After, the
-`switch` is in `yyLex ()` itself. The change of the time, from the results below and those before the
+`switch` is in `yyLex ()` itself. The change of the time, from measurements before and after the
 change, with the fastest of 7 runs of 2 passes. The actions have code of their own (`--distinct-actions`):
 
 | Table | Input | clang 22 | gcc 15 | MSVC 19.52 |
@@ -123,7 +123,7 @@ py generators\compare.py --generated lexers-distinct --cxx cl --json windows-dis
     --reflex-include RE-flex\include --reflex-lib reflex.lib corpus.txt
 ```
 
-Without that library, delete the directories `13-reflex` to `15-reflex` first, to leave RE/flex out.
+Without that library, delete the directories `16-reflex` to `18-reflex` first, to leave RE/flex out.
 
 ### Charts
 
@@ -137,7 +137,7 @@ generators/charts.py ../../docs_src/reference/performance/mac results/mac-distin
     results/mac-plain.json
 ```
 
-### Results, 2026-12-19
+### Results, 2026-12-20
 
 MB/s on an Intel Core Ultra 9 275HX, `-O2` or `/O2`, the fastest of 7 runs of 2 passes, with clang and gcc
 in WSL and with MSVC on Windows. `short` and `long` are 34 MB of SQL with short and with long tokens, and
@@ -146,171 +146,197 @@ flexc++ 2.17.01, RE/flex 6.5.0, re2c 4.4. flexc++ reads only streams. [results](
 performance page of the user guide,
 [docs_src/reference/performance.rst](../../docs_src/reference/performance.rst), explains the results.
 
-The median run was 1 to 3% slower than the fastest on average, and 12% at most.
+The lexers with `long_tokens` were generated with `--long-tokens`.
+
+The median run was 1 to 2% slower than the fastest on average, and 5% at most.
 
 `--distinct-actions`, clang 22.1.8:
 
 | Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
 |---|---|---|---|---|---|---|---|
-| cookcc-cpp full | 297 | 703 | 343 | 290 | 652 | 329 | 913 |
-| cookcc-cpp ecs | 284 | 695 | 326 | 277 | 644 | 313 | 85 |
-| cookcc-cpp compressed | 200 | 322 | 214 | 193 | 306 | 207 | 16 |
-| flex -Cf | 310 | 676 | 332 | 304 | 622 | 320 | 470 |
-| flex -CF | 296 | 561 | 320 | 287 | 514 | 310 | 657 |
-| flex -Cfe | 282 | 543 | 304 | 274 | 504 | 295 | 89 |
-| flex -Ce | 201 | 288 | 205 | 200 | 275 | 200 | 21 |
-| flex -Cem | 194 | 279 | 194 | 187 | 267 | 187 | 21 |
-| flex C++ -Cf | 298 | 650 | 321 | 300 | 615 | 317 | 475 |
-| flex C++ -Cfe | 274 | 518 | 290 | 269 | 500 | 285 | 95 |
-| flex C++ -Cem | 196 | 272 | 195 | 192 | 266 | 193 | 27 |
-| flexc++ |  |  |  | 9 | 85 | 8 | 244 |
-| RE/flex | 135 | 464 | 112 | 131 | 431 | 110 | 337 |
-| RE/flex --full | 135 | 465 | 114 | 134 | 433 | 112 | 359 |
-| RE/flex --fast | 182 | 832 | 168 | 179 | 719 | 163 | 384 |
-| re2c | 483 | 2140 | 405 | 425 | 1665 | 356 | 228 |
+| cookcc-cpp full | 296 | 709 | 340 | 290 | 663 | 328 | 913 |
+| cookcc-cpp ecs | 284 | 692 | 328 | 277 | 662 | 316 | 85 |
+| cookcc-cpp compressed | 201 | 324 | 215 | 196 | 313 | 205 | 16 |
+| cookcc-cpp full long_tokens | 290 | 2571 | 293 | 285 | 2101 | 290 | 913 |
+| cookcc-cpp ecs long_tokens | 297 | 2135 | 334 | 287 | 1803 | 324 | 85 |
+| cookcc-cpp compressed long_tokens | 205 | 868 | 212 | 202 | 813 | 206 | 17 |
+| flex -Cf | 309 | 680 | 335 | 308 | 631 | 325 | 470 |
+| flex -CF | 291 | 560 | 321 | 286 | 519 | 304 | 657 |
+| flex -Cfe | 282 | 536 | 301 | 274 | 508 | 294 | 89 |
+| flex -Ce | 201 | 291 | 208 | 198 | 280 | 202 | 21 |
+| flex -Cem | 194 | 279 | 193 | 192 | 269 | 189 | 21 |
+| flex C++ -Cf | 299 | 647 | 318 | 301 | 622 | 315 | 475 |
+| flex C++ -Cfe | 273 | 527 | 293 | 271 | 508 | 282 | 95 |
+| flex C++ -Cem | 195 | 269 | 196 | 191 | 270 | 192 | 27 |
+| flexc++ |  |  |  | 9 | 87 | 8 | 244 |
+| RE/flex | 135 | 464 | 113 | 133 | 444 | 111 | 337 |
+| RE/flex --full | 136 | 465 | 114 | 135 | 442 | 111 | 359 |
+| RE/flex --fast | 179 | 810 | 166 | 177 | 726 | 165 | 384 |
+| re2c | 490 | 2142 | 408 | 434 | 1743 | 357 | 228 |
 
 `--distinct-actions`, gcc 15.2.0:
 
 | Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
 |---|---|---|---|---|---|---|---|
-| cookcc-cpp full | 299 | 690 | 349 | 290 | 646 | 332 | 916 |
-| cookcc-cpp ecs | 283 | 691 | 332 | 282 | 646 | 320 | 88 |
-| cookcc-cpp compressed | 206 | 281 | 209 | 203 | 269 | 208 | 20 |
-| flex -Cf | 304 | 612 | 333 | 298 | 550 | 318 | 468 |
-| flex -CF | 272 | 520 | 317 | 263 | 486 | 310 | 655 |
-| flex -Cfe | 269 | 495 | 295 | 266 | 462 | 291 | 88 |
-| flex -Ce | 164 | 278 | 164 | 162 | 264 | 161 | 20 |
-| flex -Cem | 167 | 273 | 163 | 165 | 259 | 161 | 19 |
-| flex C++ -Cf | 304 | 583 | 320 | 302 | 550 | 325 | 477 |
-| flex C++ -Cfe | 265 | 477 | 299 | 263 | 462 | 291 | 97 |
-| flex C++ -Cem | 201 | 261 | 198 | 196 | 252 | 196 | 29 |
-| flexc++ |  |  |  | 9 | 83 | 8 | 252 |
-| RE/flex | 146 | 392 | 118 | 146 | 365 | 115 | 368 |
-| RE/flex --full | 147 | 395 | 117 | 149 | 377 | 116 | 389 |
-| RE/flex --fast | 201 | 804 | 185 | 201 | 727 | 184 | 459 |
-| re2c | 257 | 1399 | 229 | 376 | 1088 | 340 | 133 |
+| cookcc-cpp full | 301 | 713 | 353 | 298 | 677 | 343 | 916 |
+| cookcc-cpp ecs | 287 | 708 | 338 | 283 | 661 | 330 | 88 |
+| cookcc-cpp compressed | 208 | 288 | 213 | 206 | 281 | 209 | 20 |
+| cookcc-cpp full long_tokens | 303 | 2429 | 343 | 298 | 2041 | 332 | 916 |
+| cookcc-cpp ecs long_tokens | 286 | 2006 | 333 | 279 | 1789 | 321 | 89 |
+| cookcc-cpp compressed long_tokens | 209 | 811 | 214 | 200 | 748 | 206 | 21 |
+| flex -Cf | 307 | 624 | 340 | 300 | 585 | 331 | 468 |
+| flex -CF | 274 | 535 | 322 | 269 | 506 | 309 | 655 |
+| flex -Cfe | 273 | 512 | 301 | 269 | 482 | 294 | 88 |
+| flex -Ce | 168 | 286 | 168 | 167 | 274 | 166 | 20 |
+| flex -Cem | 169 | 282 | 166 | 165 | 268 | 164 | 19 |
+| flex C++ -Cf | 306 | 601 | 324 | 301 | 588 | 329 | 477 |
+| flex C++ -Cfe | 271 | 490 | 297 | 267 | 484 | 293 | 97 |
+| flex C++ -Cem | 202 | 266 | 203 | 198 | 262 | 201 | 29 |
+| flexc++ |  |  |  | 9 | 85 | 8 | 252 |
+| RE/flex | 149 | 394 | 118 | 146 | 381 | 117 | 368 |
+| RE/flex --full | 150 | 398 | 119 | 149 | 382 | 117 | 389 |
+| RE/flex --fast | 203 | 799 | 185 | 201 | 796 | 184 | 459 |
+| re2c | 261 | 1420 | 229 | 391 | 1124 | 347 | 133 |
 
 `--distinct-actions`, MSVC 19.52, on Windows:
 
 | Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
 |---|---|---|---|---|---|---|---|
-| cookcc-cpp full | 297 | 745 | 340 | 261 | 557 | 294 | 914 |
-| cookcc-cpp ecs | 288 | 731 | 327 | 255 | 560 | 288 | 86 |
-| cookcc-cpp compressed | 205 | 283 | 209 | 188 | 252 | 192 | 18 |
-| flex -Cf | 312 | 627 | 345 | 283 | 532 | 311 | 470 |
-| flex -CF | 305 | 627 | 345 | 277 | 522 | 313 | 658 |
-| flex -Cfe | 281 | 526 | 313 | 257 | 444 | 285 | 90 |
-| flex -Ce | 196 | 268 | 200 | 184 | 245 | 188 | 22 |
-| flex -Cem | 192 | 265 | 192 | 182 | 246 | 184 | 22 |
-| flex C++ -Cf | 301 | 614 | 325 | 265 | 489 | 285 | 481 |
-| flex C++ -Cfe | 269 | 503 | 293 | 240 | 417 | 262 | 100 |
-| flex C++ -Cem | 194 | 259 | 193 | 178 | 232 | 179 | 32 |
-| flexc++ |  |  |  | 16 | 52 | 15 | 252 |
-| RE/flex | 122 | 405 | 105 | 118 | 372 | 102 | 328 |
-| RE/flex --full | 121 | 413 | 104 | 117 | 377 | 102 | 348 |
-| RE/flex --fast | 154 | 659 | 131 | 146 | 585 | 128 | 351 |
-| re2c | 463 | 2248 | 382 | 330 | 904 | 281 | 150 |
+| cookcc-cpp full | 297 | 735 | 340 | 261 | 563 | 292 | 914 |
+| cookcc-cpp ecs | 287 | 732 | 329 | 254 | 561 | 287 | 86 |
+| cookcc-cpp compressed | 205 | 282 | 210 | 188 | 250 | 192 | 18 |
+| cookcc-cpp full long_tokens | 304 | 2642 | 345 | 268 | 1254 | 296 | 914 |
+| cookcc-cpp ecs long_tokens | 290 | 2194 | 335 | 258 | 1126 | 290 | 87 |
+| cookcc-cpp compressed long_tokens | 219 | 717 | 223 | 199 | 550 | 203 | 18 |
+| flex -Cf | 312 | 635 | 345 | 283 | 529 | 308 | 470 |
+| flex -CF | 305 | 624 | 348 | 278 | 524 | 310 | 658 |
+| flex -Cfe | 281 | 527 | 314 | 257 | 452 | 284 | 90 |
+| flex -Ce | 196 | 268 | 200 | 183 | 245 | 187 | 22 |
+| flex -Cem | 192 | 266 | 193 | 182 | 244 | 184 | 22 |
+| flex C++ -Cf | 299 | 610 | 325 | 266 | 489 | 283 | 481 |
+| flex C++ -Cfe | 269 | 502 | 293 | 240 | 416 | 260 | 100 |
+| flex C++ -Cem | 194 | 259 | 193 | 178 | 232 | 178 | 32 |
+| flexc++ |  |  |  | 16 | 51 | 15 | 252 |
+| RE/flex | 122 | 407 | 105 | 119 | 377 | 102 | 328 |
+| RE/flex --full | 121 | 416 | 105 | 117 | 378 | 102 | 348 |
+| RE/flex --fast | 152 | 655 | 130 | 146 | 590 | 127 | 351 |
+| re2c | 460 | 2293 | 381 | 330 | 905 | 280 | 150 |
 
 Actions that only return, clang 22.1.8:
 
 | Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
 |---|---|---|---|---|---|---|---|
-| cookcc-cpp full | 340 | 700 | 379 | 331 | 651 | 366 | 910 |
-| cookcc-cpp ecs | 323 | 708 | 363 | 314 | 642 | 354 | 83 |
-| cookcc-cpp compressed | 212 | 328 | 226 | 204 | 309 | 217 | 14 |
-| flex -Cf | 364 | 681 | 384 | 354 | 618 | 375 | 466 |
-| flex -CF | 337 | 572 | 358 | 328 | 514 | 348 | 654 |
-| flex -Cfe | 319 | 554 | 340 | 310 | 497 | 327 | 86 |
-| flex -Ce | 214 | 297 | 225 | 208 | 283 | 221 | 18 |
-| flex -Cem | 205 | 282 | 209 | 201 | 266 | 204 | 18 |
-| flex C++ -Cf | 358 | 651 | 375 | 353 | 619 | 369 | 472 |
-| flex C++ -Cfe | 321 | 523 | 337 | 314 | 505 | 333 | 92 |
-| flex C++ -Cem | 208 | 272 | 213 | 205 | 269 | 209 | 23 |
-| flexc++ |  |  |  | 9 | 86 | 8 | 242 |
-| RE/flex | 136 | 463 | 113 | 133 | 439 | 112 | 337 |
-| RE/flex --full | 136 | 462 | 114 | 134 | 438 | 113 | 359 |
-| RE/flex --fast | 179 | 798 | 169 | 179 | 724 | 166 | 384 |
-| re2c | 488 | 2005 | 404 | 426 | 1668 | 350 | 237 |
+| cookcc-cpp full | 344 | 704 | 378 | 329 | 681 | 371 | 910 |
+| cookcc-cpp ecs | 322 | 692 | 371 | 315 | 680 | 358 | 83 |
+| cookcc-cpp compressed | 215 | 324 | 227 | 205 | 322 | 216 | 14 |
+| cookcc-cpp full long_tokens | 324 | 2591 | 345 | 316 | 2146 | 335 | 911 |
+| cookcc-cpp ecs long_tokens | 336 | 2161 | 376 | 323 | 1912 | 367 | 83 |
+| cookcc-cpp compressed long_tokens | 220 | 876 | 223 | 216 | 827 | 220 | 15 |
+| flex -Cf | 366 | 678 | 385 | 357 | 635 | 375 | 466 |
+| flex -CF | 340 | 562 | 362 | 327 | 525 | 343 | 654 |
+| flex -Cfe | 320 | 550 | 343 | 310 | 509 | 325 | 86 |
+| flex -Ce | 214 | 291 | 228 | 205 | 287 | 220 | 18 |
+| flex -Cem | 206 | 279 | 209 | 200 | 271 | 205 | 18 |
+| flex C++ -Cf | 360 | 650 | 376 | 352 | 646 | 370 | 472 |
+| flex C++ -Cfe | 321 | 524 | 337 | 315 | 507 | 334 | 92 |
+| flex C++ -Cem | 209 | 275 | 216 | 204 | 270 | 207 | 23 |
+| flexc++ |  |  |  | 9 | 85 | 8 | 242 |
+| RE/flex | 137 | 466 | 114 | 132 | 440 | 110 | 337 |
+| RE/flex --full | 136 | 465 | 114 | 133 | 450 | 113 | 359 |
+| RE/flex --fast | 183 | 828 | 169 | 178 | 744 | 164 | 384 |
+| re2c | 492 | 2039 | 413 | 430 | 1821 | 344 | 237 |
 
 Actions that only return, gcc 15.2.0:
 
 | Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
 |---|---|---|---|---|---|---|---|
-| cookcc-cpp full | 330 | 612 | 366 | 322 | 576 | 357 | 914 |
-| cookcc-cpp ecs | 306 | 604 | 343 | 301 | 574 | 342 | 86 |
-| cookcc-cpp compressed | 215 | 275 | 218 | 211 | 270 | 212 | 18 |
-| flex -Cf | 344 | 614 | 378 | 329 | 556 | 363 | 467 |
-| flex -CF | 303 | 520 | 342 | 294 | 477 | 337 | 655 |
-| flex -Cfe | 307 | 495 | 333 | 298 | 458 | 318 | 87 |
-| flex -Ce | 167 | 278 | 170 | 164 | 266 | 168 | 19 |
-| flex -Cem | 172 | 271 | 169 | 167 | 259 | 167 | 18 |
-| flex C++ -Cf | 350 | 577 | 381 | 344 | 556 | 374 | 476 |
-| flex C++ -Cfe | 310 | 475 | 336 | 305 | 455 | 325 | 96 |
-| flex C++ -Cem | 208 | 261 | 211 | 207 | 254 | 208 | 28 |
-| flexc++ |  |  |  | 9 | 83 | 8 | 250 |
-| RE/flex | 146 | 392 | 116 | 145 | 362 | 115 | 368 |
-| RE/flex --full | 147 | 400 | 115 | 146 | 377 | 116 | 389 |
-| RE/flex --fast | 200 | 786 | 184 | 199 | 756 | 184 | 459 |
-| re2c | 256 | 1457 | 225 | 365 | 1067 | 333 | 138 |
+| cookcc-cpp full | 331 | 614 | 370 | 325 | 605 | 363 | 914 |
+| cookcc-cpp ecs | 311 | 618 | 353 | 304 | 588 | 345 | 86 |
+| cookcc-cpp compressed | 215 | 279 | 219 | 214 | 275 | 216 | 18 |
+| cookcc-cpp full long_tokens | 330 | 2422 | 379 | 324 | 2061 | 367 | 914 |
+| cookcc-cpp ecs long_tokens | 315 | 2010 | 364 | 306 | 1757 | 350 | 87 |
+| cookcc-cpp compressed long_tokens | 217 | 802 | 214 | 208 | 754 | 208 | 19 |
+| flex -Cf | 342 | 633 | 377 | 334 | 574 | 365 | 467 |
+| flex -CF | 307 | 533 | 351 | 295 | 490 | 337 | 655 |
+| flex -Cfe | 310 | 504 | 332 | 301 | 471 | 319 | 87 |
+| flex -Ce | 169 | 279 | 173 | 167 | 270 | 169 | 19 |
+| flex -Cem | 171 | 279 | 173 | 169 | 263 | 167 | 18 |
+| flex C++ -Cf | 350 | 585 | 383 | 347 | 575 | 377 | 476 |
+| flex C++ -Cfe | 310 | 484 | 338 | 305 | 465 | 334 | 96 |
+| flex C++ -Cem | 211 | 261 | 214 | 208 | 259 | 212 | 28 |
+| flexc++ |  |  |  | 9 | 84 | 8 | 250 |
+| RE/flex | 148 | 398 | 118 | 144 | 369 | 115 | 368 |
+| RE/flex --full | 149 | 401 | 118 | 145 | 379 | 116 | 389 |
+| RE/flex --fast | 203 | 811 | 185 | 203 | 781 | 182 | 459 |
+| re2c | 261 | 1495 | 229 | 367 | 1118 | 338 | 138 |
 
 Actions that only return, MSVC 19.52, on Windows:
 
 | Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
 |---|---|---|---|---|---|---|---|
-| cookcc-cpp full | 341 | 729 | 373 | 295 | 556 | 320 | 910 |
-| cookcc-cpp ecs | 325 | 723 | 362 | 281 | 549 | 313 | 82 |
-| cookcc-cpp compressed | 211 | 277 | 214 | 192 | 247 | 196 | 14 |
-| flex -Cf | 315 | 630 | 346 | 282 | 522 | 311 | 468 |
-| flex -CF | 307 | 623 | 347 | 277 | 517 | 310 | 656 |
-| flex -Cfe | 281 | 524 | 308 | 253 | 441 | 281 | 88 |
-| flex -Ce | 196 | 265 | 199 | 183 | 241 | 188 | 19 |
-| flex -Cem | 193 | 265 | 192 | 182 | 240 | 184 | 19 |
-| flex C++ -Cf | 302 | 607 | 323 | 264 | 479 | 284 | 478 |
-| flex C++ -Cfe | 268 | 498 | 292 | 237 | 409 | 262 | 98 |
-| flex C++ -Cem | 193 | 257 | 193 | 177 | 229 | 178 | 30 |
-| flexc++ |  |  |  | 16 | 52 | 15 | 249 |
-| RE/flex | 119 | 412 | 104 | 116 | 378 | 102 | 325 |
-| RE/flex --full | 119 | 407 | 104 | 115 | 372 | 102 | 346 |
-| RE/flex --fast | 154 | 660 | 131 | 145 | 586 | 127 | 348 |
-| re2c | 456 | 2322 | 382 | 331 | 963 | 281 | 134 |
+| cookcc-cpp full | 342 | 737 | 372 | 294 | 566 | 317 | 910 |
+| cookcc-cpp ecs | 324 | 727 | 361 | 282 | 559 | 310 | 82 |
+| cookcc-cpp compressed | 211 | 281 | 213 | 192 | 250 | 196 | 14 |
+| cookcc-cpp full long_tokens | 344 | 2639 | 385 | 298 | 1222 | 327 | 910 |
+| cookcc-cpp ecs long_tokens | 322 | 2154 | 367 | 282 | 1125 | 317 | 82 |
+| cookcc-cpp compressed long_tokens | 226 | 717 | 226 | 205 | 549 | 206 | 14 |
+| flex -Cf | 314 | 638 | 345 | 283 | 529 | 310 | 468 |
+| flex -CF | 306 | 625 | 344 | 277 | 521 | 308 | 656 |
+| flex -Cfe | 281 | 528 | 309 | 256 | 452 | 280 | 88 |
+| flex -Ce | 196 | 268 | 199 | 183 | 243 | 186 | 19 |
+| flex -Cem | 192 | 263 | 192 | 182 | 242 | 184 | 19 |
+| flex C++ -Cf | 301 | 610 | 323 | 264 | 486 | 283 | 478 |
+| flex C++ -Cfe | 269 | 504 | 293 | 239 | 411 | 261 | 98 |
+| flex C++ -Cem | 193 | 259 | 194 | 177 | 232 | 178 | 30 |
+| flexc++ |  |  |  | 17 | 52 | 15 | 249 |
+| RE/flex | 120 | 411 | 103 | 117 | 380 | 101 | 325 |
+| RE/flex --full | 119 | 410 | 103 | 115 | 372 | 101 | 346 |
+| RE/flex --fast | 152 | 657 | 131 | 145 | 589 | 127 | 348 |
+| re2c | 459 | 2232 | 380 | 330 | 961 | 282 | 134 |
 
-### Results on a Mac, 2026-12-19
+### Results on a Mac, 2026-12-20
 
 The same lexers, without RE/flex, on an Apple M6 with macOS 27.3 and Apple clang 21.0.0, `-O2`. The median
-run was 1% slower than the fastest on average, and 5% at most.
+run was 2% slower than the fastest on average, and 5% at most.
 
 `--distinct-actions`:
 
 | Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
 |---|---|---|---|---|---|---|---|
-| cookcc-cpp full | 367 | 767 | 492 | 344 | 703 | 451 | 911 |
-| cookcc-cpp ecs | 357 | 893 | 490 | 347 | 783 | 451 | 83 |
-| cookcc-cpp compressed | 235 | 390 | 309 | 229 | 372 | 291 | 14 |
-| flex -Cf | 362 | 706 | 446 | 343 | 657 | 421 | 467 |
-| flex -CF | 346 | 683 | 439 | 333 | 649 | 422 | 655 |
-| flex -Cfe | 323 | 621 | 407 | 315 | 586 | 391 | 87 |
-| flex -Ce | 219 | 293 | 276 | 213 | 279 | 263 | 19 |
-| flex -Cem | 232 | 319 | 276 | 224 | 307 | 270 | 19 |
-| flex C++ -Cf | 360 | 697 | 442 | 335 | 643 | 412 | 471 |
-| flex C++ -Cfe | 321 | 617 | 411 | 309 | 575 | 391 | 91 |
-| flex C++ -Cem | 230 | 314 | 274 | 223 | 304 | 261 | 23 |
-| flexc++ |  |  |  | 8 | 74 | 7 | 237 |
-| re2c | 733 | 3139 | 635 | 584 | 2263 | 537 | 102 |
+| cookcc-cpp full | 370 | 774 | 497 | 352 | 708 | 459 | 911 |
+| cookcc-cpp ecs | 370 | 901 | 500 | 351 | 794 | 455 | 83 |
+| cookcc-cpp compressed | 240 | 393 | 310 | 234 | 378 | 299 | 14 |
+| cookcc-cpp full long_tokens | 352 | 3084 | 441 | 340 | 2260 | 416 | 911 |
+| cookcc-cpp ecs long_tokens | 349 | 2697 | 425 | 338 | 2052 | 400 | 83 |
+| cookcc-cpp compressed long_tokens | 241 | 947 | 301 | 233 | 840 | 286 | 15 |
+| flex -Cf | 364 | 710 | 452 | 352 | 663 | 429 | 467 |
+| flex -CF | 352 | 687 | 448 | 336 | 654 | 424 | 655 |
+| flex -Cfe | 328 | 624 | 414 | 317 | 593 | 395 | 87 |
+| flex -Ce | 221 | 296 | 280 | 217 | 282 | 269 | 19 |
+| flex -Cem | 233 | 320 | 284 | 231 | 310 | 271 | 19 |
+| flex C++ -Cf | 364 | 702 | 447 | 342 | 651 | 417 | 471 |
+| flex C++ -Cfe | 326 | 619 | 418 | 308 | 578 | 395 | 91 |
+| flex C++ -Cem | 232 | 316 | 272 | 224 | 306 | 259 | 23 |
+| flexc++ |  |  |  | 8 | 75 | 7 | 237 |
+| re2c | 743 | 3189 | 651 | 598 | 2328 | 549 | 102 |
 
 Actions that only return:
 
 | Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
 |---|---|---|---|---|---|---|---|
-| cookcc-cpp full | 396 | 867 | 588 | 373 | 784 | 547 | 909 |
-| cookcc-cpp ecs | 402 | 1011 | 578 | 380 | 885 | 546 | 81 |
-| cookcc-cpp compressed | 246 | 381 | 300 | 240 | 364 | 300 | 12 |
-| flex -Cf | 408 | 712 | 532 | 389 | 694 | 517 | 465 |
-| flex -CF | 386 | 732 | 519 | 371 | 671 | 499 | 653 |
-| flex -Cfe | 358 | 628 | 479 | 344 | 606 | 461 | 85 |
-| flex -Ce | 234 | 305 | 288 | 225 | 288 | 269 | 17 |
-| flex -Cem | 245 | 322 | 292 | 236 | 312 | 287 | 16 |
-| flex C++ -Cf | 405 | 709 | 545 | 384 | 681 | 509 | 469 |
-| flex C++ -Cfe | 363 | 565 | 462 | 348 | 593 | 457 | 88 |
-| flex C++ -Cem | 242 | 319 | 288 | 235 | 307 | 281 | 20 |
-| flexc++ |  |  |  | 8 | 74 | 7 | 234 |
-| re2c | 719 | 3144 | 642 | 580 | 2582 | 528 | 106 |
+| cookcc-cpp full | 405 | 866 | 604 | 379 | 785 | 548 | 909 |
+| cookcc-cpp ecs | 398 | 1011 | 593 | 381 | 884 | 548 | 81 |
+| cookcc-cpp compressed | 250 | 381 | 312 | 242 | 364 | 302 | 12 |
+| cookcc-cpp full long_tokens | 386 | 3074 | 520 | 369 | 2228 | 452 | 909 |
+| cookcc-cpp ecs long_tokens | 375 | 2649 | 493 | 359 | 1965 | 466 | 82 |
+| cookcc-cpp compressed long_tokens | 252 | 926 | 307 | 246 | 824 | 289 | 13 |
+| flex -Cf | 415 | 712 | 536 | 390 | 694 | 519 | 465 |
+| flex -CF | 394 | 729 | 524 | 373 | 671 | 503 | 653 |
+| flex -Cfe | 361 | 627 | 469 | 344 | 606 | 463 | 85 |
+| flex -Ce | 235 | 304 | 288 | 229 | 289 | 275 | 17 |
+| flex -Cem | 245 | 322 | 303 | 241 | 312 | 287 | 16 |
+| flex C++ -Cf | 411 | 709 | 542 | 384 | 680 | 508 | 469 |
+| flex C++ -Cfe | 368 | 566 | 468 | 347 | 594 | 457 | 88 |
+| flex C++ -Cem | 246 | 319 | 296 | 233 | 307 | 285 | 20 |
+| flexc++ |  |  |  | 8 | 75 | 7 | 234 |
+| re2c | 715 | 3175 | 643 | 589 | 2632 | 532 | 106 |

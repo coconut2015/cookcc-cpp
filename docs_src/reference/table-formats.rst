@@ -20,8 +20,8 @@ Lexer
      - Characters that always behave the same share a column. Much faster than
        ``compressed``, and small enough for most programs.
    * - ``full``
-     - One column for each character. Little or no faster than ``ecs``, and much
-       larger.
+     - One column for each character. Much larger than ``ecs``, and little faster without
+       ``long_tokens``.
 
 For an SQL lexer with 218 keywords, compiled with clang 22 and ``-O2``:
 
@@ -34,16 +34,16 @@ For an SQL lexer with 218 keywords, compiled with clang 22 and ``-O2``:
      - SQL
      - Code and tables
    * - ``compressed``
-     - 184 MB/s
-     - 179 MB/s
+     - 215 MB/s
+     - 201 MB/s
      - 16 KB
    * - ``ecs``
-     - 267 MB/s
-     - 262 MB/s
+     - 328 MB/s
+     - 284 MB/s
      - 85 KB
    * - ``full``
-     - 275 MB/s
-     - 265 MB/s
+     - 340 MB/s
+     - 296 MB/s
      - 913 KB
 
 If the speed of the lexer matters, use ``ecs``. :doc:`performance` has more numbers,
@@ -54,10 +54,13 @@ Long tokens
 
 The option ``long_tokens = true``, or ``--long-tokens`` on the command line, makes the
 lexer faster for long tokens, such as comments, strings and long names, with every table
-format. Text with many of them, 49 characters a token on average, was read about three
-times as fast with clang, gcc and MSVC. The speed on ordinary text, with short tokens,
-changed little, and can be a few percent lower. The lexer finds the same tokens, with
-somewhat more code.
+format. Text with many of them, 49 characters a token on average, was read 2.4 to 4
+times as fast. Ordinary text, with short tokens, can be slower: by up to 17% with
+``full`` and ``ecs`` on a Mac, and by up to 14% with ``full`` and clang on an Intel
+computer. With gcc it changed little, and with MSVC no table was slower. So use the
+option for text with many long tokens, rather than for ordinary source code.
+:doc:`performance` has the numbers. The lexer finds the same tokens, with up to 1 KB
+more code.
 
 .. code-block:: cpp
 

@@ -5,18 +5,18 @@
 <path d="M170.0 54.0h120.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-120.1z" fill="#257de0"><title>full / -Cf, Apple clang: +10%</title></path>
 <text x="300.1" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+10%</text>
 <text x="12.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">ecs / -Cfe</text>
-<path d="M170.0 78.0h244.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-244.2z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +20%</title></path>
-<text x="424.2" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+20%</text>
+<path d="M170.0 78.0h256.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-256.6z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +21%</title></path>
+<text x="436.6" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+21%</text>
 <text x="12.0" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
-<path d="M170.0 102.0h144.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-144.9z" fill="#257de0"><title>compressed / -Cem, Apple clang: +12%</title></path>
-<text x="324.9" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+12%</text>
+<path d="M170.0 102.0h107.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-107.7z" fill="#257de0"><title>compressed / -Cem, Apple clang: +9%</title></path>
+<text x="287.7" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+9%</text>
 <text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="bold">Ordinary text, return only</text>
 <text x="12.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">full / -Cf</text>
-<path d="M170.0 150.0h132.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-132.5z" fill="#257de0"><title>full / -Cf, Apple clang: +11%</title></path>
-<text x="312.5" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+11%</text>
+<path d="M170.0 150.0h157.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-157.3z" fill="#257de0"><title>full / -Cf, Apple clang: +13%</title></path>
+<text x="337.3" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+13%</text>
 <text x="12.0" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">ecs / -Cfe</text>
-<path d="M170.0 174.0h256.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-256.6z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +21%</title></path>
-<text x="436.6" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+21%</text>
+<path d="M170.0 174.0h318.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-318.6z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +26%</title></path>
+<text x="498.6" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+26%</text>
 <text x="12.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
 <path d="M170.0 198.0h33.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-33.2z" fill="#257de0"><title>compressed / -Cem, Apple clang: +3%</title></path>
 <text x="213.2" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+3%</text>
@@ -28,7 +28,7 @@
 <path d="M170.0 270.0h542.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-542.0z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +44%</title></path>
 <text x="722.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+44%</text>
 <text x="12.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
-<path d="M170.0 294.0h269.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-269.0z" fill="#257de0"><title>compressed / -Cem, Apple clang: +22%</title></path>
-<text x="449.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+22%</text>
+<path d="M170.0 294.0h281.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-281.4z" fill="#257de0"><title>compressed / -Cem, Apple clang: +23%</title></path>
+<text x="461.4" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+23%</text>
 <path d="M170.0 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
 </svg>

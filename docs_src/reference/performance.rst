@@ -7,24 +7,28 @@ them keywords. All of them found the same tokens by the same rules.
 
 In short, for clang, gcc and MSVC on an Intel computer (for a Mac, see `On a Mac`_):
 
-- On ordinary text, where tokens are short, cookcc-cpp is between 3% slower and 17%
+- On ordinary text, where tokens are short, cookcc-cpp is between 2% slower and 17%
   faster than flex with the same kind of large table, and 8 to 29% faster with the
   small one.
-- On long tokens, such as comments and strings, it is 3 to 40% faster than flex, if each
+- On long tokens, such as comments and strings, it is 2 to 39% faster than flex, if each
   action has code of its own.
+- The option ``long_tokens`` makes cookcc-cpp 2.5 to 3.9 times as fast on long tokens,
+  but can make it slower on ordinary text. See `The option long_tokens`_.
 - cookcc-cpp is faster than RE/flex on ordinary text, with every table. On long tokens,
   RE/flex ``--fast`` is faster with clang and gcc. With MSVC, cookcc-cpp is faster with
-  the large tables, but not with the small one.
+  the large tables, but not with the small one. With ``long_tokens``, cookcc-cpp is at
+  least as fast with every compiler and table.
 - flexc++ is much slower than all others.
-- re2c is by far the fastest on long tokens. On ordinary text it is the fastest with
-  clang and MSVC, but not with gcc. It writes code instead of tables, as RE/flex
-  ``--fast`` does.
+- re2c is by far the fastest on long tokens, except for cookcc-cpp with ``long_tokens``:
+  ``full`` is then 15 to 71% faster than re2c, and ``ecs`` is between 4% slower and 41%
+  faster. On ordinary text, re2c is the fastest with clang and one of the fastest with
+  MSVC, but not with gcc. It writes code instead of tables, as RE/flex ``--fast`` does.
 
 Compared with flex
 ------------------
 
 How much faster (blue) or slower (red) cookcc-cpp is than flex with the same kind of
-table:
+table, without ``long_tokens``:
 
 .. raw:: html
    :file: performance/flex-gap.svg
@@ -39,7 +43,8 @@ All lexers
 ----------
 
 MB/s for text in memory, and more is better. flexc++ only reads streams, so its
-numbers are for a file. flex++ is another name for the C++ class of flex.
+numbers are for a file. flex++ is another name for the C++ class of flex. Each table of
+cookcc-cpp is there with and without ``long_tokens``.
 
 Ordinary text:
 
@@ -59,7 +64,65 @@ Long tokens:
 All numbers as tables, also for the other options of flex, SQL text with short tokens,
 and reading from files, are in :source:`tests/benchmark <tests/benchmark/README.md>`.
 Reading from a file is slower for cookcc-cpp and flex, by up to about 10% in WSL and 25%
-on Windows. On the Mac it is up to 12% for cookcc-cpp.
+on Windows. On the Mac it is up to 13% for cookcc-cpp. With ``long_tokens``, reading
+takes a larger part of the time on long tokens: cookcc-cpp is then up to 18% slower from
+a file in WSL, 28% on the Mac and 54% on Windows.
+
+The option long_tokens
+----------------------
+
+``long_tokens = true`` adds a loop that skips the chars of a long token faster. How much
+it changes the speed of cookcc-cpp, if each action has code of its own:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 16 16 16 16
+
+   * -
+     - clang
+     - gcc
+     - MSVC
+     - Mac
+   * - Long tokens, ``full``
+     - 3.6 times
+     - 3.4 times
+     - 3.6 times
+     - 4.0 times
+   * - Long tokens, ``ecs``
+     - 3.1 times
+     - 2.8 times
+     - 3.0 times
+     - 3.0 times
+   * - Long tokens, ``compressed``
+     - 2.7 times
+     - 2.8 times
+     - 2.5 times
+     - 2.4 times
+   * - Ordinary text, ``full``
+     - -14%
+     - -3%
+     - +2%
+     - -11%
+   * - Ordinary text, ``ecs``
+     - +2%
+     - -1%
+     - +2%
+     - -15%
+   * - Ordinary text, ``compressed``
+     - -2%
+     - 0%
+     - +6%
+     - -3%
+
+- On long tokens it helps everywhere.
+- On ordinary text, the effect depends on the compiler, the computer and the table. The
+  large tables are clearly slower on the Mac, and so is ``full`` with clang on the Intel
+  computer. With gcc the change is at most about 3%, which is hardly more than the noise
+  of the measurement. With MSVC no table is slower.
+- If the actions only return their token, the changes are similar.
+
+So turn it on for text with many long comments, strings or names, and measure it with your
+own text if the speed matters. It adds at most 1 KB to the program.
 
 Size
 ----
@@ -129,9 +192,9 @@ Sharing a function
 
 Rules that call the same function share their code, with a table of their tokens. So a
 lexer with one function for all rules is faster than one with a function for each: on
-ordinary text, on the Intel computer, by 3 to 11% with the large tables, and by 2 to 5%
-with ``compressed``. clang and gcc turn the ``switch`` of flex into a table lookup too, if
-its actions only return a token, but MSVC does not.
+ordinary text, on the Intel computer and without ``long_tokens``, by 5 to 13% with the
+large tables, and by 2 to 5% with ``compressed``. clang and gcc turn the ``switch`` of
+flex into a table lookup too, if its actions only return a token, but MSVC does not.
 
 On a Mac
 --------
@@ -159,22 +222,25 @@ Long tokens:
 .. raw:: html
    :file: performance/mac/long.svg
 
-On ordinary text, cookcc-cpp is 3 to 21% faster than flex with the same kind of table,
+On ordinary text, cookcc-cpp is 3 to 26% faster than flex with the same kind of table,
 and on long tokens 9 to 44%, if each action has code of its own. ``ecs`` is its fastest
-table on long tokens. re2c is the fastest on all texts.
+table on long tokens, but with ``long_tokens`` it is ``full``, which is then nearly as
+fast as re2c. re2c is the fastest on all texts. With ``long_tokens``, the large tables
+are 11 to 17% slower on ordinary text, and then slower than the fastest tables of flex.
 
 Choosing a table
 ----------------
 
-Use ``ecs`` when the speed of the lexer matters. ``full`` is ten times as
-large. On the Intel computer it is at most 8% faster on these inputs. On the Mac it is
-about 3% faster at most, and ``ecs`` is up to 17% faster on long tokens. See
-:doc:`table-formats`.
+Use ``ecs`` when the speed of the lexer matters. ``full`` is ten times as large. Without
+``long_tokens``, it is at most 7% faster on these inputs on the Intel computer. On the
+Mac it is about 2% faster at most, and ``ecs`` is up to 17% faster on long tokens. With
+``long_tokens``, ``full`` is 14 to 23% faster than ``ecs`` on long tokens, but up to 12%
+slower on ordinary text with clang on the Intel computer. See :doc:`table-formats`.
 
 How it was measured
 -------------------
 
-- 2026-12-19, on an Intel Core Ultra 9 275HX
+- 2026-12-20, on an Intel Core Ultra 9 275HX
 - clang 22.1.8 and gcc 15.2.0 with ``-O2 -std=c++17``, in Ubuntu 26.04 in WSL 2
 - MSVC 19.52 with ``/O2 /std:c++17``, on Windows 11
 - On the Mac: Apple clang 21.0.0 with ``-O2 -std=c++17``, on an Apple M6 with macOS 27.3
@@ -184,7 +250,8 @@ How it was measured
 - The code that makes each action different has no instructions with clang and gcc, and
   stores one number with MSVC.
 - The fastest of 14 passes, in 7 runs of each program in changing order. The median
-  run was 1 to 3% slower than the fastest, so small differences mean little.
+  run was 1 to 2% slower than the fastest on average, and 5% at most, so small differences
+  mean little.
 - flex and RE/flex scan the text in memory in place, and re2c reads it directly.
   cookcc-cpp and the C++ class of flex copy it through a small buffer.
 
