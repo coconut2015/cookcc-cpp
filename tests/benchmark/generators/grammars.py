@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Writes the SQL lexer of ../sql.hpp as a grammar of each generator.
+"""Writes the SQL lexer of ../sql.hpp, or a lexer for source code or JSON, as a grammar of each generator.
 
 Rule n, from 1, returns the token n, so that every lexer has an action for each rule, and the
 comparison sees which rule matched. With distinct actions, each action also has a piece of code of its
@@ -21,6 +21,27 @@ own, as if it did some work: compilers turn actions that only return a number in
 
 import pathlib
 import re
+
+# C, C++ and Java, with the keywords of C++
+SOURCE = """alignas alignof asm auto bool break case catch char class const constexpr const_cast continue
+decltype default delete do double dynamic_cast else enum explicit export extern false final float for friend
+goto if inline int long mutable namespace new noexcept nullptr operator override private protected public
+register reinterpret_cast return short signed sizeof static static_assert static_cast struct switch template
+this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t
+while""".split () + [
+    '"//"[^\\n]*',
+    '"/*"([^*]|[*]+[^*/])*[*]+"/"',
+    r'[\x22]([^\x22\\\n]|[\\][^\n])*[\x22]',
+    r'[\x27]([^\x27\\\n]|[\\][^\n])+[\x27]',
+    '[a-zA-Z_][a-zA-Z0-9_]*',
+    '[0-9]([0-9a-zA-Z_.]|[eE][+-])*',
+    r'[ \t\r\n]+'] + ['"%s"' % op for op in (
+        '... <<= >>= :: -> ++ -- << >> <= >= == != && || += -= *= /= %= &= |= ^=').split ()] + ['.']
+
+JSON = ['true', 'false', 'null',
+        r'[\x22]([^\x22\\\n]|[\\][^\n])*[\x22]',
+        '"-"?[0-9]+("."[0-9]+)?([eE][+-]?[0-9]+)?',
+        r'[ \t\r\n]+'] + ['"%s"' % ch for ch in '{}[]:,'] + ['.']
 
 
 def read_rules (sql_hpp):
@@ -36,7 +57,7 @@ def read_rules (sql_hpp):
 
 def quote_names (pattern):
     """The pattern in the syntax that all the other generators share."""
-    if re.fullmatch ('[a-z]+', pattern):
+    if re.fullmatch ('[a-z_]+', pattern):
         return '"' + pattern + '"'
     # ' is special outside brackets in CookCC, so sql.hpp has its code
     return re.sub (r"\\x27(?=[^\]]*\[|[^\[\]]*$)", '"\'"', pattern).replace ('\\x27', "'")
@@ -132,8 +153,9 @@ lex (%s& in)
     return out
 
 
-def write_grammars (sql_hpp, directory, distinct=False):
-    rules = read_rules (sql_hpp)
+def write_grammars (language, directory, distinct=False):
+    rules = {'source': SOURCE, 'json': JSON}.get (language) or read_rules (
+        pathlib.Path (__file__).resolve ().parent.parent / 'sql.hpp')
     for name, write in (('cookcc_grammar.hpp', cookcc), ('flex.l', flex), ('flexcxx.l', flexcxx),
                         ('flexcpp.l', flexcpp), ('reflex.l', reflex), ('re2c.re', re2c)):
         (directory / name).write_text (write (rules, distinct), encoding='utf-8')

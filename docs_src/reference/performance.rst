@@ -3,7 +3,8 @@ Performance
 
 How fast the generated lexers are, compared with those of flex, flexc++, RE/flex
 and re2c. Each one is the same SQL lexer, with 231 rules in the same order, 218 of
-them keywords. All of them found the same tokens by the same rules.
+them keywords. `Real files`_ compares lexers for C, C++ and Java, and for JSON. All
+lexers of a comparison found the same tokens by the same rules.
 
 In short, for clang, gcc and MSVC on an Intel computer (for a Mac, see `On a Mac`_):
 
@@ -13,7 +14,8 @@ In short, for clang, gcc and MSVC on an Intel computer (for a Mac, see `On a Mac
 - On long tokens, such as comments and strings, it is 2 to 39% faster than flex, if each
   action has code of its own.
 - The option ``long_tokens`` makes cookcc-cpp 2.5 to 3.9 times as fast on long tokens,
-  but can make it slower on ordinary text. See `The option long_tokens`_.
+  and 13 to 64% faster on real C, C++ and Java files. It can also make it slower. See
+  `The option long_tokens`_.
 - cookcc-cpp is faster than RE/flex on ordinary text, with every table. On long tokens,
   RE/flex ``--fast`` is faster with clang and gcc. With MSVC, cookcc-cpp is faster with
   the large tables, but not with the small one. With ``long_tokens``, cookcc-cpp is at
@@ -34,7 +36,9 @@ table, without ``long_tokens``:
    :file: performance/flex-gap.svg
 
 - *Ordinary text* is 34 MB of Python, Markdown and Java files, with a token every 2.7
-  bytes. Each action has code of its own, as in a lexer whose actions do some work.
+  bytes. Each action has code of its own, as in a lexer whose actions do some work. The
+  SQL lexer splits the comments of these files into words, so its tokens are shorter than
+  those of a lexer for each language. See `Real files`_ for those.
 - *Return only* is the same text, but the actions only return their token.
 - *Long tokens* is 34 MB of SQL with long comments, strings and names, with a token
   every 49 bytes.
@@ -68,11 +72,121 @@ on Windows. On the Mac it is up to 13% for cookcc-cpp. With ``long_tokens``, rea
 takes a larger part of the time on long tokens: cookcc-cpp is then up to 18% slower from
 a file in WSL, 28% on the Mac and 54% on Windows.
 
+Real files
+----------
+
+Files in the language of the lexer, with a token for each comment, string and run of
+spaces. MB/s for text in memory, with clang, and actions with code of their own:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 44 14 14 14 14
+
+   * - Lexer
+     - C
+     - C++
+     - Java
+     - JSON
+   * - **cookcc-cpp** ``full``
+     - 579
+     - 471
+     - 576
+     - 857
+   * - **cookcc-cpp** ``ecs``
+     - 555
+     - 453
+     - 562
+     - 816
+   * - **cookcc-cpp** ``compressed``
+     - 304
+     - 274
+     - 305
+     - 361
+   * - **cookcc-cpp** ``full``, ``long_tokens``
+     - 768
+     - 531
+     - 793
+     - 788
+   * - **cookcc-cpp** ``ecs``, ``long_tokens``
+     - 763
+     - 544
+     - 792
+     - 956
+   * - **cookcc-cpp** ``compressed``, ``long_tokens``
+     - 466
+     - 348
+     - 485
+     - 464
+   * - flex ``-Cf``
+     - 540
+     - 456
+     - 545
+     - 789
+   * - flex ``-Cfe``
+     - 454
+     - 391
+     - 451
+     - 674
+   * - flex ``-Cem``
+     - 248
+     - 234
+     - 253
+     - 360
+   * - RE/flex ``--fast``
+     - 428
+     - 304
+     - 441
+     - 420
+   * - re2c
+     - 969
+     - 713
+     - 1037
+     - 1790
+
+- The C files are headers of the Linux kernel, the C++ files headers of libstdc++ and LLVM,
+  and the Java files sources of the JDK. The JSON files are data of iso-codes and of the
+  .NET SDK.
+- One lexer reads C, C++ and Java. It has 104 rules, 73 of them keywords. The one for JSON
+  has 13 rules.
+- Tokens differ a lot in length. In the C files, 17% of the tokens have 8 chars or more, but
+  80% of the text is in them. The longest is a comment of 169 KB.
+- re2c is the fastest. With ``long_tokens``, ``ecs`` is at least 19% faster than any table
+  of flex, and at least 46% faster than RE/flex, with each compiler and on all these files.
+
 The option long_tokens
 ----------------------
 
-``long_tokens = true`` adds a loop that skips the chars of a long token faster. How much
-it changes the speed of cookcc-cpp, if each action has code of its own:
+``long_tokens = true`` adds a loop that skips the chars of a long token faster. The
+change of the speed on the real files, from the smallest to the largest with clang, gcc
+and MSVC on the Intel computer:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * - Files
+     - ``full``
+     - ``ecs``
+     - ``compressed``
+   * - C
+     - +33% to +43%
+     - +34% to +37%
+     - +53% to +64%
+   * - C++
+     - +13% to +24%
+     - +17% to +21%
+     - +27% to +37%
+   * - Java
+     - +38% to +47%
+     - +38% to +41%
+     - +59% to +63%
+   * - JSON
+     - -8% to +32%
+     - +17% to +29%
+     - +28% to +35%
+
+So the option pays off for source code whose comments are tokens. Only ``full`` with clang
+was slower on JSON. The change on the texts for the SQL lexer, also on the Mac:
 
 .. list-table::
    :header-rows: 1
@@ -172,13 +286,15 @@ of 4 chars are slower. The lengths are averages, and varied by up to a quarter.
 The loop starts after 4 chars, and skips only chars that keep the lexer in the same state,
 as inside a comment, a string or a name. A long keyword gains nothing.
 
-So turn it on for text with many long comments, strings or names, and measure it with your
-own text if the speed matters. It adds at most 1 KB to the program.
+So turn it on if the lexer matches comments, strings or other long tokens as a whole, and
+leave it off if nearly all tokens are short. The real files were not measured on the Mac,
+where the option costs more on short tokens. Measure it with your own text if the speed
+matters. It adds at most 1 KB to the program.
 
 Size
 ----
 
-KB that the lexer adds to the program, code and tables, with the parts of RE/flex's
+KB that the SQL lexer adds to the program, code and tables, with the parts of RE/flex's
 library that it uses:
 
 .. list-table::
@@ -282,11 +398,12 @@ are 11 to 17% slower on ordinary text, and then slower than the fastest tables o
 Choosing a table
 ----------------
 
-Use ``ecs`` when the speed of the lexer matters. ``full`` is ten times as large. Without
-``long_tokens``, it is at most 7% faster on these inputs on the Intel computer. On the
-Mac it is about 2% faster at most, and ``ecs`` is up to 17% faster on long tokens. With
-``long_tokens``, ``full`` is 14 to 23% faster than ``ecs`` on long tokens, but up to 12%
-slower on ordinary text with clang on the Intel computer. See :doc:`table-formats`.
+Use ``ecs`` when the speed of the lexer matters. ``full`` is ten times as large for the
+SQL lexer. Without ``long_tokens``, it is at most 7% faster on these inputs on the Intel
+computer. On the Mac it is about 2% faster at most, and ``ecs`` is up to 17% faster on
+long tokens. With ``long_tokens``, ``full`` is 14 to 23% faster than ``ecs`` on long
+tokens. But with clang on the Intel computer it is up to 12% slower on ordinary text,
+and 18% on JSON. See :doc:`table-formats`.
 
 How it was measured
 -------------------
@@ -301,11 +418,11 @@ How it was measured
 - The code that makes each action different has no instructions with clang and gcc, and
   stores one number with MSVC.
 - The fastest of 14 passes, in 7 runs of each program in changing order. The median
-  run was 1 to 2% slower than the fastest on average, and 5% at most, so small differences
-  mean little.
+  run was 1 to 2% slower than the fastest on average, and 7% at most, so small differences
+  mean little. For JSON it was 70 passes, as the file is small.
 - flex and RE/flex scan the text in memory in place, and re2c reads it directly.
   cookcc-cpp and the C++ class of flex copy it through a small buffer.
 
-One grammar on two computers does not decide which generator is faster for yours.
+Three grammars on two computers do not decide which generator is faster for yours.
 :source:`tests/benchmark/README.md <tests/benchmark/README.md>` says how to run the
 comparison, and ``tests/benchmark/generators/`` has the scripts.
