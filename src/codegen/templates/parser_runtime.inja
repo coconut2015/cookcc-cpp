@@ -48,17 +48,17 @@ public:
                 captured.clear ();
             }
             int column = yyColumn (_yyLookaheadStack.back ().token);
-            int state = yyParserAction (_yyStateStack.back ().state, column);
+            int yystate = yyParserAction (_yyStateStack.back ().state, column);
 
-            if (state > 0)
+            if (yystate > 0)
             {
                 // shift
-                _yyLookaheadStack.back ().state = state;
+                _yyLookaheadStack.back ().state = yystate;
                 _yyStateStack.push_back (std::move (_yyLookaheadStack.back ()));
                 _yyLookaheadStack.pop_back ();
                 continue;
             }
-            if (state == 0)
+            if (yystate == 0)
             {
                 if constexpr (!yy_recovery)
                 {
@@ -101,13 +101,13 @@ public:
 
             // reduce
             _yyInError = false;
-            int rule = -state;
+            int rule = -yystate;
             _yyArgStart = _yyStateStack.size () - yy_parser_rules[rule] - 1;
             if (rule == 1)
             {
                 return 0;
             }
-            state = yyParserGoto (_yyStateStack[_yyArgStart].state, rule);
+            yystate = yyParserGoto (_yyStateStack[_yyArgStart].state, rule);
             yyValueRef ().template emplace<0> ();
             int result = 0;
             if (yyReduce (rule, result))
@@ -118,7 +118,7 @@ public:
             {
                 _yyStateStack.pop_back ();
             }
-            _yyStateStack.emplace_back (-rule, state, std::move (yyValueRef ()));
+            _yyStateStack.emplace_back (-rule, yystate, std::move (yyValueRef ()));
         }
     }
 
@@ -362,12 +362,12 @@ private:
         // the limit is for ambiguous grammars that can reduce forever
         for (std::size_t steps = states.size () + 10000; steps > 0; --steps)
         {
-            int state = yyParserAction (states.back (), column);
-            if (state >= 0)
+            int yystate = yyParserAction (states.back (), column);
+            if (yystate >= 0)
             {
-                return state > 0;
+                return yystate > 0;
             }
-            int rule = -state;
+            int rule = -yystate;
             if (rule == 1)
             {
                 return column == 0;

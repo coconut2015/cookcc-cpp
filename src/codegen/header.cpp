@@ -601,7 +601,7 @@ namespace cookcc::codegen
                 text = text.get<std::string> () + " -> " +
                        commentText (lexOf (*same[i])->token.text);
             }
-            data["tokens"] = items (table, "                    ");
+            data["tokens"] = items (table, "                        ");
             data["firstCase"] = first;
         }
 

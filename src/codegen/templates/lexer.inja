@@ -48,41 +48,41 @@ private:
     /**
      * What a state of the DFA accepts.
      *
-     * @param   state
+     * @param   yystate
      *          the state.
-     * @return  the case of yyAction (), or 0 if the state does not accept.
+     * @return  the case in yyLex (), or 0 if the state does not accept.
      */
-    static int yyAccept (int state)
+    static int yyAccept (int yystate)
     {
 ## if lexer.table == "compressed"
-        return static_cast<int> (yy_accept[state]);
+        return static_cast<int> (yy_accept[yystate]);
 ## else
-        return static_cast<int> (yy_next[state]);
+        return static_cast<int> (yy_next[yystate]);
 ## endif
     }
 
     /**
      * The state of the DFA after a symbol. The table format is {{ lexer.table }}.
      *
-     * @param   state
+     * @param   yystate
      *          the state before it.
      * @param   symbol
      *          a char, or yy_eof.
      * @return  the next state, or 0 if there is none.
      */
-    static int yyNext (int state, int symbol)
+    static int yyNext (int yystate, int symbol)
     {
 ## if lexer.table == "full"
-        return static_cast<int> (yy_next[state + 1 + symbol]);
+        return static_cast<int> (yy_next[yystate + 1 + symbol]);
 ## else if lexer.table == "ecs"
-        return static_cast<int> (yy_next[state + yy_ecs[symbol]]);
+        return static_cast<int> (yy_next[yystate + yy_ecs[symbol]]);
 ## else
         int c = yy_ecs[symbol];
 ##   if lexer.hasDefault
-        while (yy_check[c + yy_base[state]] != state)
+        while (yy_check[c + yy_base[yystate]] != yystate)
         {
-            state = yy_default[state];
-            if (state >= yy_states)
+            yystate = yy_default[yystate];
+            if (yystate >= yy_states)
             {
 ##     if lexer.hasMeta
                 c = yy_meta[c];
@@ -91,35 +91,11 @@ private:
 ##     endif
             }
         }
-        return yy_next[c + yy_base[state]];
+        return yy_next[c + yy_base[yystate]];
 ##   else
-        return yy_check[c + yy_base[state]] == state ? yy_next[c + yy_base[state]] : 0;
+        return yy_check[c + yy_base[yystate]] == yystate ? yy_next[c + yy_base[yystate]] : 0;
 ##   endif
 ## endif
-    }
-
-    /**
-     * Runs the action of a pattern.
-     *
-     * @param   yycase
-     *          the case that the DFA accepted.
-     * @param   yytoken
-     *          set to the token, if the action returns one.
-     * @return  true if it returns a token.
-     * @throws  std::logic_error
-     *          if there is no such case, which is a bug in cookcc-cpp.
-     */
-    bool yyAction (int yycase, int& yytoken)
-    {
-        switch (yycase)
-        {
-## for c in lexer.cases
-## include "lexer_case"
-## endfor
-            default:
-                (void)yytoken;
-                throw std::logic_error ("internal error in the lexer of {{ class }}");
-        }
     }
 
 ## if hasValue

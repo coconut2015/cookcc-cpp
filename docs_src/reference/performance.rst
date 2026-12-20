@@ -7,10 +7,10 @@ them keywords. All of them found the same tokens by the same rules.
 
 In short, for clang, gcc and MSVC on an Intel computer (for a Mac, see `On a Mac`_):
 
-- On ordinary text, where tokens are short, cookcc-cpp is at most 8% slower than flex
-  with the same kind of large table, and faster with the small one. With gcc and MSVC,
-  it can be faster with the large ones too, if the actions only return a token.
-- On long tokens, such as comments and strings, it is as fast as flex or faster.
+- On ordinary text, where tokens are short, cookcc-cpp is between 3% slower and 17%
+  faster than flex with the same kind of large table, and 8 to 29% faster with the
+  small one.
+- On long tokens, such as comments and strings, it is 3 to 40% faster than flex.
 - cookcc-cpp is faster than RE/flex on ordinary text, with every table. On long tokens,
   RE/flex ``--fast`` is faster with clang and gcc, but not with MSVC.
 - flexc++ is much slower than all others.
@@ -56,7 +56,7 @@ Long tokens:
 
 All numbers as tables, also for the other options of flex, SQL text with short tokens,
 and reading from files, are in :source:`tests/benchmark <tests/benchmark/README.md>`.
-Reading from a file is slower for cookcc-cpp and flex, by up to about 11% in WSL and 24%
+Reading from a file is slower for cookcc-cpp and flex, by up to about 10% in WSL and 25%
 on Windows. On the Mac it is up to 12% for cookcc-cpp.
 
 Size
@@ -76,15 +76,15 @@ library that it uses:
    * - **cookcc-cpp** ``full``
      - 913
      - 916
-     - 915
+     - 914
    * - **cookcc-cpp** ``ecs``
      - 85
-     - 89
      - 88
+     - 86
    * - **cookcc-cpp** ``compressed``
-     - 17
+     - 16
      - 20
-     - 19
+     - 18
    * - flex ``-Cf``
      - 470
      - 468
@@ -139,12 +139,12 @@ Less is better.
 
 - **Each byte:** this is where cookcc-cpp is ahead. ``ecs`` is faster than the same
   kind of table in flex. re2c turns the rules into code, and needs no table.
-- **Each token:** this is where cookcc-cpp falls behind flex with the large tables, by 1
-  to 2 ns, and most tokens of ordinary text are short. Why is only partly known.
+- **Each token:** this costs cookcc-cpp about 1 ns more than flex with the large tables,
+  and most tokens of ordinary text are short.
 - **Choosing the action** is a part of that. Rules that call the same function share
   their code, with a table of their tokens, so a lexer with one function for all
-  keywords is faster on ordinary text than one with a function for each: by 13 to 25%
-  with the large tables, and by 5 to 12% with ``compressed``.
+  keywords is faster on ordinary text than one with a function for each: by 3 to 11%
+  with the large tables, and by 2 to 5% with ``compressed``.
   clang and gcc turn the ``switch`` of flex into a table lookup too, if its actions only
   return a token, but MSVC does not.
 
@@ -174,16 +174,16 @@ Long tokens:
 .. raw:: html
    :file: performance/mac/long.svg
 
-On ordinary text, cookcc-cpp is between 5% slower and 10% faster than flex with the same
-kind of table, and on long tokens 9 to 44% faster. ``ecs`` is its fastest table on long
-tokens. re2c is the fastest on all texts.
+On ordinary text, cookcc-cpp is 3 to 21% faster than flex with the same kind of table,
+and on long tokens 9 to 44%. ``ecs`` is its fastest table on long tokens. re2c is the
+fastest on all texts.
 
 Choosing a table
 ----------------
 
 Use ``ecs`` when the speed of the lexer matters. ``full`` is ten times as
-large. On the Intel computer it is 1 to 15% faster on these inputs. On the Mac it is
-about 3% faster at most, and ``ecs`` is up to 18% faster on long tokens. See
+large. On the Intel computer it is at most 8% faster on these inputs. On the Mac it is
+about 3% faster at most, and ``ecs`` is up to 17% faster on long tokens. See
 :doc:`table-formats`.
 
 How it was measured
@@ -199,7 +199,7 @@ How it was measured
 - The code that makes each action different has no instructions with clang and gcc, and
   stores one number with MSVC.
 - The fastest of 14 passes, in 7 runs of each program in changing order. The median
-  run was 1 to 2% slower than the fastest, so small differences mean little.
+  run was 1 to 3% slower than the fastest, so small differences mean little.
 - flex and RE/flex scan the text in memory in place, and re2c reads it directly.
   cookcc-cpp and the C++ class of flex copy it through a small buffer.
 

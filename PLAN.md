@@ -228,7 +228,7 @@ Done 2026-12-18; the pre-multiplied table layout came on 2026-12-19:
   `#include` to the grammar file (`tests/output/`). The parts that do not depend on the grammar
   (`src/codegen/templates/lexer_runtime.inja`) follow CookCC's Java template and use
   `if constexpr` on the lexer's features. The tool emits the tables, with each element type picked
-  from the array's `max`, plus `yyNext ()` for the table format and a `yyAction ()` switch that calls the actions.
+  from the array's `max`, plus `yyNext ()` for the table format and a switch in `yyLex ()` that calls the actions.
 - CookCC runs with `-eob off`: the end-of-buffer marker is for later (section 3).
 - An action that returns the token enum is turned into CookCC's number by the generated
   `yyTokenValue ()`. `yyLex ()` returns CookCC's numbers, as the Java lexer does. The value of a

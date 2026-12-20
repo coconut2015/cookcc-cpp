@@ -1,56 +1,52 @@
 {# The code of a case c of the lexer, and of the others with the same code. #}
 ## for label in c.labels
-            case {{ label.value }}: // {{ label.text }}
+                case {{ label.value }}: // {{ label.text }}
 ## endfor
 ## if c.action == "eof"
-                yytoken = 0;
-                return true;
+                    return 0;
 ## else if c.action == "echo"
-                echo ();
-                return false;
+                    echo ();
+                    break;
 ## else
-            {
+                {
 ##   if c.tokens != ""
-                // the token of each case, from case {{ c.firstCase }}
-                static constexpr int yy_tokens[] = {
+                    // the token of each case, from case {{ c.firstCase }}
+                    static constexpr int yy_tokens[] = {
 {{ c.tokens }}
-                };
+                    };
 ##   endif
 ##   if c.trail == "end"
-                _yyLength -= {{ c.trailLength }};
-                _yyMatchStart -= {{ c.trailLength }};
+                    _yyLength -= {{ c.trailLength }};
+                    _yyMatchStart -= {{ c.trailLength }};
 ##   else if c.trail == "start"
-                _yyLength = {{ c.trailLength }};
-                _yyMatchStart = _yyTextStart + {{ c.trailLength }};
+                    _yyLength = {{ c.trailLength }};
+                    _yyMatchStart = _yyTextStart + {{ c.trailLength }};
 ##   else if c.trail == "split"
-                _yyLength = yyTrailSplit (yy_trail{{ c.value }}Head, yy_trail{{ c.value }}Tail);
-                _yyMatchStart = _yyTextStart + _yyLength;
+                    _yyLength = yyTrailSplit (yy_trail{{ c.value }}Head, yy_trail{{ c.value }}Tail);
+                    _yyMatchStart = _yyTextStart + _yyLength;
 ##   endif
 ##   if c.hasGroups
-                _yyGroupCase = {{ c.value }};
-                _yyGroupLength = _yyLength;
+                    _yyGroupCase = {{ c.value }};
+                    _yyGroupLength = _yyLength;
 ##   endif
 ##   if c.action == "continue"
-                self ().{{ c.method }} ();
-                return false;
+                    self ().{{ c.method }} ();
+                    break;
 ##   else if c.action == "returnEnum"
-                yytoken = yyTokenValue (self ().{{ c.method }} ());
-                return true;
+                    return yyTokenValue (self ().{{ c.method }} ());
 ##   else if c.action == "returnInt"
-                yytoken = self ().{{ c.method }} ();
-                return true;
+                    return self ().{{ c.method }} ();
 ##   else
 ##     if c.action == "value"
-                yyValueRef ().template emplace<{{ c.type }}> (self ().{{ c.method }} ());
+                    yyValueRef ().template emplace<{{ c.type }}> (self ().{{ c.method }} ());
 ##     else
-                self ().{{ c.method }} ();
+                    self ().{{ c.method }} ();
 ##     endif
 ##     if c.tokens != ""
-                yytoken = yy_tokens[yycase - {{ c.firstCase }}];
+                    return yy_tokens[yycase - {{ c.firstCase }}];
 ##     else
-                yytoken = {{ c.token }};{{ c.tokenComment }}
+                    return {{ c.token }};{{ c.tokenComment }}
 ##     endif
-                return true;
 ##   endif
-            }
+                }
 ## endif

@@ -66,7 +66,7 @@ private:
     /**
      * What the parser does on a token. The table format is {{ parser.table }}.
      *
-     * @param   state
+     * @param   yystate
      *          the state of the parser.
      * @param   column
      *          the column of the token.
@@ -74,15 +74,15 @@ private:
      *          < 0 minus a rule to reduce, or
      *          0   for an error.
      */
-    static int yyParserAction (int state, int column)
+    static int yyParserAction (int yystate, int column)
     {
 ## if parser.table == "ecs"
-        return yy_parser_next[state * yy_parser_nextColumns + column];
+        return yy_parser_next[yystate * yy_parser_nextColumns + column];
 ## else if parser.hasDefault
-        while (yy_parser_check[column + yy_parser_base[state]] != state)
+        while (yy_parser_check[column + yy_parser_base[yystate]] != yystate)
         {
-            state = yy_parser_default[state];
-            if (state >= yy_parserStates)
+            yystate = yy_parser_default[yystate];
+            if (yystate >= yy_parserStates)
             {
 ##   if parser.hasMeta
                 column = yy_parser_meta[column];
@@ -91,38 +91,38 @@ private:
 ##   endif
             }
         }
-        return yy_parser_next[column + yy_parser_base[state]];
+        return yy_parser_next[column + yy_parser_base[yystate]];
 ## else
-        int i = column + yy_parser_base[state];
-        return yy_parser_check[i] == state ? yy_parser_next[i] : 0;
+        int i = column + yy_parser_base[yystate];
+        return yy_parser_check[i] == yystate ? yy_parser_next[i] : 0;
 ## endif
     }
 
     /**
      * The state after a nonterminal.
      *
-     * @param   state
+     * @param   yystate
      *          the state before it.
      * @param   rule
      *          the rule that made the nonterminal.
      * @return  the next state.
      */
-    static int yyParserGoto (int state, int rule)
+    static int yyParserGoto (int yystate, int rule)
     {
 ## if parser.table == "ecs"
-        return yy_parser_next[state * yy_parser_nextColumns + yy_parser_lhs[rule]];
+        return yy_parser_next[yystate * yy_parser_nextColumns + yy_parser_lhs[rule]];
 ## else
         int column = yy_parser_lhs[rule] - {{ parser.usedTerminals }};
-        state += {{ parser.baseAdd }};
+        yystate += {{ parser.baseAdd }};
 ##   if parser.hasGotoDefault
-        while (yy_parser_check[column + yy_parser_base[state]] != state)
+        while (yy_parser_check[column + yy_parser_base[yystate]] != yystate)
         {
-            state = yy_parser_gotodefault[state - {{ parser.baseAdd }}];
+            yystate = yy_parser_gotodefault[yystate - {{ parser.baseAdd }}];
         }
-        return yy_parser_next[column + yy_parser_base[state]];
+        return yy_parser_next[column + yy_parser_base[yystate]];
 ##   else
-        int i = column + yy_parser_base[state];
-        return yy_parser_check[i] == state ? yy_parser_next[i] : 0;
+        int i = column + yy_parser_base[yystate];
+        return yy_parser_check[i] == yystate ? yy_parser_next[i] : 0;
 ##   endif
 ## endif
     }
