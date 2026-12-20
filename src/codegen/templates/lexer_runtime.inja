@@ -300,11 +300,9 @@ public:
                 }
             }
 
-            std::size_t matchedLength = 0;
+            const int start = state;
             std::size_t bufferEnd = _yyBufferEnd;
             std::size_t lookahead = _yyMatchStart;
-            int backupState = state;
-            std::size_t backupLength = 0;
 
             // the DFA lookup
             for (;;)
@@ -315,33 +313,14 @@ public:
                     int toState = yyNext (state, ch);
                     if (toState == 0)
                     {
-                        if constexpr (yy_backup)
-                        {
-                            state = backupState;
-                            matchedLength = backupLength;
-                        }
                         break;
                     }
                     state = toState;
                     ++lookahead;
-                    ++matchedLength;
-                    if constexpr (yy_backup)
-                    {
-                        if (yyAccept (state) > 0)
-                        {
-                            backupState = state;
-                            backupLength = matchedLength;
-                        }
-                    }
                     if constexpr (yy_lineMode)
                     {
                         if (ch == '\n')
                         {
-                            if constexpr (yy_backup)
-                            {
-                                state = backupState;
-                                matchedLength = backupLength;
-                            }
                             break;
                         }
                     }
@@ -360,13 +339,17 @@ public:
                         {
                             state = toState;
                         }
-                        else if constexpr (yy_backup)
-                        {
-                            state = backupState;
-                            matchedLength = backupLength;
-                        }
                         break;
                     }
+                }
+            }
+
+            std::size_t matchedLength = lookahead - _yyMatchStart;
+            if constexpr (yy_backup)
+            {
+                if (yyAccept (state) == 0)
+                {
+                    matchedLength = yyBackup (start, matchedLength, state);
                 }
             }
 
@@ -513,6 +496,36 @@ private:
         _yyInputStack.push_back (std::move (saved));
         _yyMatchStart = 0;
         _yyBufferEnd = 0;
+    }
+
+    /**
+     * Finds the longest match in the chars read, if the DFA stopped in a state that does not
+     * accept. This is rare, so reading them again is faster than remembering the last match at each
+     * char.
+     *
+     * @param   start
+     *          the state that the DFA started in.
+     * @param   length
+     *          the number of chars read.
+     * @param   state
+     *          set to the state after the longest match.
+     * @return  the length of the match.
+     */
+    std::size_t yyBackup (int start, std::size_t length, int& state) const
+    {
+        std::size_t matched = 0;
+        int current = start;
+        state = start;
+        for (std::size_t i = 0; i < length; ++i)
+        {
+            current = yyNext (current, static_cast<unsigned char> (_yyBuffer[_yyMatchStart + i]));
+            if (yyAccept (current) > 0)
+            {
+                state = current;
+                matched = i + 1;
+            }
+        }
+        return matched;
     }
 
     /**

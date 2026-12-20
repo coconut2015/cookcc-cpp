@@ -1,5 +1,7 @@
-{# The code of a case c of the lexer. #}
-            case {{ c.value }}: // {{ c.text }}
+{# The code of a case c of the lexer, and of the others with the same code. #}
+## for label in c.labels
+            case {{ label.value }}: // {{ label.text }}
+## endfor
 ## if c.action == "eof"
                 yytoken = 0;
                 return true;
@@ -8,6 +10,12 @@
                 return false;
 ## else
             {
+##   if c.tokens != ""
+                // the token of each case, from case {{ c.firstCase }}
+                static constexpr int yy_tokens[] = {
+{{ c.tokens }}
+                };
+##   endif
 ##   if c.trail == "end"
                 _yyLength -= {{ c.trailLength }};
                 _yyMatchStart -= {{ c.trailLength }};
@@ -37,7 +45,11 @@
 ##     else
                 self ().{{ c.method }} ();
 ##     endif
+##     if c.tokens != ""
+                yytoken = yy_tokens[yycase - {{ c.firstCase }}];
+##     else
                 yytoken = {{ c.token }};{{ c.tokenComment }}
+##     endif
                 return true;
 ##   endif
             }

@@ -12,7 +12,7 @@ and each table format (`full`, `ecs`, `compressed`), [run_lexer.cmake](run_lexer
 `driver.cpp` calls `yyLex ()` once, as the `main ()` of a generated Java lexer does. A grammar
 that defines `GRAMMAR_HAS_MAIN` runs its own `testMain ()` instead. After the input, the driver
 takes a buffer size for `setBufferSize ()`, and `mem` to read the input through
-`setInput (std::string_view)` ([driver_input.hpp](driver_input.hpp)). Six grammars also run with
+`setInput (std::string_view)` ([driver_input.hpp](driver_input.hpp)). Eight grammars also run with
 buffers of 1 and 3 chars and from memory (`lexer.<name>.buf1`, `.buf3`, `.mem`).
 
 `api/` is not from CookCC. It covers the errors of `yyLess ()`, `yyPopInput ()`,
@@ -26,6 +26,11 @@ longest match with Python's regular expressions.
 
 `escape/classes` has three rules that CookCC's does not, for `$`, `#` and `@`. They match the last two
 lines of its input, and the last seven lines of its output were checked by hand.
+
+`backup/` is not from CookCC either. Its matches go back over one or many characters, and several of
+its rules share a function. The output of `backup` comes from a separate longest match with Python's
+regular expressions. That of `gaps` is from a lexer of cookcc-cpp ba470e4, which remembered the last
+match at each char, and was checked by hand.
 
 CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with a `main ()` that
 prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,
