@@ -150,9 +150,9 @@ def build (lexer, compilers, sources, work):
     directory = work / ('build-' + directory)
     directory.mkdir ()
     programs = {}
-    for cxx in compilers:
+    for number, cxx in enumerate (compilers):
         base = os.path.basename (cxx)
-        programs[cxx] = directory / (base + '.exe')
+        programs[cxx] = directory / ('%d-%s.exe' % (number, base))
         files = [HERE / 'main.cpp', HERE / (source + '.cpp')]
         includes = ['-I' + str (sources), '-I' + str (HERE)]
         cxx_flags = [flag.replace ('{cxx}', base) for flag in flags]
@@ -202,7 +202,7 @@ def make_inputs (args, work):
             parts.append (choice.choice (words) + ' ')
             size += len (parts[-1])
         path = work / (name + '.txt')
-        path.write_text (''.join (parts), encoding='ascii', newline='\n')
+        path.write_bytes (''.join (parts).encode ('ascii'))
         inputs.append ((name, path))
     return inputs + [(pathlib.Path (path).stem, pathlib.Path (path)) for path in args.inputs]
 

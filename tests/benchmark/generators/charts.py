@@ -149,8 +149,7 @@ def main ():
     pairs = [pair for pair in PAIRS if found.issuperset (pair)]
 
     def save (name, *args, **options):
-        (target / (name + '.svg')).write_text (chart (*args, **options), encoding='utf-8',
-                                               newline='\n')
+        (target / (name + '.svg')).write_bytes (chart (*args, **options).encode ('utf-8'))
 
     inputs = [('text', 'Ordinary text', distinct, 'corpus'),
               ('return-only', 'Ordinary text, actions that only return a token', plain, 'corpus'),
