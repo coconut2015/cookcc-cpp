@@ -118,7 +118,7 @@ The arguments of ``[[cookcc::option (...)]]`` are always named:
    * - ``long_tokens``
      - ``false``
      - Makes the lexer faster for comments, strings and names from about 8 characters,
-       but shorter tokens can be slower. See :doc:`table-formats`.
+       but shorter tokens can be slower. See :doc:`long-tokens`.
    * - ``yywrap``
      - ``false``
      - Calls ``yyWrap ()`` at the end of each input.

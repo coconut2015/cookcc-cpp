@@ -52,25 +52,9 @@ also for other lexer generators.
 Long tokens
 ^^^^^^^^^^^
 
-The option ``long_tokens = true``, or ``--long-tokens`` on the command line, makes the
-lexer faster for long tokens, such as comments, strings and long names, with every table
-format. On an Intel computer it paid off for such tokens from about 8 characters, and
-real C, C++ and Java files, with a token for each comment, were read 13 to 64% faster.
-
-The option can make the lexer slower if nearly all tokens are short. Text with 2.7
-characters a token on average was read up to 17% slower with ``full`` and ``ecs`` on a
-Mac, and up to 14% slower with ``full`` and clang on an Intel computer. With gcc it
-changed little, and with MSVC no table was slower.
-
-So use the option if the lexer matches comments, strings or other long tokens as a whole.
-:doc:`performance` has the numbers. The lexer finds the same tokens, with up to 1 KB
-more code.
-
-.. code-block:: cpp
-
-   class [[cookcc::option (base = MyLexer, output = "my_lexer.hpp", lexer_table = "ecs",
-                           long_tokens = true)]]
-   My
+The option ``long_tokens = true`` makes the lexer faster for comments, strings and long
+names, with every table format, but tokens of a few characters can take longer. Use it if
+the lexer matches comments or strings as a whole. See :doc:`long-tokens`.
 
 Keywords
 ^^^^^^^^
