@@ -61,6 +61,7 @@ namespace
         "                 Use this lexer table format instead of the grammar's.\n"
         "  --parser-table <ecs|compressed>\n"
         "                 Use this parser table format instead of the grammar's.\n"
+        "  --long-tokens  Make the lexer faster for long tokens, as long_tokens = true does.\n"
         "  --keep-grammar Never change the grammar file: it is an error if it does not include\n"
         "                 the output. For builds.\n"
         "  --help         Print this help message.\n"
@@ -260,6 +261,7 @@ main (int argc, char** argv)
     std::string jarOption;
     std::string output;
     std::string lexerTable;
+    bool longTokens = false;
     std::string parserTable;
     bool keepGrammar = false;
     for (int i = 1; i < argc; ++i)
@@ -320,6 +322,10 @@ main (int argc, char** argv)
                 return usageError ("the parser table format is ecs or compressed, not '" +
                                    parserTable + "'");
             }
+        }
+        else if (arg == "--long-tokens")
+        {
+            longTokens = true;
         }
         else if (arg == "--keep-grammar")
         {
@@ -529,6 +535,10 @@ main (int argc, char** argv)
     if (!parserTable.empty ())
     {
         grammar.options.parserTable = parserTable;
+    }
+    if (longTokens)
+    {
+        grammar.options.longTokens = true;
     }
     if (dump == Dump::Model)
     {

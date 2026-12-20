@@ -1056,6 +1056,10 @@ namespace cookcc::reader
                 {
                     m_values.boolean (v, name, g.options.warnBackup);
                 }
+                else if (name == "long_tokens")
+                {
+                    m_values.boolean (v, name, g.options.longTokens);
+                }
                 else if (name == "yywrap")
                 {
                     m_values.boolean (v, name, g.options.yywrap);
@@ -1087,8 +1091,8 @@ namespace cookcc::reader
                     m_diags.error (arg.namePos,
                                    "unknown option '" + name +
                                        "'; the options are base, bol, lexer_table, line_mode, "
-                                       "output, parser_table, recovery, start, warn_backup and "
-                                       "yywrap");
+                                       "long_tokens, output, parser_table, recovery, start, "
+                                       "warn_backup and yywrap");
                 }
             }
         }

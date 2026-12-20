@@ -49,6 +49,25 @@ For an SQL lexer with 218 keywords, compiled with clang 22 and ``-O2``:
 If the speed of the lexer matters, use ``ecs``. :doc:`performance` has more numbers,
 also for other lexer generators.
 
+Long tokens
+^^^^^^^^^^^
+
+The option ``long_tokens = true``, or ``--long-tokens`` on the command line, makes the
+lexer faster for long tokens, such as comments, strings and long names, with every table
+format. Text with many of them, 49 characters a token on average, was read about three
+times as fast with clang, gcc and MSVC. The speed on ordinary text, with short tokens,
+changed little, and can be a few percent lower. The lexer finds the same tokens, with
+somewhat more code.
+
+.. code-block:: cpp
+
+   class [[cookcc::option (base = MyLexer, output = "my_lexer.hpp", lexer_table = "ecs",
+                           long_tokens = true)]]
+   My
+
+Keywords
+^^^^^^^^
+
 Many keywords make the tables large. Matching names with one pattern, and looking
 the keywords up in the action, keeps them small.
 
