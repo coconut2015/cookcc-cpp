@@ -121,6 +121,57 @@ it changes the speed of cookcc-cpp, if each action has code of its own:
   of the measurement. With MSVC no table is slower.
 - If the actions only return their token, the changes are similar.
 
+How long a token has to be, measured on the Intel computer with texts of names or strings,
+each followed by a space. The change of the speed, from the smallest to the largest with
+clang, gcc and MSVC:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * - Chars in a token
+     - ``full``
+     - ``ecs``
+     - ``compressed``
+   * - 4
+     - -17% to -2%
+     - -7% to -1%
+     - -14% to 0%
+   * - 6
+     - -11% to +11%
+     - -6% to +19%
+     - -1% to +12%
+   * - 8
+     - +4% to +22%
+     - +10% to +31%
+     - +19% to +32%
+   * - 12
+     - +24% to +41%
+     - +26% to +44%
+     - +43% to +63%
+   * - 16
+     - +43% to +58%
+     - +42% to +60%
+     - +61% to +82%
+   * - 24
+     - +79% to +96%
+     - +79% to +90%
+     - +88% to +132%
+   * - 32
+     - +114% to +133%
+     - +97% to +108%
+     - +109% to +158%
+   * - 64
+     - +206% to +218%
+     - +162% to +173%
+     - +153% to +205%
+
+From about 8 chars the option pays off, and at about 32 the lexer is twice as fast. Tokens
+of 4 chars are slower. The lengths are averages, and varied by up to a quarter.
+
+The loop starts after 4 chars, and skips only chars that keep the lexer in the same state,
+as inside a comment, a string or a name. A long keyword gains nothing.
+
 So turn it on for text with many long comments, strings or names, and measure it with your
 own text if the speed matters. It adds at most 1 KB to the program.
 

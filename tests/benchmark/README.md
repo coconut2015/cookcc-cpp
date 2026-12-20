@@ -125,6 +125,17 @@ py generators\compare.py --generated lexers-distinct --cxx cl --json windows-dis
 
 Without that library, delete the directories `16-reflex` to `18-reflex` first, to leave RE/flex out.
 
+### Long tokens
+
+`generators/lengths.py` writes texts of names and of strings with 4 to 64 chars, to see from which length
+`--long-tokens` pays off:
+
+```sh
+generators/lengths.py lengths
+generators/compare.py --generated lexers-distinct --only cookcc --size 2 --cxx clang++-22,g++-15 \
+    --json lengths.json lengths/*.txt
+```
+
 ### Charts
 
 `--json` saves the time of every pass. `generators/charts.py` draws the charts of the performance page
@@ -293,6 +304,34 @@ Actions that only return, MSVC 19.52, on Windows:
 | RE/flex --full | 119 | 410 | 103 | 115 | 372 | 101 | 346 |
 | RE/flex --fast | 152 | 657 | 131 | 145 | 589 | 127 | 348 |
 | re2c | 459 | 2232 | 380 | 330 | 961 | 282 | 134 |
+
+### The length of a token and `--long-tokens`, 2026-12-20
+
+The change of the speed with `--long-tokens`, on the same computer, for texts of `lengths.py` in memory, with
+`--distinct-actions`. The columns are the average length. The length varies by up to a quarter around it, and a
+space follows each name or string. The times are in `results/wsl-lengths.json` and
+`results/windows-lengths.json`.
+
+| Compiler | Text | Table | 4 | 6 | 8 | 12 | 16 | 24 | 32 | 64 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| clang 22 | names | `full` | -17% | -11% | +4% | +24% | +43% | +79% | +118% | +211% |
+| clang 22 | names | `ecs` | -5% | +9% | +23% | +41% | +57% | +86% | +105% | +173% |
+| clang 22 | names | `compressed` | -5% | +3% | +23% | +43% | +61% | +88% | +111% | +186% |
+| clang 22 | strings | `full` | -13% | +3% | +11% | +33% | +45% | +84% | +114% | +206% |
+| clang 22 | strings | `ecs` | -4% | +19% | +31% | +42% | +60% | +90% | +108% | +172% |
+| clang 22 | strings | `compressed` | -14% | -1% | +19% | +54% | +75% | +102% | +130% | +185% |
+| gcc 15 | names | `full` | -6% | -8% | +9% | +30% | +50% | +92% | +129% | +214% |
+| gcc 15 | names | `ecs` | -6% | -6% | +10% | +26% | +42% | +79% | +101% | +162% |
+| gcc 15 | names | `compressed` | -5% | +2% | +27% | +59% | +81% | +106% | +132% | +193% |
+| gcc 15 | strings | `full` | -6% | +4% | +22% | +41% | +56% | +91% | +127% | +218% |
+| gcc 15 | strings | `ecs` | -7% | +7% | +21% | +37% | +50% | +79% | +97% | +163% |
+| gcc 15 | strings | `compressed` | -8% | +3% | +28% | +63% | +82% | +132% | +158% | +205% |
+| MSVC 19.52 | names | `full` | -3% | +11% | +15% | +37% | +55% | +94% | +133% | +209% |
+| MSVC 19.52 | names | `ecs` | -2% | +6% | +20% | +33% | +50% | +85% | +105% | +168% |
+| MSVC 19.52 | names | `compressed` | 0% | +12% | +32% | +59% | +73% | +94% | +109% | +153% |
+| MSVC 19.52 | strings | `full` | -2% | +11% | +18% | +39% | +58% | +96% | +129% | +216% |
+| MSVC 19.52 | strings | `ecs` | -1% | +19% | +28% | +44% | +56% | +86% | +107% | +171% |
+| MSVC 19.52 | strings | `compressed` | -4% | +6% | +29% | +62% | +80% | +98% | +112% | +165% |
 
 ### Results on a Mac, 2026-12-20
 

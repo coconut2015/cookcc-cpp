@@ -55,10 +55,11 @@ Long tokens
 The option ``long_tokens = true``, or ``--long-tokens`` on the command line, makes the
 lexer faster for long tokens, such as comments, strings and long names, with every table
 format. Text with many of them, 49 characters a token on average, was read 2.4 to 4
-times as fast. Ordinary text, with short tokens, can be slower: by up to 17% with
-``full`` and ``ecs`` on a Mac, and by up to 14% with ``full`` and clang on an Intel
-computer. With gcc it changed little, and with MSVC no table was slower. So use the
-option for text with many long tokens, rather than for ordinary source code.
+times as fast. On an Intel computer the option paid off for such tokens from about 8
+characters. Ordinary text, with 2.7 characters a token on average, can be slower: by
+up to 17% with ``full`` and ``ecs`` on a Mac, and by up to 14% with ``full`` and clang
+on an Intel computer. With gcc it changed little, and with MSVC no table was slower. So
+use the option for text with many long tokens, rather than for ordinary source code.
 :doc:`performance` has the numbers. The lexer finds the same tokens, with up to 1 KB
 more code.
 
