@@ -17,10 +17,13 @@
 
   compare.py --tool <cookcc-cpp> --jar <cookcc.jar> [options] <text file>...
 
-A generator that is not found is left out, with a note. See ../README.md.
+A generator that is not found is left out, with a note. With --generate, it only writes the lexers
+to a directory. --generated compiles and measures those, also on Windows with --cxx cl. See
+../README.md.
 """
 
 import argparse
+import json
 import os
 import pathlib
 import random
@@ -48,7 +51,7 @@ LONG_WORDS = ['-- this is a rather long comment line that goes on and on for qui
 def parse_args ():
     parser = argparse.ArgumentParser (description=__doc__.split ('\n')[0])
     add = parser.add_argument
-    add ('--tool', required=True, help='the cookcc-cpp to measure')
+    add ('--tool', help='the cookcc-cpp to measure')
     add ('--jar', default=os.environ.get ('COOKCC_JAR'), help='the CookCC jar ($COOKCC_JAR)')
     add ('--cxx', default='clang++,g++', help='the compilers, separated by commas')
     add ('--flex', default='flex')
@@ -66,10 +69,15 @@ def parse_args ():
     add ('--distinct-actions', action='store_true',
          help='give each action code of its own, instead of only returning the token')
     add ('--only', help='only lexers whose name contains this')
+    add ('--generate', metavar='DIR', help='only write the lexers to this new directory')
+    add ('--generated', metavar='DIR', help='use the lexers that --generate wrote')
+    add ('--json', help='also write every run to this file, for charts.py')
     add ('inputs', nargs='*', help='text files')
     args = parser.parse_args ()
-    if not args.jar:
-        parser.error ('--jar or COOKCC_JAR is needed')
+    if not args.generated and not (args.tool and args.jar):
+        parser.error ('--tool, and --jar or COOKCC_JAR, are needed')
+    if args.generated and (args.generate or args.distinct_actions):
+        parser.error ('--generate and --distinct-actions do not go with --generated')
     return args
 
 
@@ -81,12 +89,15 @@ def run (command, **options):
 
 
 def lexers (args):
-    """Name, generator, source file, command line after the generator, extra compiler flags."""
+    """
+    Name, generator, source file, command line after the generator, extra compiler flags, and a
+    directory. The names of flex -Cf and flex -CF are the same directory on Windows.
+    """
     found = []
     for table in ('full', 'ecs', 'compressed'):
         found.append (('cookcc-cpp ' + table, args.tool, 'cookcc',
-                       ['--keep-grammar', '--cookcc-jar', os.path.abspath (args.jar),
-                        '--lexer-table', table, 'cookcc_grammar.hpp'], []))
+                       ['--keep-grammar', '--cookcc-jar', os.path.abspath (args.jar or ''),
+                        '--lexer-table', table, 'cookcc_grammar.hpp', '-I' + str (HERE)], []))
     for options in ('-Cf', '-CF', '-Cfe', '-Ce', '-Cem'):
         found.append (('flex ' + options, args.flex, 'flex',
                        [options, '-o', 'flex_lexer.inc', 'flex.l'], []))
@@ -94,18 +105,24 @@ def lexers (args):
     for options in ('-Cf', '-Cfe', '-Cem'):
         found.append (('flex C++ ' + options, args.flex, 'flexcxx',
                        [options, '-o', 'flexcxx_lexer.inc', 'flexcxx.l'],
-                       ['-I' + args.flex_include]))
+                       []))
     found.append (('flexc++', args.flexcpp, 'flexcpp',
                    ['-S', args.flexcpp_skeletons, 'flexcpp.l'], []))
     # RE/flex writes the tables only to a file with a name such as .cpp
     for options in ([], ['--full'], ['--fast']):
         found.append ((' '.join (['RE/flex'] + options), args.reflex, 'reflex',
                        options + ['-o', 'reflex_lexer.cpp', 'reflex.l'],
-                       ['-I' + args.reflex_include, args.reflex_lib]))
+                       ['-I' + os.path.abspath (args.reflex_include),
+                        os.path.abspath (args.reflex_lib)]))
     found.append (('re2c', args.re2c, 're2c', ['-o', 're2c_lexer.inc', 're2c.re'], []))
     result = []
-    for lexer in found:
+    for number, lexer in enumerate (found, 1):
+        lexer += ('%02d-%s' % (number, lexer[2]),)
         if args.only and args.only not in lexer[0]:
+            continue
+        if args.generated:
+            if (pathlib.Path (args.generated) / lexer[5]).is_dir ():
+                result.append (lexer)
             continue
         if not shutil.which (lexer[1]):
             print ('not found, left out: ' + lexer[0], file=sys.stderr)
@@ -114,26 +131,63 @@ def lexers (args):
     return result
 
 
-def build (number, lexer, compilers, work, distinct):
-    """Generates and compiles a lexer. Returns {compiler: program}."""
-    name, generator, source, options, flags = lexer
-    directory = work / str (number)
-    directory.mkdir ()
-    write_grammars (HERE.parent / 'sql.hpp', directory, distinct)
+def generate (lexer, work, args):
+    """Writes the source files of a lexer to a directory of its own."""
+    name, generator, source, options, flags, directory = lexer
+    directory = work / directory
+    directory.mkdir (parents=True)
+    write_grammars (HERE.parent / 'sql.hpp', directory, args.distinct_actions)
+    if source == 'flexcxx':
+        shutil.copy (pathlib.Path (args.flex_include) / 'FlexLexer.h', directory)
     if generator:
         run ([os.path.abspath (shutil.which (generator))] + options, cwd=directory)
+
+
+def build (lexer, compilers, sources, work):
+    """Compiles a lexer. Returns {compiler: program}."""
+    name, generator, source, options, flags, directory = lexer
+    sources = sources / directory
+    directory = work / ('build-' + directory)
+    directory.mkdir ()
     programs = {}
     for cxx in compilers:
         base = os.path.basename (cxx)
-        programs[cxx] = directory / base
-        run ([cxx, '-std=c++17', '-O2', '-w', '-I' + str (directory), '-I' + str (HERE),
-              HERE / 'main.cpp', HERE / (source + '.cpp'), '-o', programs[cxx]]
-             + [flag.replace ('{cxx}', base) for flag in flags])
+        programs[cxx] = directory / (base + '.exe')
+        files = [HERE / 'main.cpp', HERE / (source + '.cpp')]
+        includes = ['-I' + str (sources), '-I' + str (HERE)]
+        cxx_flags = [flag.replace ('{cxx}', base) for flag in flags]
+        if is_msvc (cxx):
+            # flex needs unistd.h only for interactive lexers
+            run ([cxx, '/nologo', '/std:c++17', '/permissive-', '/O2', '/EHsc', '/w', '/DNOMINMAX',
+                  '/DYY_NO_UNISTD_H', '/FI', 'work.hpp'] + includes + files
+                 + ['/Fe:' + str (programs[cxx])] + cxx_flags, cwd=directory)
+        else:
+            run ([cxx, '-std=c++17', '-O2', '-w', '-include', 'work.hpp'] + includes + files
+                 + ['-o', programs[cxx]] + cxx_flags)
     return programs
+
+
+def is_msvc (cxx):
+    return os.path.basename (cxx).lower () in ('cl', 'cl.exe')
+
+
+def version_of (cxx):
+    if is_msvc (cxx):
+        return subprocess.run ([cxx], capture_output=True, text=True).stderr.splitlines ()[0]
+    return run ([cxx, '--version']).splitlines ()[0]
 
 
 def size_of (program):
     """Bytes of code and data."""
+    if os.name == 'nt':
+        return os.path.getsize (program)
+    if sys.platform == 'darwin':
+        # the totals are whole pages, so add up the sections, such as "  Section __text: 1234",
+        # without those that are only zeros
+        return sum (int (line.split (':')[1].split ()[0])
+                    for line in run (['size', '-m', program]).splitlines ()
+                    if line.strip ().startswith ('Section ')
+                    and '__bss' not in line and '__common' not in line)
     fields = run (['size', program]).splitlines ()[1].split ()
     return int (fields[0]) + int (fields[1])
 
@@ -159,14 +213,28 @@ def main ():
     with tempfile.TemporaryDirectory () as name:
         work = pathlib.Path (name)
         all_lexers = lexers (args)
-        none = build ('none', ('', '', 'none', [], []), compilers, work, False)
+        if not all_lexers:
+            sys.exit ('no lexers')
+        sources = pathlib.Path (args.generate or args.generated or work / 'sources').resolve ()
+        if args.generate and sources.exists ():
+            sys.exit ('%s exists' % sources)
         with ThreadPoolExecutor (max (1, (os.cpu_count () or 2) // 4)) as pool:
-            programs = list (pool.map (lambda n: build (n, all_lexers[n], compilers, work,
-                                                         args.distinct_actions),
-                                       range (len (all_lexers))))
+            if not args.generated:
+                list (pool.map (lambda lexer: generate (lexer, sources, args), all_lexers))
+                (sources / 'distinct.json').write_text (json.dumps (args.distinct_actions))
+            if args.generate:
+                return
+            args.distinct_actions = json.loads ((sources / 'distinct.json').read_text ())
+            none = build (('none', '', 'none', [], [], '00-none'), compilers, sources, work)
+            programs = list (pool.map (lambda lexer: build (lexer, compilers, sources, work),
+                                       all_lexers))
         inputs = make_inputs (args, work)
-        for cxx in compilers:
-            measure (args, cxx, all_lexers, programs, inputs, size_of (none[cxx]))
+        results = [measure (args, cxx, all_lexers, programs, inputs, size_of (none[cxx]))
+                   for cxx in compilers]
+    if args.json:
+        with open (args.json, 'w', encoding='utf-8', newline='\n') as out:
+            json.dump ({'distinct_actions': args.distinct_actions, 'compilers': results}, out)
+            out.write ('\n')
 
 
 def measure (args, cxx, all_lexers, programs, inputs, empty):
@@ -188,28 +256,35 @@ def measure (args, cxx, all_lexers, programs, inputs, empty):
                     sys.exit ('MISMATCH: %s found other tokens in %s (%s)'
                               % (all_lexers[n][0], label, mode))
 
-    version = run ([cxx, '--version']).splitlines ()[0]
+    version = version_of (cxx)
     print ('\n## %s\n\nMB/s\n' % version)
     print ('| Lexer | ' + ' | '.join ('%s, %s' % (mode, label) for mode, label, _ in columns)
            + ' | KB |')
     print ('|---' * (len (columns) + 2) + '|')
     noise = []
+    saved = []
     for n, lexer in enumerate (all_lexers):
         cells = []
+        size = size_of (programs[n][cxx]) - empty
+        saved.append ({'lexer': lexer[0], 'bytes': size, 'microseconds': {}})
         for mode, label, path in columns:
             runs = times.get ((n, mode, label))
             if not runs:
                 cells.append ('')
                 continue
+            saved[-1]['microseconds'][mode + ', ' + label] = runs
             # bytes in a microsecond are MB in a second
             cells.append ('%.0f' % (path.stat ().st_size / min (runs)))
             noise.append (statistics.median (runs) / min (runs) - 1)
-        print ('| %s | %s | %.0f |' % (lexer[0], ' | '.join (cells),
-                                       (size_of (programs[n][cxx]) - empty) / 1024))
+        print ('| %s | %s | %.0f |' % (lexer[0], ' | '.join (cells), size / 1024))
     print ('\nThe median run was %.1f%% slower than the fastest on average, %.1f%% at most.'
            % (100 * statistics.mean (noise), 100 * max (noise)))
     for label, path in inputs:
         print ('%s: %.1f MB, %s tokens' % (label, path.stat ().st_size / 1e6, tokens[label][0]))
+    return {'compiler': version,
+            'inputs': {label: {'bytes': path.stat ().st_size, 'tokens': int (tokens[label][0])}
+                       for label, path in inputs},
+            'lexers': saved}
 
 
 main ()

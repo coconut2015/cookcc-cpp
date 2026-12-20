@@ -88,6 +88,8 @@ if (COOKCC_JAR)
         "bol bol2 Bol2 test.input"
         "bol bol3 Bol3 test.input"
         "escape classes Classes classes.input"
+        "backup backup Backup backup.input"
+        "backup gaps Gaps backup.input"
         "eof eof1 Eof1 test.input"
         "eof eof2 Eof2 test.input"
         "linemode linemode1 LineMode1 linemode1.input"
@@ -130,6 +132,8 @@ if (COOKCC_JAR)
         "vartrail vartrail VarTrail vartrail.input"
         "linemode linemode2 LineMode2 linemode2.input"
         "group group Group test.input"
+        "backup backup Backup backup.input"
+        "backup gaps Gaps backup.input"
         "bol bol2 Bol2 test.input")
     foreach (entry ${lexer_buffer_tests})
         separate_arguments (entry)

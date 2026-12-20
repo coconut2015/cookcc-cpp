@@ -23,6 +23,7 @@
 #include <map>
 #include <set>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace cookcc::codegen
@@ -59,18 +60,17 @@ namespace cookcc::codegen
         }
 
         /**
-         * The values as the body of an array initializer, wrapped before column 100, without a
+         * The items as the body of an array initializer, wrapped before column 100, without a
          * newline at the end.
          */
         std::string
-        values (const std::vector<long>& v)
+        items (const std::vector<std::string>& v, const std::string& indent)
         {
-            const std::string indent = "        ";
             std::string r;
             std::string line = indent;
             for (std::size_t i = 0; i < v.size (); ++i)
             {
-                std::string item = std::to_string (v[i]) + (i + 1 < v.size () ? "," : "");
+                std::string item = v[i] + (i + 1 < v.size () ? "," : "");
                 if (line.size () + item.size () + 1 > 100 && line.size () > indent.size ())
                 {
                     r += line + "\n";
@@ -83,6 +83,18 @@ namespace cookcc::codegen
                 line += item;
             }
             return r + line;
+        }
+
+        std::string
+        values (const std::vector<long>& v)
+        {
+            std::vector<std::string> text;
+            text.reserve (v.size ());
+            for (long value : v)
+            {
+                text.push_back (std::to_string (value));
+            }
+            return items (text, "        ");
         }
 
         /**
@@ -235,6 +247,9 @@ namespace cookcc::codegen
             bool rows (const xtx::Lexer& lexer, json& data);
             json lexerCases (const xtx::Lexer& lexer);
             json lexerCase (const xtx::Case& c);
+            bool sharesCode (const xtx::Case& c) const;
+            void shareCode (json& data, const std::vector<const xtx::Case*>& same);
+            json label (const xtx::Case& c, const model::Lex& lex) const;
             json groupCases (const xtx::Lexer& lexer);
             json tokens ();
             json valueTypes () const;
@@ -503,12 +518,106 @@ namespace cookcc::codegen
         json
         HeaderWriter::lexerCases (const xtx::Lexer& lexer)
         {
+            // The rules whose code differs only in the token share it, which then comes from a
+            // table. The processor cannot predict a jump to a case for each of many keywords.
+            std::map<std::pair<std::size_t, model::LexAction>, std::vector<const xtx::Case*>> same;
+            for (const xtx::Case& c : lexer.cases)
+            {
+                if (sharesCode (c))
+                {
+                    const model::Lex* lex = lexOf (c);
+                    same[{lex->method, lex->action}].push_back (&c);
+                }
+            }
             json r = json::array ();
             for (const xtx::Case& c : lexer.cases)
             {
-                r.push_back (lexerCase (c));
+                if (!sharesCode (c))
+                {
+                    r.push_back (lexerCase (c));
+                    continue;
+                }
+                const model::Lex* lex = lexOf (c);
+                const std::vector<const xtx::Case*>& cases = same[{lex->method, lex->action}];
+                if (cases[0] == &c)
+                {
+                    r.push_back (lexerCase (c));
+                    shareCode (r.back (), cases);
+                }
             }
             return r;
+        }
+
+        /**
+         * Whether the code of a case depends on nothing but its method and its token.
+         */
+        bool
+        HeaderWriter::sharesCode (const xtx::Case& c) const
+        {
+            return c.internal.empty () && lexOf (c) && !c.trail && !c.trailSplit &&
+                   c.groups.empty ();
+        }
+
+        /**
+         * Gives the code of a case to all cases with the same code but for the token.
+         *
+         * @param   data
+         *          the data of the first case.
+         * @param   same
+         *          the cases, with the first one.
+         */
+        void
+        HeaderWriter::shareCode (json& data, const std::vector<const xtx::Case*>& same)
+        {
+            std::vector<std::string> tokens = {data["token"].get<std::string> ()};
+            long first = same[0]->value;
+            long last = first;
+            data["labels"] = json::array ();
+            for (const xtx::Case* c : same)
+            {
+                const model::Lex* lex = lexOf (*c);
+                data["labels"].push_back (label (*c, *lex));
+                if (c != same[0])
+                {
+                    tokens.push_back (tokenValue (lex->token));
+                }
+                first = std::min (first, c->value);
+                last = std::max (last, c->value);
+            }
+            if (std::count (tokens.begin (), tokens.end (), tokens[0]) == (long)tokens.size ())
+            {
+                return;
+            }
+            // the numbers of the cases can have gaps
+            std::vector<std::string> table ((std::size_t)(last - first + 1), "0");
+            for (std::size_t i = 0; i < same.size (); ++i)
+            {
+                table[(std::size_t)(same[i]->value - first)] = tokens[i];
+            }
+            // the table does not say which token is whose
+            for (std::size_t i = 0; i < same.size (); ++i)
+            {
+                const model::TokenRef& token = lexOf (*same[i])->token;
+                if (!token.text.empty ())
+                {
+                    json& text = data["labels"][i]["text"];
+                    text = text.get<std::string> () + " -> " + commentText (token.text);
+                }
+            }
+            data["tokens"] = items (table, "                    ");
+            data["firstCase"] = first;
+        }
+
+        /**
+         * The number of a case, and what it is for.
+         */
+        json
+        HeaderWriter::label (const xtx::Case& c, const model::Lex& lex) const
+        {
+            return {{"value", c.value},
+                    {"text", m_g.methods[lex.method].name + ", line " +
+                                 std::to_string (shownLine (lex.pos)) + ": " +
+                                 commentText (lex.pattern.text)}};
         }
 
         json
@@ -518,7 +627,8 @@ namespace cookcc::codegen
             data["value"] = c.value;
             if (!c.internal.empty ())
             {
-                data["text"] = c.internal;
+                data["labels"] = json::array ();
+                data["labels"].push_back ({{"value", c.value}, {"text", c.internal}});
                 data["action"] = c.internal == "eof" ? "eof" : "echo";
                 return data;
             }
@@ -530,10 +640,11 @@ namespace cookcc::codegen
                 return data;
             }
             const model::Method& method = m_g.methods[lex->method];
-            data["text"] = method.name + ", line " + std::to_string (shownLine (lex->pos)) + ": " +
-                           commentText (lex->pattern.text);
+            data["labels"] = json::array ();
+            data["labels"].push_back (label (c, *lex));
             data["token"] = tokenValue (lex->token);
             data["tokenComment"] = tokenComment (lex->token);
+            data["tokens"] = "";
             data["trail"] = "";
             if (c.trail)
             {

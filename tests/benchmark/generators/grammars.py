@@ -43,8 +43,8 @@ def quote_names (pattern):
 
 
 def work (n):
-    """Code that the compiler cannot merge with that of another rule. It has no instructions."""
-    return '__asm__ volatile ("# rule %d"); ' % n
+    """Code that the compiler cannot merge with that of another rule; see work.hpp."""
+    return 'WORK (%d); ' % n
 
 
 def cookcc (rules, distinct):
@@ -56,7 +56,8 @@ def cookcc (rules, distinct):
                            for n, tag in enumerate (tags, 1))
     else:
         methods = ''.join (tags) + '    void token () {}\n'
-    return """#include "cookcc_lexer.hpp"
+    return """#include "work.hpp"
+#include "cookcc_lexer.hpp"
 
 class [[cookcc::option (base = SqlLexer, output = "cookcc_lexer.hpp")]]
 Sql : public SqlLexer<Sql>

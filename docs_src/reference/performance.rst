@@ -5,205 +5,167 @@ How fast the generated lexers are, compared with those of flex, flexc++, RE/flex
 and re2c. Each one is the same SQL lexer, with 231 rules in the same order, 218 of
 them keywords. All of them found the same tokens by the same rules.
 
-In short:
+In short, for clang, gcc and MSVC:
 
-- On ordinary text, where tokens are short, flex is 14 to 26% faster than cookcc-cpp
-  with the same kind of large table, and up to 41% faster if the actions do nothing
-  but return a token. With the small tables they are about as fast.
-- On long tokens, such as comments and strings, ``ecs`` is about as fast as the
-  fastest tables of flex.
-- On ordinary text, ``ecs`` and ``full`` are faster than RE/flex, which is faster on
-  long tokens with ``--fast``. flexc++ is much slower than all others.
-- re2c, which writes code instead of tables, is by far the fastest on long tokens. On
-  ordinary text it is the fastest with clang, but not with gcc.
+- On ordinary text, where tokens are short, cookcc-cpp is at most 8% slower than flex
+  with the same kind of large table, and faster with the small one. With gcc and MSVC,
+  it can be faster with the large ones too, if the actions only return a token.
+- On long tokens, such as comments and strings, it is as fast as flex or faster.
+- cookcc-cpp is faster than RE/flex on ordinary text, with every table. On long tokens,
+  RE/flex ``--fast`` is faster with clang and gcc, but not with MSVC.
+- flexc++ is much slower than all others.
+- re2c is by far the fastest on long tokens. On ordinary text it is the fastest with
+  clang and MSVC, but not with gcc. It writes code instead of tables, as RE/flex
+  ``--fast`` does.
 
-Results
--------
+Compared with flex
+------------------
 
-MB/s for text in memory, with clang 22 and gcc 15. More is better. flexc++ only
-reads streams, so its numbers are for a file. flex++ is another name for the C++
-class of flex.
+How much faster (blue) or slower (red) cookcc-cpp is than flex with the same kind of
+table:
+
+.. raw:: html
+   :file: performance/flex-gap.svg
+
+- *Ordinary text* is 34 MB of Python, Markdown and Java files, with a token every 2.7
+  bytes. Each action has code of its own, as in a lexer whose actions do some work.
+- *Return only* is the same text, but the actions only return their token.
+- *Long tokens* is 34 MB of SQL with long comments, strings and names, with a token
+  every 49 bytes.
+
+All lexers
+----------
+
+MB/s for text in memory, and more is better. flexc++ only reads streams, so its
+numbers are for a file. flex++ is another name for the C++ class of flex.
+
+Ordinary text:
+
+.. raw:: html
+   :file: performance/text.svg
+
+Ordinary text, with actions that only return their token:
+
+.. raw:: html
+   :file: performance/return-only.svg
+
+Long tokens:
+
+.. raw:: html
+   :file: performance/long.svg
+
+All numbers as tables, also for the other options of flex, SQL text with short tokens,
+and reading from files, are in :source:`tests/benchmark <tests/benchmark/README.md>`.
+Reading from a file is slower for cookcc-cpp and flex, by up to about 11% in WSL and 24%
+on Windows.
+
+Size
+----
+
+KB that the lexer adds to the program, code and tables, with the parts of RE/flex's
+library that it uses:
 
 .. list-table::
    :header-rows: 1
-   :widths: 28 12 12 12 12 12 12
+   :widths: 40 20 20 20
 
    * - Lexer
-     - Text, clang
-     - Text, gcc
-     - Return only, clang
-     - Return only, gcc
-     - Long, clang
-     - KB, clang
+     - clang
+     - gcc
+     - MSVC
    * - **cookcc-cpp** ``full``
-     - 277
-     - 264
-     - 275
-     - 263
-     - 602
      - 913
+     - 916
+     - 915
    * - **cookcc-cpp** ``ecs``
-     - 266
-     - 250
-     - 267
-     - 246
-     - 674
      - 85
+     - 89
+     - 88
    * - **cookcc-cpp** ``compressed``
-     - 183
-     - 178
-     - 184
-     - 176
-     - 317
-     - 16
+     - 17
+     - 20
+     - 19
    * - flex ``-Cf``
-     - 338
-     - 333
-     - 384
-     - 370
-     - 682
+     - 470
+     - 468
      - 470
    * - flex ``-CF``
-     - 325
-     - 317
-     - 361
-     - 349
-     - 563
      - 657
+     - 655
+     - 658
    * - flex ``-Cfe``
-     - 303
-     - 299
-     - 338
-     - 321
-     - 545
      - 89
+     - 88
+     - 90
    * - flex ``-Cem`` (default)
-     - 194
-     - 165
-     - 209
-     - 171
-     - 284
      - 21
+     - 19
+     - 22
    * - flex C++ class, ``-Cfe``
-     - 294
-     - 299
-     - 334
-     - 333
-     - 522
      - 95
+     - 97
+     - 100
    * - flexc++
-     - 8
-     - 8
-     - 8
-     - 8
-     - 87
      - 244
+     - 252
+     - 252
    * - RE/flex
-     - 113
-     - 118
-     - 114
-     - 116
-     - 468
      - 337
+     - 368
+     - 328
    * - RE/flex ``--fast``
-     - 170
-     - 184
-     - 168
-     - 185
-     - 831
      - 384
+     - 459
+     - 351
    * - re2c
-     - 407
-     - 229
-     - 407
      - 228
-     - 2142
-     - 228
-
-- *Text* is 34 MB of Python, Markdown and Java files, with a token every 2.7 bytes.
-  Each action has code of its own, as in a lexer whose actions do some work.
-- *Return only* is the same text, but the actions only return their token.
-- *Long* is 34 MB of long comments, strings and names, with a token every 49 bytes.
-- *KB* is what the lexer adds to the program, code and tables, with the parts of
-  RE/flex's library that it uses.
-
-The other options of flex, SQL text with short tokens, and reading from files are in
-:source:`tests/benchmark <tests/benchmark/README.md>`. Reading from a file is up to
-9% slower for cookcc-cpp and flex.
+     - 133
+     - 150
 
 Where the time goes
 -------------------
 
 The inputs differ in the number of tokens, so they show what a token costs, and what
 each of its bytes adds. These are estimates from SQL with short and with long tokens,
-for actions with code of their own:
+for actions with code of their own. They assume that a byte costs the same in both,
+which is not quite true, so compare only the large differences. Less is better.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 32 17 17 17 17
+.. raw:: html
+   :file: performance/token-cost.svg
 
-   * - Lexer
-     - ns for a token, clang
-     - ns for a byte, clang
-     - ns for a token, gcc
-     - ns for a byte, gcc
-   * - cookcc-cpp ``ecs``
-     - 7.9
-     - 1.3
-     - 8.9
-     - 1.3
-   * - flex ``-Cfe``
-     - 6.0
-     - 1.7
-     - 5.9
-     - 1.8
-   * - cookcc-cpp ``compressed``
-     - 8.3
-     - 3.0
-     - 7.3
-     - 3.5
-   * - flex ``-Cem``
-     - 5.5
-     - 3.4
-     - 7.8
-     - 3.4
-   * - RE/flex ``--fast``
-     - 14.6
-     - 0.9
-     - 12.7
-     - 1.0
-   * - re2c
-     - 5.3
-     - 0.4
-     - 10.8
-     - 0.5
+.. raw:: html
+   :file: performance/byte-cost.svg
 
-- **Table layout:** for each byte, ``ecs`` is faster than the same kind of table in
-  flex. re2c turns the rules into code, and needs no table.
-- **Work for each token:** this is where flex wins on ordinary text, since most
-  tokens are short. Why cookcc-cpp needs more time here is only partly known.
-- **Choosing the action** is one part. When the actions only return a token, the
-  compiler turns the ``switch`` of flex into a table lookup. That of cookcc-cpp stays
-  a jump, which the processor often predicts wrong: in a simulation with valgrind, for
-  93% of the tokens. So ``token = X`` is not faster than an action with code.
-- **Buffer handling** is not the reason. A larger buffer did not make cookcc-cpp
-  faster.
+- **Each byte:** this is where cookcc-cpp is ahead. ``ecs`` is faster than the same
+  kind of table in flex. re2c turns the rules into code, and needs no table.
+- **Each token:** this is where cookcc-cpp falls behind flex with the large tables, by 1
+  to 2 ns, and most tokens of ordinary text are short. Why is only partly known.
+- **Choosing the action** is a part of that. Rules that call the same function share
+  their code, with a table of their tokens, so a lexer with one function for all
+  keywords is faster on ordinary text than one with a function for each: by 13 to 25%
+  with the large tables, and by 5 to 12% with ``compressed``.
+  clang and gcc turn the ``switch`` of flex into a table lookup too, if its actions only
+  return a token, but MSVC does not.
 
 Choosing a table
 ----------------
 
-Use ``ecs`` when the speed of the lexer matters. ``full`` is at most 8% faster on these
+Use ``ecs`` when the speed of the lexer matters. ``full`` is 1 to 15% faster on these
 inputs, and ten times as large. See :doc:`table-formats`.
 
 How it was measured
 -------------------
 
-- 2026-12-19, on an Intel Core Ultra 9 275HX with Ubuntu 26.04 in WSL 2
-- clang 22.1.8 and gcc 15.2.0, with ``-O2 -std=c++17``
-- flex 2.6.4, flexc++ 2.17.01, RE/flex 6.5.0 and re2c 4.4. The library of RE/flex was
-  built by its own CMake project, with ``-O3``.
+- 2026-12-19, on an Intel Core Ultra 9 275HX
+- clang 22.1.8 and gcc 15.2.0 with ``-O2 -std=c++17``, in Ubuntu 26.04 in WSL 2
+- MSVC 19.52 with ``/O2 /std:c++17``, on Windows 11
+- flex 2.6.4, flexc++ 2.17.01, RE/flex 6.5.0 and re2c 4.4. All compilers got the same
+  generated files. The library of RE/flex was built by its own CMake project for clang
+  and gcc, with ``-O3``, and with ``/O2`` for MSVC.
+- The code that makes each action different has no instructions with clang and gcc, and
+  stores one number with MSVC.
 - The fastest of 14 passes, in 7 runs of each program in changing order. The median
-  run was 2 to 7% slower than the fastest, so small differences mean little.
+  run was 1 to 2% slower than the fastest, so small differences mean little.
 - flex and RE/flex scan the text in memory in place, and re2c reads it directly.
   cookcc-cpp and the C++ class of flex copy it through a small buffer.
 
