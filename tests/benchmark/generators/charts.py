@@ -28,8 +28,10 @@ import sys
 from html import escape
 
 # the lexers of the page, and the kinds of table that cookcc-cpp and flex both have
-SHOWN = ['cookcc-cpp full', 'cookcc-cpp ecs', 'cookcc-cpp compressed', 'flex -Cf', 'flex -CF',
-         'flex -Cfe', 'flex -Cem', 'flex C++ -Cfe', 'flexc++', 'RE/flex', 'RE/flex --fast', 're2c']
+SHOWN = ['cookcc-cpp full', 'cookcc-cpp ecs', 'cookcc-cpp compressed',
+         'cookcc-cpp full long_tokens', 'cookcc-cpp ecs long_tokens',
+         'cookcc-cpp compressed long_tokens', 'flex -Cf', 'flex -CF', 'flex -Cfe', 'flex -Cem',
+         'flex C++ -Cfe', 'flexc++', 'RE/flex', 'RE/flex --fast', 're2c']
 PAIRS = [('cookcc-cpp full', 'flex -Cf'), ('cookcc-cpp ecs', 'flex -Cfe'),
          ('cookcc-cpp compressed', 'flex -Cem')]
 
@@ -67,17 +69,18 @@ def bar (x, y, width, color, hint):
     return '<path d="%s" fill="%s"><title>%s</title></path>\n' % (path, color, escape (hint))
 
 
-def chart (title, rows, panels, value_text, diverging=False):
+def chart (title, rows, panels, value_text, diverging=False, names=NAMES):
     """
     One row for each name, with a bar in each panel.
 
-    rows: (name, group or '') of each row; panels: [(title, [value of each row])]
+    rows: (name, group or '') of each row; panels: [(title, [value of each row])]; names: the width
+    of the column with the names
     """
     groups = sum (1 for n, (_, group) in enumerate (rows)
                   if group and (n == 0 or rows[n - 1][1] != group))
     height = 30 + ROW * (len (rows) + groups) + 6
     largest = max (abs (v) for _, values in panels for v in values) or 1
-    width = (WIDTH - NAMES - GAP * (len (panels) - 1)) / len (panels)
+    width = (WIDTH - names - GAP * (len (panels) - 1)) / len (panels)
     if diverging:
         low = max ([0] + [-v for _, values in panels for v in values])
         high = max ([0] + [v for _, values in panels for v in values])
@@ -90,10 +93,10 @@ def chart (title, rows, panels, value_text, diverging=False):
            'style="width: 100%%; max-width: %dpx; height: auto; margin-bottom: 24px" '
            'font-family="system-ui, -apple-system, \'Segoe UI\', sans-serif" font-size="13">\n'
            % (WIDTH, height, escape (title), WIDTH)]
-    starts = [NAMES + n * (width + GAP) + left + low * scale
+    starts = [names + n * (width + GAP) + left + low * scale
               for n in range (len (panels))]
     for n, (name, _) in enumerate (panels):
-        out.append (text (NAMES + n * (width + GAP), 14, name, SOFT, weight='bold'))
+        out.append (text (names + n * (width + GAP), 14, name, SOFT, weight='bold'))
     y = 30
     last = ''
     for n, (name, group) in enumerate (rows):
@@ -144,7 +147,7 @@ def main ():
         order = sorted (shown, key=lambda lexer: -speed (results[0], lexer, label))
         save (name, title + ': the speed of each lexer in MB/s', [(lexer, '') for lexer in order],
               [(compiler_name (c) + ', MB/s', [speed (c, lexer, label) for lexer in order])
-               for c in results], lambda v: '%.0f' % v)
+               for c in results], lambda v: '%.0f' % v, names=265)
 
     rows = [('%s / %s' % (a.split ()[1], b.split ()[1]), title.replace (
                  ', actions that only return a token', ', return only'), results, label, a, b)

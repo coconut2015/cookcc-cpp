@@ -4,71 +4,71 @@
 <text x="574.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">MSVC</text>
 <text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="bold">Ordinary text</text>
 <text x="12.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">full / -Cf</text>
-<path d="M220.8 54.0h2.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-2.8z" fill="#257de0"><title>full / -Cf, clang: +3%</title></path>
-<text x="233.7" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+3%</text>
-<path d="M422.8 54.0h7.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-7.4z" fill="#257de0"><title>full / -Cf, gcc: +5%</title></path>
-<text x="440.2" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+5%</text>
-<path d="M624.8 54.0h-0.6a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h0.6z" fill="#ec4647"><title>full / -Cf, MSVC: -2%</title></path>
-<text x="614.3" y="66.0" fill="#191919" text-anchor="end" font-weight="normal">-2%</text>
+<path d="M218.8 54.0h0.0a2.4 2.4 0 0 1 2.4 2.4v9.2a2.4 2.4 0 0 1 -2.4 2.4h-0.0z" fill="#257de0"><title>full / -Cf, clang: +1%</title></path>
+<text x="227.2" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+1%</text>
+<path d="M420.8 54.0h5.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-5.6z" fill="#257de0"><title>full / -Cf, gcc: +4%</title></path>
+<text x="436.3" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+4%</text>
+<path d="M622.8 54.0h-0.8a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h0.8z" fill="#ec4647"><title>full / -Cf, MSVC: -2%</title></path>
+<text x="612.0" y="66.0" fill="#191919" text-anchor="end" font-weight="normal">-2%</text>
 <text x="12.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">ecs / -Cfe</text>
-<path d="M220.8 78.0h12.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-12.0z" fill="#257de0"><title>ecs / -Cfe, clang: +7%</title></path>
-<text x="242.8" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+7%</text>
-<path d="M422.8 78.0h25.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-25.6z" fill="#257de0"><title>ecs / -Cfe, gcc: +13%</title></path>
-<text x="458.5" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+13%</text>
-<path d="M624.8 78.0h5.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-5.1z" fill="#257de0"><title>ecs / -Cfe, MSVC: +4%</title></path>
-<text x="640.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+4%</text>
+<path d="M218.8 78.0h17.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-17.5z" fill="#257de0"><title>ecs / -Cfe, clang: +9%</title></path>
+<text x="246.3" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+9%</text>
+<path d="M420.8 78.0h24.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-24.7z" fill="#257de0"><title>ecs / -Cfe, gcc: +12%</title></path>
+<text x="455.5" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+12%</text>
+<path d="M622.8 78.0h8.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-8.0z" fill="#257de0"><title>ecs / -Cfe, MSVC: +5%</title></path>
+<text x="640.7" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+5%</text>
 <text x="12.0" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
-<path d="M220.8 102.0h21.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-21.1z" fill="#257de0"><title>compressed / -Cem, clang: +11%</title></path>
-<text x="251.9" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+11%</text>
-<path d="M422.8 102.0h59.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-59.8z" fill="#257de0"><title>compressed / -Cem, gcc: +28%</title></path>
-<text x="492.7" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+28%</text>
-<path d="M624.8 102.0h16.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-16.5z" fill="#257de0"><title>compressed / -Cem, MSVC: +9%</title></path>
-<text x="651.3" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+9%</text>
+<path d="M218.8 102.0h22.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-22.3z" fill="#257de0"><title>compressed / -Cem, clang: +11%</title></path>
+<text x="251.1" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+11%</text>
+<path d="M420.8 102.0h65.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-65.3z" fill="#257de0"><title>compressed / -Cem, gcc: +29%</title></path>
+<text x="496.1" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+29%</text>
+<path d="M622.8 102.0h17.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-17.5z" fill="#257de0"><title>compressed / -Cem, MSVC: +9%</title></path>
+<text x="650.3" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+9%</text>
 <text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="bold">Ordinary text, return only</text>
 <text x="12.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">full / -Cf</text>
-<path d="M220.8 150.0h-0.0a2.3 2.3 0 0 0 -2.3 2.3v9.4a2.3 2.3 0 0 0 2.3 2.3h0.0z" fill="#ec4647"><title>full / -Cf, clang: -1%</title></path>
-<text x="212.6" y="162.0" fill="#191919" text-anchor="end" font-weight="normal">-1%</text>
-<path d="M422.8 150.0h-2.8a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h2.8z" fill="#ec4647"><title>full / -Cf, gcc: -3%</title></path>
-<text x="410.0" y="162.0" fill="#191919" text-anchor="end" font-weight="normal">-3%</text>
-<path d="M624.8 150.0h14.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-14.2z" fill="#257de0"><title>full / -Cf, MSVC: +8%</title></path>
-<text x="649.1" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+8%</text>
+<path d="M218.8 150.0h-0.8a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h0.8z" fill="#ec4647"><title>full / -Cf, clang: -2%</title></path>
+<text x="208.0" y="162.0" fill="#191919" text-anchor="end" font-weight="normal">-2%</text>
+<path d="M420.8 150.0h-0.8a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h0.8z" fill="#ec4647"><title>full / -Cf, gcc: -2%</title></path>
+<text x="410.0" y="162.0" fill="#191919" text-anchor="end" font-weight="normal">-2%</text>
+<path d="M622.8 150.0h15.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-15.1z" fill="#257de0"><title>full / -Cf, MSVC: +8%</title></path>
+<text x="647.9" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+8%</text>
 <text x="12.0" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">ecs / -Cfe</text>
-<path d="M220.8 174.0h12.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-12.0z" fill="#257de0"><title>ecs / -Cfe, clang: +7%</title></path>
-<text x="242.8" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+7%</text>
-<path d="M422.8 174.0h2.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-2.8z" fill="#257de0"><title>ecs / -Cfe, gcc: +3%</title></path>
-<text x="435.7" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+3%</text>
-<path d="M624.8 174.0h34.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-34.7z" fill="#257de0"><title>ecs / -Cfe, MSVC: +17%</title></path>
-<text x="669.6" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+17%</text>
+<path d="M218.8 174.0h15.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-15.1z" fill="#257de0"><title>ecs / -Cfe, clang: +8%</title></path>
+<text x="243.9" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+8%</text>
+<path d="M420.8 174.0h10.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-10.3z" fill="#257de0"><title>ecs / -Cfe, gcc: +6%</title></path>
+<text x="441.1" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+6%</text>
+<path d="M622.8 174.0h36.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-36.6z" fill="#257de0"><title>ecs / -Cfe, MSVC: +17%</title></path>
+<text x="669.4" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+17%</text>
 <text x="12.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
-<path d="M220.8 198.0h14.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-14.2z" fill="#257de0"><title>compressed / -Cem, clang: +8%</title></path>
-<text x="245.1" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+8%</text>
-<path d="M422.8 198.0h62.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-62.1z" fill="#257de0"><title>compressed / -Cem, gcc: +29%</title></path>
-<text x="494.9" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+29%</text>
-<path d="M624.8 198.0h21.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-21.1z" fill="#257de0"><title>compressed / -Cem, MSVC: +11%</title></path>
-<text x="655.9" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+11%</text>
+<path d="M218.8 198.0h15.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-15.1z" fill="#257de0"><title>compressed / -Cem, clang: +8%</title></path>
+<text x="243.9" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+8%</text>
+<path d="M420.8 198.0h60.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-60.5z" fill="#257de0"><title>compressed / -Cem, gcc: +27%</title></path>
+<text x="491.3" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+27%</text>
+<path d="M622.8 198.0h22.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-22.3z" fill="#257de0"><title>compressed / -Cem, MSVC: +11%</title></path>
+<text x="655.1" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+11%</text>
 <text x="0.0" y="234.0" fill="#191919" text-anchor="start" font-weight="bold">Long tokens</text>
 <text x="12.0" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">full / -Cf</text>
-<path d="M220.8 246.0h5.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-5.1z" fill="#257de0"><title>full / -Cf, clang: +4%</title></path>
-<text x="236.0" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+4%</text>
-<path d="M422.8 246.0h25.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-25.6z" fill="#257de0"><title>full / -Cf, gcc: +13%</title></path>
-<text x="458.5" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+13%</text>
-<path d="M624.8 246.0h39.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-39.3z" fill="#257de0"><title>full / -Cf, MSVC: +19%</title></path>
-<text x="674.1" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+19%</text>
+<path d="M218.8 246.0h5.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-5.6z" fill="#257de0"><title>full / -Cf, clang: +4%</title></path>
+<text x="234.3" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+4%</text>
+<path d="M420.8 246.0h29.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-29.5z" fill="#257de0"><title>full / -Cf, gcc: +14%</title></path>
+<text x="460.2" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+14%</text>
+<path d="M622.8 246.0h34.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-34.2z" fill="#257de0"><title>full / -Cf, MSVC: +16%</title></path>
+<text x="667.0" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+16%</text>
 <text x="12.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">ecs / -Cfe</text>
-<path d="M220.8 270.0h59.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-59.8z" fill="#257de0"><title>ecs / -Cfe, clang: +28%</title></path>
-<text x="290.7" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+28%</text>
-<path d="M422.8 270.0h87.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-87.2z" fill="#257de0"><title>ecs / -Cfe, gcc: +40%</title></path>
-<text x="520.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+40%</text>
-<path d="M624.8 270.0h84.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-84.9z" fill="#257de0"><title>ecs / -Cfe, MSVC: +39%</title></path>
-<text x="719.7" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+39%</text>
+<path d="M218.8 270.0h65.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-65.3z" fill="#257de0"><title>ecs / -Cfe, clang: +29%</title></path>
+<text x="294.1" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+29%</text>
+<path d="M420.8 270.0h86.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-86.8z" fill="#257de0"><title>ecs / -Cfe, gcc: +38%</title></path>
+<text x="517.6" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+38%</text>
+<path d="M622.8 270.0h89.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-89.2z" fill="#257de0"><title>ecs / -Cfe, MSVC: +39%</title></path>
+<text x="722.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+39%</text>
 <text x="12.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
-<path d="M220.8 294.0h32.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-32.5z" fill="#257de0"><title>compressed / -Cem, clang: +16%</title></path>
-<text x="263.3" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+16%</text>
-<path d="M422.8 294.0h2.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-2.8z" fill="#257de0"><title>compressed / -Cem, gcc: +3%</title></path>
-<text x="435.7" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+3%</text>
-<path d="M624.8 294.0h12.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-12.0z" fill="#257de0"><title>compressed / -Cem, MSVC: +7%</title></path>
-<text x="646.8" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+7%</text>
-<path d="M220.8 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
-<path d="M422.8 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
-<path d="M624.8 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M218.8 294.0h34.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-34.2z" fill="#257de0"><title>compressed / -Cem, clang: +16%</title></path>
+<text x="263.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+16%</text>
+<path d="M420.8 294.0h0.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-0.8z" fill="#257de0"><title>compressed / -Cem, gcc: +2%</title></path>
+<text x="431.6" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+2%</text>
+<path d="M622.8 294.0h10.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-10.3z" fill="#257de0"><title>compressed / -Cem, MSVC: +6%</title></path>
+<text x="643.1" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+6%</text>
+<path d="M218.8 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M420.8 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M622.8 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
 </svg>
