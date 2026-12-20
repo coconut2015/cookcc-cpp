@@ -8,11 +8,12 @@
 
 #define GRAMMAR_HAS_MAIN
 
-class [[cookcc::option (base = ResetParser, output = "reset_parser.hpp",
-                        start = program)]] Reset : public ResetParser<Reset>
+class [[cookcc::option (base = ResetParser, output = "reset_parser.hpp", start = program)]]
+Reset : public ResetParser<Reset>
 {
 public:
-    enum class [[cookcc::tokens]] Token { NUMBER };
+    enum class [[cookcc::tokens]]
+    Token { NUMBER };
 
     [[cookcc::lex ("[0-9]+", token = NUMBER)]]
     long number () { return std::stol (std::string (yyText ())); }

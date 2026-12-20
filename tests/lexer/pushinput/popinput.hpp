@@ -10,8 +10,8 @@
 #include <string>
 
 class [[cookcc::option (base = PopInputLexer, output = "popinput_lexer.hpp",
-                        line_mode = true, yywrap = true)]] PopInput
-    : public PopInputLexer<PopInput>
+                        line_mode = true, yywrap = true)]]
+PopInput : public PopInputLexer<PopInput>
 {
 public:
     [[cookcc::lex (R"(^#tiny\ [^\n]+)")]]

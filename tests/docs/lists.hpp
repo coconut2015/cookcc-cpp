@@ -5,11 +5,12 @@
 #include <string>
 #include <utility>
 
-class [[cookcc::option (base = ListsParser, output = "lists_parser.hpp",
-                        start = program)]] Lists : public ListsParser<Lists>
+class [[cookcc::option (base = ListsParser, output = "lists_parser.hpp", start = program)]]
+Lists : public ListsParser<Lists>
 {
 public:
-    enum class [[cookcc::tokens]] Token { NUMBER, NAME };
+    enum class [[cookcc::tokens]]
+    Token { NUMBER, NAME };
 
     [[cookcc::lex ("[0-9]+", token = NUMBER)]]
     long number () { return std::stol (std::string (yyText ())); }

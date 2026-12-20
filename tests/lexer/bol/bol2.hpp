@@ -4,7 +4,8 @@
 
 #include <iostream>
 
-class [[cookcc::option (base = Bol2Lexer, output = "bol2_lexer.hpp")]] Bol2 : public Bol2Lexer<Bol2>
+class [[cookcc::option (base = Bol2Lexer, output = "bol2_lexer.hpp")]]
+Bol2 : public Bol2Lexer<Bol2>
 {
 public:
     [[cookcc::lex ("^abc")]]

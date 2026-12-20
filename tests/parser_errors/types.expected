@@ -1,14 +1,14 @@
 exit 1
 --- stdout
 --- stderr
-types.hpp:4:44: warning: The following states do not have patterns that cover all character sets:
+types.hpp:4:1: warning: The following states do not have patterns that cover all character sets:
 	[INITIAL]
-types.hpp:28:15: error: parameter 1 ('value') of 'a' takes 'int', but symbol 1 of the rule, NUMBER, is 'long' (types.hpp:9:15)
-types.hpp:32:15: error: parameter 1 ('value') of 'b' takes 'long', but symbol 1 of the rule, NAME, has no value (types.hpp:12:15)
-types.hpp:36:15: error: parameter 1 of 'c' takes 'long', but symbol 1 of the rule, MIXED, can be 'double' (types.hpp:18:15); a parameter of type YYValue takes any value
-types.hpp:40:15: error: parameter 1 ('value') of 'd' takes 'long', but symbol 2 of the rule, @1, can have no value; a parameter of type YYValue takes any value
-types.hpp:44:15: error: parameter 1 ('value') of 'e' takes 'long', but symbol 2 of the rule, a, is 'double' (types.hpp:28:15)
-types.hpp:48:15: error: parameter 1 ('value') of 'f' takes 'long', but symbol 2 of the rule, @2, is 'ASTListNode'
-types.hpp:52:15: error: parameter 1 ('value') of 'h' takes 'ASTListNode', but symbol 2 of the rule, @3, is 'ASTNode'
-types.hpp:56:15: error: 'g' returns YYValue; an action returns a value of one type
+types.hpp:29:15: error: parameter 1 ('value') of 'a' takes 'int', but symbol 1 of the rule, NUMBER, is 'long' (types.hpp:10:15)
+types.hpp:33:15: error: parameter 1 ('value') of 'b' takes 'long', but symbol 1 of the rule, NAME, has no value (types.hpp:13:15)
+types.hpp:37:15: error: parameter 1 of 'c' takes 'long', but symbol 1 of the rule, MIXED, can be 'double' (types.hpp:19:15); a parameter of type YYValue takes any value
+types.hpp:41:15: error: parameter 1 ('value') of 'd' takes 'long', but symbol 2 of the rule, @1, can have no value; a parameter of type YYValue takes any value
+types.hpp:45:15: error: parameter 1 ('value') of 'e' takes 'long', but symbol 2 of the rule, a, is 'double' (types.hpp:29:15)
+types.hpp:49:15: error: parameter 1 ('value') of 'f' takes 'long', but symbol 2 of the rule, @2, is 'ASTListNode'
+types.hpp:53:15: error: parameter 1 ('value') of 'h' takes 'ASTListNode', but symbol 2 of the rule, @3, is 'ASTNode'
+types.hpp:57:15: error: 'g' returns YYValue; an action returns a value of one type
 8 errors.

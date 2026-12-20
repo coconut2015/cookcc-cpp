@@ -5,11 +5,12 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = NodesParser, output = "nodes_parser.hpp",
-                        start = program)]] Nodes : public NodesParser<Nodes>
+class [[cookcc::option (base = NodesParser, output = "nodes_parser.hpp", start = program)]]
+Nodes : public NodesParser<Nodes>
 {
 public:
-    enum class [[cookcc::tokens]] Token { A, B, C };
+    enum class [[cookcc::tokens]]
+    Token { A, B, C };
 
     [[cookcc::lex ("a", token = A)]]
     [[cookcc::lex ("b", token = B)]]

@@ -127,4 +127,5 @@ Names are written as they are, and the rest as strings or ``true`` and ``false``
 .. code-block:: cpp
 
    class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp", start = program,
-                           lexer_table = "ecs", recovery = false)]] Calc
+                           lexer_table = "ecs", recovery = false)]]
+   Calc

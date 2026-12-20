@@ -7,12 +7,12 @@
 #include <stdexcept>
 #include <string>
 
-class [[cookcc::option (base = LookaheadParser, output = "lookahead_parser.hpp",
-                        start = program)]] Lookahead
-    : public LookaheadParser<Lookahead>
+class [[cookcc::option (base = LookaheadParser, output = "lookahead_parser.hpp", start = program)]]
+Lookahead : public LookaheadParser<Lookahead>
 {
 public:
-    enum class [[cookcc::tokens]] Token { WORD };
+    enum class [[cookcc::tokens]]
+    Token { WORD };
 
     [[cookcc::lex ("[a-z]+", token = WORD)]]
     std::string word () { return std::string (yyText ()); }

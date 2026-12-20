@@ -5,7 +5,8 @@ namespace calc
     class Placement
     {
     public:
-        enum class [[cookcc::tokens]] Token
+        enum class [[cookcc::tokens]]
+        Token
         {
             A, B,
             C [[cookcc::left]] = 5,

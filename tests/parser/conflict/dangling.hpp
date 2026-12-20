@@ -5,12 +5,12 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = DanglingParser, output = "dangling_parser.hpp",
-                        start = program)]] Dangling
-    : public DanglingParser<Dangling>
+class [[cookcc::option (base = DanglingParser, output = "dangling_parser.hpp", start = program)]]
+Dangling : public DanglingParser<Dangling>
 {
 public:
-    enum class [[cookcc::tokens]] Token { IF, THEN, ELSE, X };
+    enum class [[cookcc::tokens]]
+    Token { IF, THEN, ELSE, X };
 
     [[cookcc::lex ("if", token = IF)]]
     [[cookcc::lex ("then", token = THEN)]]

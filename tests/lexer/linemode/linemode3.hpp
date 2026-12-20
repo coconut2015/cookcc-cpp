@@ -5,8 +5,8 @@
 #include <iostream>
 
 class [[cookcc::option (base = LineMode3Lexer, output = "linemode3_lexer.hpp",
-                        lexer_table = "ecs", line_mode = true)]] LineMode3
-    : public LineMode3Lexer<LineMode3>
+                        lexer_table = "ecs", line_mode = true)]]
+LineMode3 : public LineMode3Lexer<LineMode3>
 {
 public:
     [[cookcc::lex ("a.*b")]]

@@ -1,10 +1,11 @@
 #include "types_parser.hpp"
 
-class [[cookcc::option (base = BaseParser, output = "types_parser.hpp",
-                        start = program)]] Bad : public BaseParser<Bad>
+class [[cookcc::option (base = BaseParser, output = "types_parser.hpp", start = program)]]
+Bad : public BaseParser<Bad>
 {
 public:
-    enum class [[cookcc::tokens]] Token { NUMBER, NAME, MIXED };
+    enum class [[cookcc::tokens]]
+    Token { NUMBER, NAME, MIXED };
 
     [[cookcc::lex ("[0-9]+", token = NUMBER)]]
     long number ();

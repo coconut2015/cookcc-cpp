@@ -7,40 +7,40 @@ exit 0
 	<tokens id="t1" type="left">LT AMP</tokens>
 	<tokens id="t2" type="right">NEG</tokens>
 	<lexer table="full" linemode="true" bol="false" warnbackup="true" yywrap="false">
-		<!-- xcc.hpp:16:15 shortcut ws -->
+		<!-- xcc.hpp:18:15 shortcut ws -->
 		<shortcut name="ws" id="s0">[ \t\r\n\x0B]</shortcut>
-		<!-- xcc.hpp:17:15 space -->
+		<!-- xcc.hpp:19:15 space -->
 		<rule id="l0">
 			<pattern>{ws}+</pattern>
 		</rule>
-		<!-- xcc.hpp:20:15 op -->
+		<!-- xcc.hpp:22:15 op -->
 		<state name="A,B">
 			<rule id="l1">
 				<pattern>&lt;|&amp;lt;</pattern>
 			</rule>
 		</state>
-		<!-- xcc.hpp:21:15 op -->
+		<!-- xcc.hpp:23:15 op -->
 		<rule id="l2">
 			<pattern nocase="true">&amp;</pattern>
 		</rule>
-		<!-- xcc.hpp:24:15 quoted -->
+		<!-- xcc.hpp:26:15 quoted -->
 		<rule id="l3">
 			<pattern>&quot;[^&quot;]*&quot;</pattern>
 		</rule>
 	</lexer>
 	<parser table="ecs" start="list">
-		<!-- xcc.hpp:28:15 ignore -->
+		<!-- xcc.hpp:30:15 ignore -->
 		<ignore list="SPACE"/>
 		<grammar rule="list">
-			<!-- xcc.hpp:27:15 list -->
+			<!-- xcc.hpp:29:15 list -->
 			<rhs id="r0">item*</rhs>
 		</grammar>
 		<grammar rule="item">
-			<!-- xcc.hpp:31:15 item -->
-			<rhs id="r1">WORD LT WORD</rhs>
-			<!-- xcc.hpp:32:15 item -->
-			<rhs id="r2" precedence="'-'">'-' WORD</rhs>
 			<!-- xcc.hpp:33:15 item -->
+			<rhs id="r1">WORD LT WORD</rhs>
+			<!-- xcc.hpp:34:15 item -->
+			<rhs id="r2" precedence="'-'">'-' WORD</rhs>
+			<!-- xcc.hpp:35:15 item -->
 			<rhs id="r3" precedence="NEG">WORD AMP WORD | WORD</rhs>
 		</grammar>
 	</parser>

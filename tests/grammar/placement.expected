@@ -2,35 +2,35 @@ exit 0
 --- stdout
 grammar calc::Placement placement.hpp:5:11
 option lexer_table=compressed parser_table=compressed line_mode=false bol=false warn_backup=false yywrap=false base=- output=- start=-
-tokens calc::Placement::Token scoped placement.hpp:8:39
+tokens calc::Placement::Token scoped placement.hpp:9:9
   none: A=0 B=1
-  left placement.hpp:11:25: C=5 D=6
-  right placement.hpp:13:25: E=7
-  nonassoc placement.hpp:14:25: F=10
-method twoInOneGroup placement.hpp:19:14: void ()
-method usingPrefix placement.hpp:23:14: void ()
-method withNodiscard placement.hpp:27:13: int ()
-method mixedGroup placement.hpp:30:13: int ()
-method commentsBetween placement.hpp:36:14: void ()
-method afterName placement.hpp:39:14: void ()
-method staticMethod placement.hpp:42:21: static void ()
-method virtualMethod placement.hpp:45:22: void ()
-method first placement.hpp:48:40: void ()
-method second placement.hpp:48:81: void ()
-method farBelow placement.hpp:54:14: void ()
-method afterAccessSpecifier placement.hpp:58:14: void ()
-lex l0 placement.hpp:18:19 method=twoInOneGroup pattern="a" states=INITIAL nocase=false token=A action=token
-lex l1 placement.hpp:18:49 method=twoInOneGroup pattern="b" states=INITIAL nocase=false token=B action=token
-lex l2 placement.hpp:22:25 method=usingPrefix pattern="c" states=INITIAL nocase=false token=C action=token
-lex l3 placement.hpp:22:47 method=usingPrefix pattern="d" states=INITIAL nocase=false token=D action=token
-lex l4 placement.hpp:26:33 method=withNodiscard pattern="e" states=INITIAL nocase=false token=E action=token-value
-lex l5 placement.hpp:29:30 method=mixedGroup pattern="f" states=INITIAL nocase=false token=F action=token-value
-lex l6 placement.hpp:33:19 method=commentsBetween pattern="g" states=INITIAL nocase=false token=- action=continue
-lex l7 placement.hpp:39:34 method=afterName pattern="h" states=INITIAL nocase=false token=- action=continue
-lex l8 placement.hpp:41:19 method=staticMethod pattern="i" states=INITIAL nocase=false token=- action=continue
-lex l9 placement.hpp:44:19 method=virtualMethod pattern="j" states=INITIAL nocase=false token=- action=continue
-rule r0 placement.hpp:48:19 method=first lhs=s rhs="A" args=- precedence=- action=no-value
-rule r1 placement.hpp:48:60 method=second lhs=s rhs="B" args=- precedence=- action=no-value
-rule r2 placement.hpp:51:19 method=farBelow lhs=s rhs="C" args=- precedence=- action=no-value
-rule r3 placement.hpp:57:19 method=afterAccessSpecifier lhs=s rhs="D" args=- precedence=- action=no-value
+  left placement.hpp:12:25: C=5 D=6
+  right placement.hpp:14:25: E=7
+  nonassoc placement.hpp:15:25: F=10
+method twoInOneGroup placement.hpp:20:14: void ()
+method usingPrefix placement.hpp:24:14: void ()
+method withNodiscard placement.hpp:28:13: int ()
+method mixedGroup placement.hpp:31:13: int ()
+method commentsBetween placement.hpp:37:14: void ()
+method afterName placement.hpp:40:14: void ()
+method staticMethod placement.hpp:43:21: static void ()
+method virtualMethod placement.hpp:46:22: void ()
+method first placement.hpp:49:40: void ()
+method second placement.hpp:49:81: void ()
+method farBelow placement.hpp:55:14: void ()
+method afterAccessSpecifier placement.hpp:59:14: void ()
+lex l0 placement.hpp:19:19 method=twoInOneGroup pattern="a" states=INITIAL nocase=false token=A action=token
+lex l1 placement.hpp:19:49 method=twoInOneGroup pattern="b" states=INITIAL nocase=false token=B action=token
+lex l2 placement.hpp:23:25 method=usingPrefix pattern="c" states=INITIAL nocase=false token=C action=token
+lex l3 placement.hpp:23:47 method=usingPrefix pattern="d" states=INITIAL nocase=false token=D action=token
+lex l4 placement.hpp:27:33 method=withNodiscard pattern="e" states=INITIAL nocase=false token=E action=token-value
+lex l5 placement.hpp:30:30 method=mixedGroup pattern="f" states=INITIAL nocase=false token=F action=token-value
+lex l6 placement.hpp:34:19 method=commentsBetween pattern="g" states=INITIAL nocase=false token=- action=continue
+lex l7 placement.hpp:40:34 method=afterName pattern="h" states=INITIAL nocase=false token=- action=continue
+lex l8 placement.hpp:42:19 method=staticMethod pattern="i" states=INITIAL nocase=false token=- action=continue
+lex l9 placement.hpp:45:19 method=virtualMethod pattern="j" states=INITIAL nocase=false token=- action=continue
+rule r0 placement.hpp:49:19 method=first lhs=s rhs="A" args=- precedence=- action=no-value
+rule r1 placement.hpp:49:60 method=second lhs=s rhs="B" args=- precedence=- action=no-value
+rule r2 placement.hpp:52:19 method=farBelow lhs=s rhs="C" args=- precedence=- action=no-value
+rule r3 placement.hpp:58:19 method=afterAccessSpecifier lhs=s rhs="D" args=- precedence=- action=no-value
 --- stderr

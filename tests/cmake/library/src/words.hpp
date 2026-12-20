@@ -18,7 +18,7 @@
 #endif
 
 class [[cookcc::option (base = WordsLexer, output = "../gen/words/words_lexer.hpp")]]
-    Words : public WordsLexer<Words>
+Words : public WordsLexer<Words>
 {
 public:
     [[cookcc::lex ("[a-z]+")]]

@@ -6,11 +6,12 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = Optional3Parser, output = "optional3_parser.hpp",
-                        start = program)]] Optional3 : public Optional3Parser<Optional3>
+class [[cookcc::option (base = Optional3Parser, output = "optional3_parser.hpp", start = program)]]
+Optional3 : public Optional3Parser<Optional3>
 {
 public:
-    enum class [[cookcc::tokens]] Token { A, B, C };
+    enum class [[cookcc::tokens]]
+    Token { A, B, C };
 
     [[cookcc::lex ("a", token = A)]]
     std::string a () { return "A"; }

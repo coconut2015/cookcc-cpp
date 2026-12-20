@@ -16,7 +16,8 @@ namespace calc
     [[cookcc::lex ("c")]]
     void freeFunction ();
 
-    enum class [[cookcc::tokens]] FreeToken
+    enum class [[cookcc::tokens]]
+    FreeToken
     {
         X [[cookcc::left]]
     };

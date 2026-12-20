@@ -339,6 +339,15 @@ Done 2026-12-18; CI builds the example on Linux, macOS and Windows:
   space before `(`, always braces), with the Apache 2.0 header (`Copyright (c) <year>, Heng Yuan`)
   on new files. [.clang-format](.clang-format) encodes it; run `clang-format-22 -i` on changed C++
   files. Shell scripts indent with tabs, as in cookcc.
+- In a grammar, the name of a class or enum goes on the line after its tags, below the `class` or `enum`
+  keyword, with the base class or a short list of tokens behind it (owner, 2026-12-19). Arguments that
+  fit in 100 columns stay on one line. clang-format cannot keep this layout and joins the lines again,
+  so do not run it on grammar files.
+
+  ```cpp
+  class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp", start = program)]]
+  Calc : public CalcParser<Calc>
+  ```
 - Comments follow its javadoc rules, in the generated code too (owner, 2026-12-19): `@param`, `@tparam`
   and `@throws` have only the name on their line, and the description on the next one in the same
   column; `@return` has its text on the same line, with values listed by case on lines of their own.

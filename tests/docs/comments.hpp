@@ -2,7 +2,7 @@
 #include "comments_lexer.hpp"
 
 class [[cookcc::option (base = CommentsLexer, output = "comments_lexer.hpp")]]
-    Comments : public CommentsLexer<Comments>
+Comments : public CommentsLexer<Comments>
 {
 public:
     [[cookcc::shortcut (escape, R"(\\(.|\n))")]]

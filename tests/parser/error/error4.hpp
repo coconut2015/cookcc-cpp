@@ -5,11 +5,12 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = Error4Parser, output = "error4_parser.hpp", start = program)]] Error4
-    : public Error4Parser<Error4>
+class [[cookcc::option (base = Error4Parser, output = "error4_parser.hpp", start = program)]]
+Error4 : public Error4Parser<Error4>
 {
 public:
-    enum class [[cookcc::tokens]] Token { IDENTIFIER };
+    enum class [[cookcc::tokens]]
+    Token { IDENTIFIER };
 
     [[cookcc::lex ("[a-zA-Z_][a-zA-Z_0-9]*", token = IDENTIFIER)]]
     std::string identifier () { return std::string (yyText ()); }

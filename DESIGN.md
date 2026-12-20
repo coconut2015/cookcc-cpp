@@ -65,7 +65,8 @@ class [[cookcc::option(base = CalcBase, output = "CalcBase.cookcc.hpp",
 Calculator : public CalcBase<Calculator>
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         VARIABLE [[cookcc::group]], INTEGER, WHILE, IF, PRINT, ASSIGN, SEMICOLON,
         IFX      [[cookcc::group]],

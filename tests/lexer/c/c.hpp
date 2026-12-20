@@ -10,13 +10,14 @@
 #include <string>
 #include <variant>
 
-class [[cookcc::option (base = CLexerBase, output = "c_lexer.hpp",
-                        lexer_table = "ecs")]] CLexer : public CLexerBase<CLexer>
+class [[cookcc::option (base = CLexerBase, output = "c_lexer.hpp", lexer_table = "ecs")]]
+CLexer : public CLexerBase<CLexer>
 {
 public:
     // in the order of c.xcc, so that CookCC numbers them the same way; c.xcc also has character
     // tokens in them for the precedence of its parser
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         CASE, DEFAULT, IF, ELSE, SWITCH, WHILE, DO, FOR, GOTO, CONTINUE, BREAK, RETURN, STRUCT,
         UNION, ENUM, ELIPSIS, RANGE, TYPE_NAME, CHAR, SHORT, INT, LONG, SIGNED, UNSIGNED, FLOAT,

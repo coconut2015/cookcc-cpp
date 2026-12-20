@@ -10,10 +10,12 @@
 
 #define GRAMMAR_HAS_MAIN
 
-class [[cookcc::option (base = ViewLexer, output = "view_lexer.hpp")]] View : public ViewLexer<View>
+class [[cookcc::option (base = ViewLexer, output = "view_lexer.hpp")]]
+View : public ViewLexer<View>
 {
 public:
-    enum class [[cookcc::tokens]] Token { WORD };
+    enum class [[cookcc::tokens]]
+    Token { WORD };
 
     [[cookcc::lex ("[a-z]+", token = WORD)]]
     std::string_view word () { return yyText (); }

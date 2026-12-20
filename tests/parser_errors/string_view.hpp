@@ -5,11 +5,12 @@
 
 using Text = std::string_view;
 
-class [[cookcc::option (base = BaseParser, output = "string_view_parser.hpp",
-                        start = program)]] Bad : public BaseParser<Bad>
+class [[cookcc::option (base = BaseParser, output = "string_view_parser.hpp", start = program)]]
+Bad : public BaseParser<Bad>
 {
 public:
-    enum class [[cookcc::tokens]] Token { NAME, NUMBER, WORD };
+    enum class [[cookcc::tokens]]
+    Token { NAME, NUMBER, WORD };
 
     [[cookcc::lex ("[a-z]+", token = NAME)]]
     std::string_view name ();

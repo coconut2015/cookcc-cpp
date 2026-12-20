@@ -11,10 +11,12 @@ namespace calc
     };
     using NodePtr = std::unique_ptr<Node>;
 
-    class [[cookcc::option (lexer_table = "ecs", parser_table = "compressed")]] Calculator
+    class [[cookcc::option (lexer_table = "ecs", parser_table = "compressed")]]
+    Calculator
     {
     public:
-        enum class [[cookcc::tokens]] Token
+        enum class [[cookcc::tokens]]
+        Token
         {
             VARIABLE [[cookcc::group]], INTEGER, WHILE, IF, PRINT, ASSIGN, SEMICOLON,
             IFX      [[cookcc::group]],

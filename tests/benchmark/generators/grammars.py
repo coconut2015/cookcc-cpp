@@ -58,10 +58,12 @@ def cookcc (rules, distinct):
         methods = ''.join (tags) + '    void token () {}\n'
     return """#include "cookcc_lexer.hpp"
 
-class [[cookcc::option (base = SqlLexer, output = "cookcc_lexer.hpp")]] Sql : public SqlLexer<Sql>
+class [[cookcc::option (base = SqlLexer, output = "cookcc_lexer.hpp")]]
+Sql : public SqlLexer<Sql>
 {
 public:
-    enum class [[cookcc::tokens]] Token { %s };
+    enum class [[cookcc::tokens]]
+    Token { %s };
 
 %s
     [[cookcc::lex ("<<EOF>>", token = $)]]

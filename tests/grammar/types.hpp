@@ -18,14 +18,16 @@ namespace calc
     namespace inner
     {
         class [[cookcc::option (lexer_table = full, parser_table = ecs, line_mode = true,
-                                warn_backup = true, start = list)]] Types
+                                warn_backup = true, start = list)]]
+        Types
         {
         public:
             struct Item
             {
             };
 
-            enum [[cookcc::tokens]] Token
+            enum [[cookcc::tokens]]
+            Token
             {
                 NUMBER,
                 WORD

@@ -8,8 +8,8 @@
 #include <stdexcept>
 #include <string>
 
-class [[cookcc::option (base = PushInputLexer, output = "pushinput_lexer.hpp",
-                        yywrap = true)]] PushInput : public PushInputLexer<PushInput>
+class [[cookcc::option (base = PushInputLexer, output = "pushinput_lexer.hpp", yywrap = true)]]
+PushInput : public PushInputLexer<PushInput>
 {
 public:
     [[cookcc::shortcut (optws, "[ \t]*")]]

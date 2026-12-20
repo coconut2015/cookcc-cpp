@@ -3,7 +3,8 @@
 class Conflict
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         NUMBER
     };
