@@ -111,7 +111,11 @@ from those files:
 ```sh
 generators/charts.py ../../docs_src/reference/performance results/wsl-distinct.json \
     results/wsl-plain.json results/windows-distinct.json results/windows-plain.json
+generators/charts.py ../../docs_src/reference/performance/mac results/mac-distinct.json \
+    results/mac-plain.json
 ```
+
+The page leaves out the charts of the cost for each token and byte on the Mac.
 
 ### Results, 2026-12-19
 
@@ -249,3 +253,44 @@ Actions that only return, MSVC 19.52, on Windows:
 | RE/flex --full | 120 | 412 | 104 | 116 | 379 | 102 | 346 |
 | RE/flex --fast | 154 | 667 | 132 | 146 | 594 | 127 | 348 |
 | re2c | 457 | 2266 | 389 | 334 | 961 | 283 | 134 |
+
+### Results on a Mac, 2026-12-19
+
+The same lexers, without RE/flex, on an Apple M6 with macOS 27.3 and Apple clang 21.0.0, `-O2`. The median
+run was 1 to 2% slower than the fastest on average, and 5% at most.
+
+`--distinct-actions`:
+
+| Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
+|---|---|---|---|---|---|---|---|
+| cookcc-cpp full | 347 | 771 | 452 | 328 | 709 | 420 | 911 |
+| cookcc-cpp ecs | 347 | 901 | 437 | 331 | 813 | 412 | 83 |
+| cookcc-cpp compressed | 234 | 380 | 291 | 227 | 355 | 281 | 14 |
+| flex -Cf | 369 | 710 | 451 | 354 | 663 | 430 | 467 |
+| flex -CF | 352 | 687 | 449 | 341 | 653 | 425 | 655 |
+| flex -Cfe | 326 | 624 | 413 | 320 | 593 | 398 | 87 |
+| flex -Ce | 221 | 296 | 277 | 217 | 282 | 269 | 19 |
+| flex -Cem | 234 | 320 | 280 | 230 | 310 | 269 | 19 |
+| flex C++ -Cf | 364 | 702 | 448 | 344 | 651 | 422 | 471 |
+| flex C++ -Cfe | 326 | 620 | 417 | 313 | 578 | 397 | 91 |
+| flex C++ -Cem | 232 | 316 | 276 | 226 | 306 | 265 | 23 |
+| flexc++ |  |  |  | 8 | 75 | 7 | 237 |
+| re2c | 741 | 3181 | 651 | 603 | 2315 | 552 | 102 |
+
+Actions that only return:
+
+| Lexer | memory, short | memory, long | memory, corpus | file, short | file, long | file, corpus | KB |
+|---|---|---|---|---|---|---|---|
+| cookcc-cpp full | 377 | 865 | 512 | 358 | 776 | 490 | 909 |
+| cookcc-cpp ecs | 374 | 1017 | 521 | 358 | 893 | 493 | 81 |
+| cookcc-cpp compressed | 237 | 374 | 291 | 230 | 361 | 282 | 12 |
+| flex -Cf | 401 | 713 | 536 | 385 | 695 | 510 | 465 |
+| flex -CF | 380 | 733 | 523 | 370 | 667 | 504 | 653 |
+| flex -Cfe | 351 | 627 | 472 | 340 | 605 | 458 | 85 |
+| flex -Ce | 227 | 304 | 289 | 222 | 288 | 271 | 17 |
+| flex -Cem | 237 | 322 | 294 | 233 | 311 | 287 | 16 |
+| flex C++ -Cf | 402 | 708 | 539 | 385 | 681 | 505 | 469 |
+| flex C++ -Cfe | 359 | 566 | 460 | 346 | 594 | 459 | 88 |
+| flex C++ -Cem | 238 | 319 | 291 | 231 | 307 | 281 | 20 |
+| flexc++ |  |  |  | 8 | 74 | 7 | 234 |
+| re2c | 700 | 3073 | 628 | 579 | 2577 | 527 | 106 |

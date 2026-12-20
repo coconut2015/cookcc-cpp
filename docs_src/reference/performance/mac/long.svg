@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" role="img" aria-label="Long tokens: the speed of each lexer in MB/s" style="width: 100%; max-width: 760px; height: auto; margin-bottom: 24px" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">
+<text x="170.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">Apple clang, MB/s</text>
+<text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">re2c</text>
+<path d="M170.0 30.0h542.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-542.0z" fill="#b4b4b4"><title>re2c, Apple clang, MB/s: 3181</title></path>
+<text x="722.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">3181</text>
+<text x="0.0" y="66.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp ecs</text>
+<path d="M170.0 54.0h150.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-150.6z" fill="#257de0"><title>cookcc-cpp ecs, Apple clang, MB/s: 901</title></path>
+<text x="330.6" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">901</text>
+<text x="0.0" y="90.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp full</text>
+<path d="M170.0 78.0h128.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-128.4z" fill="#257de0"><title>cookcc-cpp full, Apple clang, MB/s: 771</title></path>
+<text x="308.4" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">771</text>
+<text x="0.0" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cf</text>
+<path d="M170.0 102.0h117.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-117.9z" fill="#b4b4b4"><title>flex -Cf, Apple clang, MB/s: 710</title></path>
+<text x="297.9" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">710</text>
+<text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">flex -CF</text>
+<path d="M170.0 126.0h113.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-113.9z" fill="#b4b4b4"><title>flex -CF, Apple clang, MB/s: 687</title></path>
+<text x="293.9" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">687</text>
+<text x="0.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cfe</text>
+<path d="M170.0 150.0h103.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-103.2z" fill="#b4b4b4"><title>flex -Cfe, Apple clang, MB/s: 624</title></path>
+<text x="283.2" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">624</text>
+<text x="0.0" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">flex C++ -Cfe</text>
+<path d="M170.0 174.0h102.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-102.4z" fill="#b4b4b4"><title>flex C++ -Cfe, Apple clang, MB/s: 620</title></path>
+<text x="282.4" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">620</text>
+<text x="0.0" y="210.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp compressed</text>
+<path d="M170.0 198.0h61.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-61.2z" fill="#257de0"><title>cookcc-cpp compressed, Apple clang, MB/s: 380</title></path>
+<text x="241.2" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">380</text>
+<text x="0.0" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cem</text>
+<path d="M170.0 222.0h50.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-50.9z" fill="#b4b4b4"><title>flex -Cem, Apple clang, MB/s: 320</title></path>
+<text x="230.9" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">320</text>
+<text x="0.0" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">flexc++</text>
+<path d="M170.0 246.0h8.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-8.8z" fill="#b4b4b4"><title>flexc++, Apple clang, MB/s: 75</title></path>
+<text x="188.8" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">75</text>
+<path d="M170.0 24V270.0" stroke="#c2c2c2" stroke-width="1"/>
+</svg>

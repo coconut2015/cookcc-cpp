@@ -5,7 +5,7 @@ How fast the generated lexers are, compared with those of flex, flexc++, RE/flex
 and re2c. Each one is the same SQL lexer, with 231 rules in the same order, 218 of
 them keywords. All of them found the same tokens by the same rules.
 
-In short, for clang, gcc and MSVC:
+In short, for clang, gcc and MSVC on an Intel computer (for a Mac, see `On a Mac`_):
 
 - On ordinary text, where tokens are short, cookcc-cpp is at most 8% slower than flex
   with the same kind of large table, and faster with the small one. With gcc and MSVC,
@@ -57,7 +57,7 @@ Long tokens:
 All numbers as tables, also for the other options of flex, SQL text with short tokens,
 and reading from files, are in :source:`tests/benchmark <tests/benchmark/README.md>`.
 Reading from a file is slower for cookcc-cpp and flex, by up to about 11% in WSL and 24%
-on Windows.
+on Windows. On the Mac it is up to 12% for cookcc-cpp.
 
 Size
 ----
@@ -127,8 +127,9 @@ Where the time goes
 
 The inputs differ in the number of tokens, so they show what a token costs, and what
 each of its bytes adds. These are estimates from SQL with short and with long tokens,
-for actions with code of their own. They assume that a byte costs the same in both,
-which is not quite true, so compare only the large differences. Less is better.
+for actions with code of their own, on the Intel computer. They assume that a byte
+costs the same in both, which is not quite true, so compare only the large differences.
+Less is better.
 
 .. raw:: html
    :file: performance/token-cost.svg
@@ -147,11 +148,43 @@ which is not quite true, so compare only the large differences. Less is better.
   clang and gcc turn the ``switch`` of flex into a table lookup too, if its actions only
   return a token, but MSVC does not.
 
+On a Mac
+--------
+
+The same lexers on an Apple M6, compiled with Apple clang. RE/flex was left out. These
+speeds are from another computer, so do not compare them with those above.
+
+cookcc-cpp compared with flex, as above:
+
+.. raw:: html
+   :file: performance/mac/flex-gap.svg
+
+Ordinary text:
+
+.. raw:: html
+   :file: performance/mac/text.svg
+
+Ordinary text, with actions that only return their token:
+
+.. raw:: html
+   :file: performance/mac/return-only.svg
+
+Long tokens:
+
+.. raw:: html
+   :file: performance/mac/long.svg
+
+On ordinary text, cookcc-cpp is between 5% slower and 10% faster than flex with the same
+kind of table, and on long tokens 9 to 44% faster. ``ecs`` is its fastest table on long
+tokens. re2c is the fastest on all texts.
+
 Choosing a table
 ----------------
 
-Use ``ecs`` when the speed of the lexer matters. ``full`` is 1 to 15% faster on these
-inputs, and ten times as large. See :doc:`table-formats`.
+Use ``ecs`` when the speed of the lexer matters. ``full`` is ten times as
+large. On the Intel computer it is 1 to 15% faster on these inputs. On the Mac it is
+about 3% faster at most, and ``ecs`` is up to 18% faster on long tokens. See
+:doc:`table-formats`.
 
 How it was measured
 -------------------
@@ -159,6 +192,7 @@ How it was measured
 - 2026-12-19, on an Intel Core Ultra 9 275HX
 - clang 22.1.8 and gcc 15.2.0 with ``-O2 -std=c++17``, in Ubuntu 26.04 in WSL 2
 - MSVC 19.52 with ``/O2 /std:c++17``, on Windows 11
+- On the Mac: Apple clang 21.0.0 with ``-O2 -std=c++17``, on an Apple M6 with macOS 27.3
 - flex 2.6.4, flexc++ 2.17.01, RE/flex 6.5.0 and re2c 4.4. All compilers got the same
   generated files. The library of RE/flex was built by its own CMake project for clang
   and gcc, with ``-O3``, and with ``/O2`` for MSVC.
@@ -169,6 +203,6 @@ How it was measured
 - flex and RE/flex scan the text in memory in place, and re2c reads it directly.
   cookcc-cpp and the C++ class of flex copy it through a small buffer.
 
-One grammar on one computer does not decide which generator is faster for yours.
+One grammar on two computers does not decide which generator is faster for yours.
 :source:`tests/benchmark/README.md <tests/benchmark/README.md>` says how to run the
 comparison, and ``tests/benchmark/generators/`` has the scripts.
