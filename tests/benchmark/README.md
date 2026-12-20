@@ -125,6 +125,35 @@ py generators\compare.py --generated lexers-distinct --cxx cl --json windows-dis
 
 Without that library, delete the directories `16-reflex` to `18-reflex` first, to leave RE/flex out.
 
+### Real files
+
+`--language source` compares lexers for C, C++ and Java, and `--language json` lexers for JSON. They read only
+the files given. The rules are in [grammars.py](generators/grammars.py), and each comment is one token. The
+files of the results, with the sources of the JDK unpacked to `jdk`:
+
+```sh
+take () { sort | sort -R --random-source=/dev/zero | xargs -d '\n' cat | head -c 16M > $1.txt; }
+find /usr/src/linux-headers-*/include -name '*.h' -type f | take c
+find /usr/include/c++/15 /usr/lib/llvm-22/include -type f ! -path '*/c++/v1/*' \
+    \( -name '*.h' -o -name '*.tcc' -o ! -name '*.*' \) | take cpp
+find jdk/java.base/java -name '*.java' | take java
+find /usr/share/iso-codes/json /usr/lib/dotnet/sdk -name '*.json' | take json
+
+generators/compare.py --language source --distinct-actions --tool ... c.txt cpp.txt java.txt
+generators/compare.py --language json --distinct-actions --tool ... --passes 10 json.txt
+```
+
+### Long tokens
+
+`generators/lengths.py` writes texts of names and of strings with 4 to 64 chars, to see from which length
+`--long-tokens` pays off:
+
+```sh
+generators/lengths.py lengths
+generators/compare.py --generated lexers-distinct --only cookcc --size 2 --cxx clang++-22,g++-15 \
+    --json lengths.json lengths/*.txt
+```
+
 ### Charts
 
 `--json` saves the time of every pass. `generators/charts.py` draws the charts of the performance page
@@ -293,6 +322,120 @@ Actions that only return, MSVC 19.52, on Windows:
 | RE/flex --full | 119 | 410 | 103 | 115 | 372 | 101 | 346 |
 | RE/flex --fast | 152 | 657 | 131 | 145 | 589 | 127 | 348 |
 | re2c | 459 | 2232 | 380 | 330 | 961 | 282 | 134 |
+
+### Real files, 2026-12-20
+
+MB/s on the same computer, from memory (flexc++ from a file), with `--distinct-actions`. The median run was 1 to
+2% slower than the fastest on average, and 7% at most. The times, also from files, are in
+`results/wsl-source.json`, `results/wsl-json.json`, `results/windows-source.json` and
+`results/windows-json.json`.
+
+| Text | MB | Tokens | Tokens of 8 chars or more | Chars in those |
+|---|---|---|---|---|
+| c: Linux 6.18 headers | 7.2 | 866851 | 17% | 80% |
+| cpp: headers of libstdc++ 15 and LLVM 22 | 16.8 | 3059104 | 17% | 67% |
+| java: `java.base` of JDK 17 | 16.8 | 1762383 | 18% | 83% |
+| json: iso-codes and .NET SDK 10 | 2.4 | 498908 | 15% | 48% |
+
+clang 22:
+
+| Lexer | c | cpp | java | json |
+|---|---|---|---|---|
+| cookcc-cpp full | 579 | 471 | 576 | 857 |
+| cookcc-cpp ecs | 555 | 453 | 562 | 816 |
+| cookcc-cpp compressed | 304 | 274 | 305 | 361 |
+| cookcc-cpp full long_tokens | 768 | 531 | 793 | 788 |
+| cookcc-cpp ecs long_tokens | 763 | 544 | 792 | 956 |
+| cookcc-cpp compressed long_tokens | 466 | 348 | 485 | 464 |
+| flex -Cf | 540 | 456 | 545 | 789 |
+| flex -CF | 461 | 412 | 468 | 699 |
+| flex -Cfe | 454 | 391 | 451 | 674 |
+| flex -Ce | 257 | 248 | 266 | 412 |
+| flex -Cem | 248 | 234 | 253 | 360 |
+| flex C++ -Cf | 402 | 443 | 479 | 715 |
+| flex C++ -Cfe | 330 | 380 | 399 | 612 |
+| flex C++ -Cem | 184 | 235 | 226 | 374 |
+| flexc++ | 23 | 16 | 26 | 14 |
+| RE/flex | 209 | 184 | 229 | 234 |
+| RE/flex --full | 210 | 186 | 230 | 241 |
+| RE/flex --fast | 428 | 304 | 441 | 420 |
+| re2c | 969 | 713 | 1037 | 1790 |
+
+gcc 15:
+
+| Lexer | c | cpp | java | json |
+|---|---|---|---|---|
+| cookcc-cpp full | 577 | 473 | 581 | 879 |
+| cookcc-cpp ecs | 550 | 454 | 556 | 832 |
+| cookcc-cpp compressed | 271 | 259 | 275 | 340 |
+| cookcc-cpp full long_tokens | 811 | 571 | 832 | 1086 |
+| cookcc-cpp ecs long_tokens | 737 | 534 | 766 | 1014 |
+| cookcc-cpp compressed long_tokens | 446 | 337 | 448 | 460 |
+| flex -Cf | 495 | 427 | 494 | 736 |
+| flex -CF | 457 | 401 | 456 | 654 |
+| flex -Cfe | 417 | 378 | 422 | 610 |
+| flex -Ce | 237 | 219 | 243 | 248 |
+| flex -Cem | 231 | 213 | 238 | 254 |
+| flex C++ -Cf | 384 | 432 | 453 | 725 |
+| flex C++ -Cfe | 328 | 372 | 382 | 596 |
+| flex C++ -Cem | 177 | 234 | 218 | 362 |
+| flexc++ | 23 | 16 | 26 | 14 |
+| RE/flex | 218 | 181 | 225 | 251 |
+| RE/flex --full | 218 | 183 | 225 | 246 |
+| RE/flex --fast | 502 | 326 | 508 | 483 |
+| re2c | 1265 | 993 | 1279 | 1971 |
+
+MSVC 19.52:
+
+| Lexer | c | cpp | java | json |
+|---|---|---|---|---|
+| cookcc-cpp full | 556 | 461 | 568 | 840 |
+| cookcc-cpp ecs | 535 | 446 | 551 | 801 |
+| cookcc-cpp compressed | 263 | 251 | 269 | 330 |
+| cookcc-cpp full long_tokens | 795 | 570 | 834 | 1109 |
+| cookcc-cpp ecs long_tokens | 735 | 540 | 770 | 1033 |
+| cookcc-cpp compressed long_tokens | 422 | 343 | 438 | 428 |
+| flex -Cf | 506 | 440 | 496 | 748 |
+| flex -CF | 503 | 434 | 507 | 732 |
+| flex -Cfe | 432 | 381 | 434 | 648 |
+| flex -Ce | 238 | 233 | 243 | 354 |
+| flex -Cem | 235 | 224 | 241 | 349 |
+| flex C++ -Cf | 369 | 419 | 442 | 733 |
+| flex C++ -Cfe | 315 | 363 | 371 | 644 |
+| flex C++ -Cem | 172 | 225 | 213 | 351 |
+| flexc++ | 30 | 23 | 32 | 22 |
+| RE/flex | 193 | 165 | 209 | 206 |
+| RE/flex --full | 191 | 164 | 208 | 205 |
+| RE/flex --fast | 321 | 228 | 367 | 347 |
+| re2c | 901 | 706 | 996 | 1749 |
+
+### The length of a token and `--long-tokens`, 2026-12-20
+
+The change of the speed with `--long-tokens`, on the same computer, for texts of `lengths.py` in memory, with
+`--distinct-actions`. The columns are the average length. The length varies by up to a quarter around it, and a
+space follows each name or string. The times are in `results/wsl-lengths.json` and
+`results/windows-lengths.json`.
+
+| Compiler | Text | Table | 4 | 6 | 8 | 12 | 16 | 24 | 32 | 64 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| clang 22 | names | `full` | -17% | -11% | +4% | +24% | +43% | +79% | +118% | +211% |
+| clang 22 | names | `ecs` | -5% | +9% | +23% | +41% | +57% | +86% | +105% | +173% |
+| clang 22 | names | `compressed` | -5% | +3% | +23% | +43% | +61% | +88% | +111% | +186% |
+| clang 22 | strings | `full` | -13% | +3% | +11% | +33% | +45% | +84% | +114% | +206% |
+| clang 22 | strings | `ecs` | -4% | +19% | +31% | +42% | +60% | +90% | +108% | +172% |
+| clang 22 | strings | `compressed` | -14% | -1% | +19% | +54% | +75% | +102% | +130% | +185% |
+| gcc 15 | names | `full` | -6% | -8% | +9% | +30% | +50% | +92% | +129% | +214% |
+| gcc 15 | names | `ecs` | -6% | -6% | +10% | +26% | +42% | +79% | +101% | +162% |
+| gcc 15 | names | `compressed` | -5% | +2% | +27% | +59% | +81% | +106% | +132% | +193% |
+| gcc 15 | strings | `full` | -6% | +4% | +22% | +41% | +56% | +91% | +127% | +218% |
+| gcc 15 | strings | `ecs` | -7% | +7% | +21% | +37% | +50% | +79% | +97% | +163% |
+| gcc 15 | strings | `compressed` | -8% | +3% | +28% | +63% | +82% | +132% | +158% | +205% |
+| MSVC 19.52 | names | `full` | -3% | +11% | +15% | +37% | +55% | +94% | +133% | +209% |
+| MSVC 19.52 | names | `ecs` | -2% | +6% | +20% | +33% | +50% | +85% | +105% | +168% |
+| MSVC 19.52 | names | `compressed` | 0% | +12% | +32% | +59% | +73% | +94% | +109% | +153% |
+| MSVC 19.52 | strings | `full` | -2% | +11% | +18% | +39% | +58% | +96% | +129% | +216% |
+| MSVC 19.52 | strings | `ecs` | -1% | +19% | +28% | +44% | +56% | +86% | +107% | +171% |
+| MSVC 19.52 | strings | `compressed` | -4% | +6% | +29% | +62% | +80% | +98% | +112% | +165% |
 
 ### Results on a Mac, 2026-12-20
 

@@ -68,6 +68,9 @@ def parse_args ():
     add ('--size', type=int, default=32, help='MB of the generated inputs')
     add ('--distinct-actions', action='store_true',
          help='give each action code of its own, instead of only returning the token')
+    add ('--language', choices=['sql', 'source', 'json'],
+         help='what the lexers read: SQL (the default), also from generated inputs, or only text '
+              'files with C, C++ or Java source, or with JSON')
     add ('--only', help='only lexers whose name contains this')
     add ('--generate', metavar='DIR', help='only write the lexers to this new directory')
     add ('--generated', metavar='DIR', help='use the lexers that --generate wrote')
@@ -76,8 +79,14 @@ def parse_args ():
     args = parser.parse_args ()
     if not args.generated and not (args.tool and args.jar):
         parser.error ('--tool, and --jar or COOKCC_JAR, are needed')
-    if args.generated and (args.generate or args.distinct_actions):
-        parser.error ('--generate and --distinct-actions do not go with --generated')
+    if args.generated:
+        if args.generate or args.distinct_actions or args.language:
+            parser.error ('--generate, --distinct-actions and --language do not go with --generated')
+        settings = pathlib.Path (args.generated) / 'settings.json'
+        vars (args).update (json.loads (settings.read_text ()))
+    args.language = args.language or 'sql'
+    if args.language != 'sql' and not (args.inputs or args.generate):
+        parser.error ('the lexers for %s need text files' % args.language)
     return args
 
 
@@ -138,7 +147,7 @@ def generate (lexer, work, args):
     name, generator, source, options, flags, directory = lexer
     directory = work / directory
     directory.mkdir (parents=True)
-    write_grammars (HERE.parent / 'sql.hpp', directory, args.distinct_actions)
+    write_grammars (args.language, directory, args.distinct_actions)
     if source == 'flexcxx':
         shutil.copy (pathlib.Path (args.flex_include) / 'FlexLexer.h', directory)
     if generator:
@@ -196,7 +205,7 @@ def size_of (program):
 
 def make_inputs (args, work):
     inputs = []
-    for name, words in (('short', SHORT_WORDS), ('long', LONG_WORDS)):
+    for name, words in () if args.language != 'sql' else (('short', SHORT_WORDS), ('long', LONG_WORDS)):
         choice = random.Random (42)
         parts = []
         size = 0
@@ -223,10 +232,10 @@ def main ():
         with ThreadPoolExecutor (max (1, (os.cpu_count () or 2) // 4)) as pool:
             if not args.generated:
                 list (pool.map (lambda lexer: generate (lexer, sources, args), all_lexers))
-                (sources / 'distinct.json').write_text (json.dumps (args.distinct_actions))
+                (sources / 'settings.json').write_text (json.dumps (
+                    {'distinct_actions': args.distinct_actions, 'language': args.language}))
             if args.generate:
                 return
-            args.distinct_actions = json.loads ((sources / 'distinct.json').read_text ())
             none = build (('none', '', 'none', [], [], '00-none'), compilers, sources, work)
             programs = list (pool.map (lambda lexer: build (lexer, compilers, sources, work),
                                        all_lexers))

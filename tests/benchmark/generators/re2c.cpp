@@ -17,8 +17,8 @@
 #include "scan.hpp"
 
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
+#include <vector>
 
 namespace
 {
@@ -32,17 +32,17 @@ namespace
 
     struct File
     {
-        static const std::size_t SIZE = 16384;
-
         std::FILE* in;
-        unsigned char* token = buffer + SIZE;
+        std::size_t size = 16384;
+        std::vector<unsigned char> buffer = std::vector<unsigned char> (size + 1);
+        unsigned char* token = buffer.data () + size;
         unsigned char* cursor = token;
         unsigned char* marker = token;
         unsigned char* limit = token;
         bool eof = false;
-        unsigned char buffer[SIZE + 1];
 
-        // moves the token to the start of the buffer and reads more: 0, or 1 if there is none
+        // moves the token to the start of the buffer, which grows if the token fills it, and reads
+        // more: 0, or 1 if there is none
         int
         fill ()
         {
@@ -50,20 +50,28 @@ namespace
             {
                 return 1;
             }
-            std::size_t shift = static_cast<std::size_t> (token - buffer);
-            if (shift == 0)
+            if (token == buffer.data ())
             {
-                // a token longer than the buffer; the inputs have none
-                std::abort ();
+                size *= 2;
             }
-            std::memmove (buffer, token, static_cast<std::size_t> (limit - token));
-            cursor -= shift;
-            marker -= shift;
-            limit -= shift;
-            token = buffer;
-            limit += std::fread (limit, 1, static_cast<std::size_t> (buffer + SIZE - limit), in);
+            std::vector<unsigned char> old;
+            unsigned char* start = buffer.data ();
+            if (size >= buffer.size ())
+            {
+                old.swap (buffer);
+                buffer.resize (size + 1);
+                start = buffer.data ();
+            }
+            std::size_t length = static_cast<std::size_t> (limit - token);
+            std::memmove (start, token, length);
+            cursor = start + (cursor - token);
+            // set only if the lexer may go back to it
+            marker = marker < token ? start : start + (marker - token);
+            token = start;
+            limit = start + length;
+            limit += std::fread (limit, 1, static_cast<std::size_t> (start + size - limit), in);
             *limit = 0;
-            eof = limit < buffer + SIZE;
+            eof = limit < start + size;
             return 0;
         }
     };
