@@ -5,7 +5,7 @@ classes. Its inputs and the outputs of CookCC's Java lexers are copied as they a
 and each table format (`full`, `ecs`, `compressed`), [run_lexer.cmake](run_lexer.cmake) does this:
 
 1. generates the lexer with `cookcc-cpp -o <name>_lexer.hpp --lexer-table <format>`;
-2. compiles it with [driver.cpp](driver.cpp) and `-Wall -Wextra -Werror`;
+2. compiles it with [driver.cpp](driver.cpp) and `-Wall -Wextra -Wshadow -Werror`;
 3. runs it on the input, in the test's directory;
 4. compares what it prints with `<name>.output`.
 
@@ -31,6 +31,10 @@ lines of its input, and the last seven lines of its output were checked by hand.
 its rules share a function. The output of `backup` comes from a separate longest match with Python's
 regular expressions. That of `gaps` is from a lexer of cookcc-cpp ba470e4, which remembered the last
 match at each char, and was checked by hand.
+
+`states/names` is not from CookCC either. Its lexer states are named `state`, `start` and `end`, which
+the generated code must not use for its own variables: `-Wshadow`, and `/W4` of MSVC, warn about that.
+Its output was checked by hand.
 
 CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with a `main ()` that
 prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,

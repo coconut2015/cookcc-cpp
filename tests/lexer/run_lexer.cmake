@@ -44,7 +44,8 @@ if (CONTAINS)
 endif ()
 
 # The tags are unknown attributes to the compiler; DESIGN.md section 6. Everything else, the
-# generated code included, compiles with -Wall -Wextra -Werror.
+# generated code included, compiles with -Wall -Wextra -Wshadow -Werror. -Wshadow is about names in
+# the generated code that hide a lexer state, as /W4 of MSVC is.
 separate_arguments (flags UNIX_COMMAND "${CXXFLAGS}")
 if (MSVC)
     # cl and clang-cl
@@ -52,7 +53,7 @@ if (MSVC)
     set (exe "${WORK}/lexer.exe")
     set (output "/Fo${WORK}/" "/Fe${exe}")
 else ()
-    list (PREPEND flags -std=c++17 -Wall -Wextra -Werror)
+    list (PREPEND flags -std=c++17 -Wall -Wextra -Wshadow -Werror)
     set (exe "${WORK}/lexer")
     set (output -o "${exe}")
 endif ()

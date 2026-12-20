@@ -275,6 +275,8 @@ public:
      * Scans the input up to the first action that returns a token.
      *
      * @return  the token, as CookCC numbers them; 0 is the end of the input.
+     * @throws  std::logic_error
+     *          if a state accepts no known case, which is a bug in cookcc-cpp.
      */
     int yyLex ()
     {
@@ -289,18 +291,18 @@ public:
 
         for (;;)
         {
-            int state = _yyBaseState;
+            int yystate = _yyBaseState;
             if constexpr (yy_bol)
             {
                 _yyBOL = _yyIsNextBOL;
                 _yyIsNextBOL = false;
                 if (yy_bolStates && _yyBOL)
                 {
-                    state += yy_row;
+                    yystate += yy_row;
                 }
             }
 
-            const int start = state;
+            const int yystart = yystate;
             std::size_t bufferEnd = _yyBufferEnd;
             std::size_t lookahead = _yyMatchStart;
 
@@ -310,12 +312,12 @@ public:
                 if (lookahead < bufferEnd)
                 {
                     unsigned char ch = static_cast<unsigned char> (_yyBuffer[lookahead]);
-                    int toState = yyNext (state, ch);
+                    int toState = yyNext (yystate, ch);
                     if (toState == 0)
                     {
                         break;
                     }
-                    state = toState;
+                    yystate = toState;
                     ++lookahead;
                     if constexpr (yy_lineMode)
                     {
@@ -334,10 +336,10 @@ public:
                     if (!refresh)
                     {
                         // <<EOF>>
-                        int toState = yyNext (state, yy_eof);
+                        int toState = yyNext (yystate, yy_eof);
                         if (toState != 0)
                         {
-                            state = toState;
+                            yystate = toState;
                         }
                         break;
                     }
@@ -347,9 +349,9 @@ public:
             std::size_t matchedLength = lookahead - _yyMatchStart;
             if constexpr (yy_backup)
             {
-                if (yyAccept (state) == 0)
+                if (yyAccept (yystate) == 0)
                 {
-                    matchedLength = yyBackup (start, matchedLength, state);
+                    matchedLength = yyBackup (yystart, matchedLength, yystate);
                 }
             }
 
@@ -365,10 +367,15 @@ public:
                 _yyTokenUnchecked = true;
             }
 
-            int token = 0;
-            if (yyAction (yyAccept (state), token))
+            // the action; it is here, and not in a function of its own, because that is faster
+            const int yycase = yyAccept (yystate);
+            switch (yycase)
             {
-                return token;
+## for c in lexer.cases
+## include "lexer_case"
+## endfor
+                default:
+                    throw std::logic_error ("internal error in the lexer of {{ class }}");
             }
             if constexpr (yy_bol || yy_lineMode)
             {
@@ -503,25 +510,25 @@ private:
      * accept. This is rare, so reading them again is faster than remembering the last match at each
      * char.
      *
-     * @param   start
+     * @param   yystart
      *          the state that the DFA started in.
      * @param   length
      *          the number of chars read.
-     * @param   state
+     * @param   yystate
      *          set to the state after the longest match.
      * @return  the length of the match.
      */
-    std::size_t yyBackup (int start, std::size_t length, int& state) const
+    std::size_t yyBackup (int yystart, std::size_t length, int& yystate) const
     {
         std::size_t matched = 0;
-        int current = start;
-        state = start;
+        int current = yystart;
+        yystate = yystart;
         for (std::size_t i = 0; i < length; ++i)
         {
             current = yyNext (current, static_cast<unsigned char> (_yyBuffer[_yyMatchStart + i]));
             if (yyAccept (current) > 0)
             {
-                state = current;
+                yystate = current;
                 matched = i + 1;
             }
         }
@@ -654,15 +661,15 @@ private:
     /**
      * A part of the current token.
      *
-     * @param   start
+     * @param   yystart
      *          where the part starts in the token.
-     * @param   end
+     * @param   yyend
      *          where it ends.
      * @return  the text of the part.
      */
-    std::string_view yyGroupText (std::size_t start, std::size_t end) const
+    std::string_view yyGroupText (std::size_t yystart, std::size_t yyend) const
     {
-        return std::string_view (_yyBuffer.data () + _yyTextStart + start, end - start);
+        return std::string_view (_yyBuffer.data () + _yyTextStart + yystart, yyend - yystart);
     }
 
     /**
@@ -685,30 +692,31 @@ private:
         {
             _yyTrailEnds.resize (length + 1);
         }
-        int state = 0;
+        int yystate = 0;
         std::size_t pos = 0;
         for (;;)
         {
-            _yyTrailEnds[pos] = head[state] != 0;
+            _yyTrailEnds[pos] = head[yystate] != 0;
             if (pos == length ||
-                (state = yyTrailMove (head, state,
-                                      static_cast<unsigned char> (_yyBuffer[_yyTextStart + pos]))) < 0)
+                (yystate = yyTrailMove (
+                     head, yystate, static_cast<unsigned char> (_yyBuffer[_yyTextStart + pos]))) < 0)
             {
                 break;
             }
             ++pos;
         }
         std::size_t limit = pos;
-        state = 0;
+        yystate = 0;
         for (pos = length;; --pos)
         {
-            if (tail[state] != 0 && pos <= limit && _yyTrailEnds[pos])
+            if (tail[yystate] != 0 && pos <= limit && _yyTrailEnds[pos])
             {
                 return pos;
             }
             if (pos == 0 ||
-                (state = yyTrailMove (tail, state,
-                                      static_cast<unsigned char> (_yyBuffer[_yyTextStart + pos - 1]))) < 0)
+                (yystate = yyTrailMove (
+                     tail, yystate,
+                     static_cast<unsigned char> (_yyBuffer[_yyTextStart + pos - 1]))) < 0)
             {
                 return length;
             }
@@ -720,16 +728,16 @@ private:
      *
      * @param   dfa
      *          the DFA.
-     * @param   state
+     * @param   yystate
      *          its current state.
      * @param   ch
      *          the char.
      * @return  the next state, or -1 if there is none.
      */
-    static int yyTrailMove (const unsigned short* dfa, int state, unsigned char ch)
+    static int yyTrailMove (const unsigned short* dfa, int yystate, unsigned char ch)
     {
-        int end = state + 2 + 3 * dfa[state + 1];
-        for (int i = state + 2; i < end; i += 3)
+        int yyend = yystate + 2 + 3 * dfa[yystate + 1];
+        for (int i = yystate + 2; i < yyend; i += 3)
         {
             if (ch >= dfa[i] && ch <= dfa[i + 1])
             {

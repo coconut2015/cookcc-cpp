@@ -80,6 +80,7 @@ if (COOKCC_JAR)
         "trail trail2 Trail2 test.input"
         "trail trail3 Trail3 test.input"
         "states fileheader FileHeader test.input"
+        "states names Names names.input"
         "states tight Tight test.input"
         "vartrail vartrail VarTrail vartrail.input"
         "vartrail emptyhead EmptyHead emptyhead.input"

@@ -6,7 +6,7 @@
 ## else if a.name == "yy_ecs"
     /** The column of each char and of yy_eof; those with the same transitions share one. */
 ## else if a.name == "yy_accept"
-    /** What each state accepts: a case of yyAction (), or 0. */
+    /** What each state accepts: a case in yyLex (), or 0. */
 ## else if a.name == "yy_base"
     /** Where the transitions of each state start in yy_next and yy_check. */
 ## else if a.name == "yy_check"

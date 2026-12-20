@@ -130,7 +130,7 @@ public:
     }
 
 private:
-    /** What each state accepts: a case of yyAction (), or 0. */
+    /** What each state accepts: a case in yyLex (), or 0. */
     static constexpr std::uint8_t yy_accept[] = {
         0, 7, 6, 4, 2, 3, 5, 1, 8
     };
@@ -166,98 +166,36 @@ private:
     /**
      * What a state of the DFA accepts.
      *
-     * @param   state
+     * @param   yystate
      *          the state.
-     * @return  the case of yyAction (), or 0 if the state does not accept.
+     * @return  the case in yyLex (), or 0 if the state does not accept.
      */
-    static int yyAccept (int state)
+    static int yyAccept (int yystate)
     {
-        return static_cast<int> (yy_accept[state]);
+        return static_cast<int> (yy_accept[yystate]);
     }
 
     /**
      * The state of the DFA after a symbol. The table format is compressed.
      *
-     * @param   state
+     * @param   yystate
      *          the state before it.
      * @param   symbol
      *          a char, or yy_eof.
      * @return  the next state, or 0 if there is none.
      */
-    static int yyNext (int state, int symbol)
+    static int yyNext (int yystate, int symbol)
     {
         int c = yy_ecs[symbol];
-        while (yy_check[c + yy_base[state]] != state)
+        while (yy_check[c + yy_base[yystate]] != yystate)
         {
-            state = yy_default[state];
-            if (state >= yy_states)
+            yystate = yy_default[yystate];
+            if (yystate >= yy_states)
             {
                 c = 0;
             }
         }
-        return yy_next[c + yy_base[state]];
-    }
-
-    /**
-     * Runs the action of a pattern.
-     *
-     * @param   yycase
-     *          the case that the DFA accepted.
-     * @param   yytoken
-     *          set to the token, if the action returns one.
-     * @return  true if it returns a token.
-     * @throws  std::logic_error
-     *          if there is no such case, which is a bug in cookcc-cpp.
-     */
-    bool yyAction (int yycase, int& yytoken)
-    {
-        switch (yycase)
-        {
-            case 1: // number, line 21: [0-9]+
-            {
-                yyValueRef ().template emplace<1> (self ().number ());
-                yytoken = 256; // NUMBER
-                return true;
-            }
-            case 2: // skip, line 24: '+' -> ADD
-            case 3: // skip, line 25: '-' -> SUB
-            case 4: // skip, line 26: '*' -> MUL
-            case 5: // skip, line 27: '/' -> DIV
-            {
-                // the token of each case, from case 2
-                static constexpr int yy_tokens[] = {
-                    257, 258, 259, 260
-                };
-                self ().skip ();
-                yytoken = yy_tokens[yycase - 2];
-                return true;
-            }
-            case 6: // skip, line 28: [ \t\r]+
-            {
-                self ().skip ();
-                return false;
-            }
-            case 7: // character, line 31: .|\n
-            {
-                yytoken = self ().character ();
-                return true;
-            }
-            case 8: // eof, line 34: <<EOF>>
-            {
-                self ().eof ();
-                yytoken = 0; // $
-                return true;
-            }
-            case 9: // default
-                echo ();
-                return false;
-            case 10: // eof
-                yytoken = 0;
-                return true;
-            default:
-                (void)yytoken;
-                throw std::logic_error ("internal error in the lexer of Calc");
-        }
+        return yy_next[c + yy_base[yystate]];
     }
 
     /**
@@ -582,6 +520,8 @@ public:
      * Scans the input up to the first action that returns a token.
      *
      * @return  the token, as CookCC numbers them; 0 is the end of the input.
+     * @throws  std::logic_error
+     *          if a state accepts no known case, which is a bug in cookcc-cpp.
      */
     int yyLex ()
     {
@@ -596,18 +536,18 @@ public:
 
         for (;;)
         {
-            int state = _yyBaseState;
+            int yystate = _yyBaseState;
             if constexpr (yy_bol)
             {
                 _yyBOL = _yyIsNextBOL;
                 _yyIsNextBOL = false;
                 if (yy_bolStates && _yyBOL)
                 {
-                    state += yy_row;
+                    yystate += yy_row;
                 }
             }
 
-            const int start = state;
+            const int yystart = yystate;
             std::size_t bufferEnd = _yyBufferEnd;
             std::size_t lookahead = _yyMatchStart;
 
@@ -617,12 +557,12 @@ public:
                 if (lookahead < bufferEnd)
                 {
                     unsigned char ch = static_cast<unsigned char> (_yyBuffer[lookahead]);
-                    int toState = yyNext (state, ch);
+                    int toState = yyNext (yystate, ch);
                     if (toState == 0)
                     {
                         break;
                     }
-                    state = toState;
+                    yystate = toState;
                     ++lookahead;
                     if constexpr (yy_lineMode)
                     {
@@ -641,10 +581,10 @@ public:
                     if (!refresh)
                     {
                         // <<EOF>>
-                        int toState = yyNext (state, yy_eof);
+                        int toState = yyNext (yystate, yy_eof);
                         if (toState != 0)
                         {
-                            state = toState;
+                            yystate = toState;
                         }
                         break;
                     }
@@ -654,9 +594,9 @@ public:
             std::size_t matchedLength = lookahead - _yyMatchStart;
             if constexpr (yy_backup)
             {
-                if (yyAccept (state) == 0)
+                if (yyAccept (yystate) == 0)
                 {
-                    matchedLength = yyBackup (start, matchedLength, state);
+                    matchedLength = yyBackup (yystart, matchedLength, yystate);
                 }
             }
 
@@ -672,10 +612,48 @@ public:
                 _yyTokenUnchecked = true;
             }
 
-            int token = 0;
-            if (yyAction (yyAccept (state), token))
+            // the action; it is here, and not in a function of its own, because that is faster
+            const int yycase = yyAccept (yystate);
+            switch (yycase)
             {
-                return token;
+                case 1: // number, line 21: [0-9]+
+                {
+                    yyValueRef ().template emplace<1> (self ().number ());
+                    return 256; // NUMBER
+                }
+                case 2: // skip, line 24: '+' -> ADD
+                case 3: // skip, line 25: '-' -> SUB
+                case 4: // skip, line 26: '*' -> MUL
+                case 5: // skip, line 27: '/' -> DIV
+                {
+                    // the token of each case, from case 2
+                    static constexpr int yy_tokens[] = {
+                        257, 258, 259, 260
+                    };
+                    self ().skip ();
+                    return yy_tokens[yycase - 2];
+                }
+                case 6: // skip, line 28: [ \t\r]+
+                {
+                    self ().skip ();
+                    break;
+                }
+                case 7: // character, line 31: .|\n
+                {
+                    return self ().character ();
+                }
+                case 8: // eof, line 34: <<EOF>>
+                {
+                    self ().eof ();
+                    return 0; // $
+                }
+                case 9: // default
+                    echo ();
+                    break;
+                case 10: // eof
+                    return 0;
+                default:
+                    throw std::logic_error ("internal error in the lexer of Calc");
             }
             if constexpr (yy_bol || yy_lineMode)
             {
@@ -810,25 +788,25 @@ private:
      * accept. This is rare, so reading them again is faster than remembering the last match at each
      * char.
      *
-     * @param   start
+     * @param   yystart
      *          the state that the DFA started in.
      * @param   length
      *          the number of chars read.
-     * @param   state
+     * @param   yystate
      *          set to the state after the longest match.
      * @return  the length of the match.
      */
-    std::size_t yyBackup (int start, std::size_t length, int& state) const
+    std::size_t yyBackup (int yystart, std::size_t length, int& yystate) const
     {
         std::size_t matched = 0;
-        int current = start;
-        state = start;
+        int current = yystart;
+        yystate = yystart;
         for (std::size_t i = 0; i < length; ++i)
         {
             current = yyNext (current, static_cast<unsigned char> (_yyBuffer[_yyMatchStart + i]));
             if (yyAccept (current) > 0)
             {
-                state = current;
+                yystate = current;
                 matched = i + 1;
             }
         }
@@ -961,15 +939,15 @@ private:
     /**
      * A part of the current token.
      *
-     * @param   start
+     * @param   yystart
      *          where the part starts in the token.
-     * @param   end
+     * @param   yyend
      *          where it ends.
      * @return  the text of the part.
      */
-    std::string_view yyGroupText (std::size_t start, std::size_t end) const
+    std::string_view yyGroupText (std::size_t yystart, std::size_t yyend) const
     {
-        return std::string_view (_yyBuffer.data () + _yyTextStart + start, end - start);
+        return std::string_view (_yyBuffer.data () + _yyTextStart + yystart, yyend - yystart);
     }
 
     /**
@@ -992,30 +970,31 @@ private:
         {
             _yyTrailEnds.resize (length + 1);
         }
-        int state = 0;
+        int yystate = 0;
         std::size_t pos = 0;
         for (;;)
         {
-            _yyTrailEnds[pos] = head[state] != 0;
+            _yyTrailEnds[pos] = head[yystate] != 0;
             if (pos == length ||
-                (state = yyTrailMove (head, state,
-                                      static_cast<unsigned char> (_yyBuffer[_yyTextStart + pos]))) < 0)
+                (yystate = yyTrailMove (
+                     head, yystate, static_cast<unsigned char> (_yyBuffer[_yyTextStart + pos]))) < 0)
             {
                 break;
             }
             ++pos;
         }
         std::size_t limit = pos;
-        state = 0;
+        yystate = 0;
         for (pos = length;; --pos)
         {
-            if (tail[state] != 0 && pos <= limit && _yyTrailEnds[pos])
+            if (tail[yystate] != 0 && pos <= limit && _yyTrailEnds[pos])
             {
                 return pos;
             }
             if (pos == 0 ||
-                (state = yyTrailMove (tail, state,
-                                      static_cast<unsigned char> (_yyBuffer[_yyTextStart + pos - 1]))) < 0)
+                (yystate = yyTrailMove (
+                     tail, yystate,
+                     static_cast<unsigned char> (_yyBuffer[_yyTextStart + pos - 1]))) < 0)
             {
                 return length;
             }
@@ -1027,16 +1006,16 @@ private:
      *
      * @param   dfa
      *          the DFA.
-     * @param   state
+     * @param   yystate
      *          its current state.
      * @param   ch
      *          the char.
      * @return  the next state, or -1 if there is none.
      */
-    static int yyTrailMove (const unsigned short* dfa, int state, unsigned char ch)
+    static int yyTrailMove (const unsigned short* dfa, int yystate, unsigned char ch)
     {
-        int end = state + 2 + 3 * dfa[state + 1];
-        for (int i = state + 2; i < end; i += 3)
+        int yyend = yystate + 2 + 3 * dfa[yystate + 1];
+        for (int i = yystate + 2; i < yyend; i += 3)
         {
             if (ch >= dfa[i] && ch <= dfa[i + 1])
             {
@@ -1183,7 +1162,7 @@ private:
     /**
      * What the parser does on a token. The table format is compressed.
      *
-     * @param   state
+     * @param   yystate
      *          the state of the parser.
      * @param   column
      *          the column of the token.
@@ -1191,34 +1170,34 @@ private:
      *          < 0 minus a rule to reduce, or
      *          0   for an error.
      */
-    static int yyParserAction (int state, int column)
+    static int yyParserAction (int yystate, int column)
     {
-        while (yy_parser_check[column + yy_parser_base[state]] != state)
+        while (yy_parser_check[column + yy_parser_base[yystate]] != yystate)
         {
-            state = yy_parser_default[state];
-            if (state >= yy_parserStates)
+            yystate = yy_parser_default[yystate];
+            if (yystate >= yy_parserStates)
             {
                 column = yy_parser_meta[column];
             }
         }
-        return yy_parser_next[column + yy_parser_base[state]];
+        return yy_parser_next[column + yy_parser_base[yystate]];
     }
 
     /**
      * The state after a nonterminal.
      *
-     * @param   state
+     * @param   yystate
      *          the state before it.
      * @param   rule
      *          the rule that made the nonterminal.
      * @return  the next state.
      */
-    static int yyParserGoto (int state, int rule)
+    static int yyParserGoto (int yystate, int rule)
     {
         int column = yy_parser_lhs[rule] - 11;
-        state += 27;
-        int i = column + yy_parser_base[state];
-        return yy_parser_check[i] == state ? yy_parser_next[i] : 0;
+        yystate += 27;
+        int i = column + yy_parser_base[yystate];
+        return yy_parser_check[i] == yystate ? yy_parser_next[i] : 0;
     }
 
     /**
@@ -1327,17 +1306,17 @@ public:
                 captured.clear ();
             }
             int column = yyColumn (_yyLookaheadStack.back ().token);
-            int state = yyParserAction (_yyStateStack.back ().state, column);
+            int yystate = yyParserAction (_yyStateStack.back ().state, column);
 
-            if (state > 0)
+            if (yystate > 0)
             {
                 // shift
-                _yyLookaheadStack.back ().state = state;
+                _yyLookaheadStack.back ().state = yystate;
                 _yyStateStack.push_back (std::move (_yyLookaheadStack.back ()));
                 _yyLookaheadStack.pop_back ();
                 continue;
             }
-            if (state == 0)
+            if (yystate == 0)
             {
                 if constexpr (!yy_recovery)
                 {
@@ -1380,13 +1359,13 @@ public:
 
             // reduce
             _yyInError = false;
-            int rule = -state;
+            int rule = -yystate;
             _yyArgStart = _yyStateStack.size () - yy_parser_rules[rule] - 1;
             if (rule == 1)
             {
                 return 0;
             }
-            state = yyParserGoto (_yyStateStack[_yyArgStart].state, rule);
+            yystate = yyParserGoto (_yyStateStack[_yyArgStart].state, rule);
             yyValueRef ().template emplace<0> ();
             int result = 0;
             if (yyReduce (rule, result))
@@ -1397,7 +1376,7 @@ public:
             {
                 _yyStateStack.pop_back ();
             }
-            _yyStateStack.emplace_back (-rule, state, std::move (yyValueRef ()));
+            _yyStateStack.emplace_back (-rule, yystate, std::move (yyValueRef ()));
         }
     }
 
@@ -1641,12 +1620,12 @@ private:
         // the limit is for ambiguous grammars that can reduce forever
         for (std::size_t steps = states.size () + 10000; steps > 0; --steps)
         {
-            int state = yyParserAction (states.back (), column);
-            if (state >= 0)
+            int yystate = yyParserAction (states.back (), column);
+            if (yystate >= 0)
             {
-                return state > 0;
+                return yystate > 0;
             }
-            int rule = -state;
+            int rule = -yystate;
             if (rule == 1)
             {
                 return column == 0;
