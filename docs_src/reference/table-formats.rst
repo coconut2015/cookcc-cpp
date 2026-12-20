@@ -52,9 +52,10 @@ also for other lexer generators.
 Long tokens
 ^^^^^^^^^^^
 
-The option ``long_tokens = true`` makes the lexer faster for comments, strings and long
-names, with every table format, but tokens of a few characters can take longer. Use it if
-the lexer matches comments or strings as a whole. See :doc:`long-tokens`.
+The option ``long_tokens``, on by default, makes the lexer faster for comments, strings and
+long names, with every table format, but tokens of a few characters can take longer. Turn
+it off with ``long_tokens = false`` only if nearly all tokens are short. See
+:doc:`long-tokens`.
 
 Keywords
 ^^^^^^^^

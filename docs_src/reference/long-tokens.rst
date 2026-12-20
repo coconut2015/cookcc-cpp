@@ -1,27 +1,29 @@
 The Option long_tokens
 ======================
 
-``long_tokens = true`` makes the lexer faster for long tokens, such as comments, strings
-and long names. The lexer finds the same tokens. Tokens of a few characters can take
-longer, so the option is off by default. This page helps you to decide.
+The option ``long_tokens`` makes the lexer faster for long tokens, such as comments,
+strings and long names. The lexer finds the same tokens. It is on by default, as most
+lexers gain from it. Tokens of a few characters can take longer, though, and this page
+helps you to decide whether to turn it off:
 
 .. code-block:: cpp
 
    class [[cookcc::option (base = MyLexer, output = "my_lexer.hpp", lexer_table = "ecs",
-                           long_tokens = true)]]
+                           long_tokens = false)]]
    My
 
-On the command line, it is ``--long-tokens``. With CMake, set it in the class.
+On the command line, ``--no-long-tokens`` turns it off, and ``--long-tokens`` on, whatever
+the class says. With CMake, set it in the class.
 
-Should I use it?
-----------------
+Should I keep it on?
+--------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 46 14 40
 
    * - Your lexer
-     - Use it?
+     - Keep it on?
      - Measured
    * - Reads source code, with each comment and string as one token
      - Yes
@@ -34,10 +36,10 @@ Should I use it?
      - Yes
      - 2.4 to 4 times as fast, with a token every 49 characters
    * - Splits all of its text into words and signs
-     - No
+     - Measure it
      - 17% slower to 6% faster, with a token every 2.7 characters
    * - Takes only a small part of the run time of your program
-     - No need
+     - Either way
      - The difference will hardly show
 
 What counts is how much of the *text* is in long tokens, not how many tokens are long. In
@@ -253,7 +255,8 @@ words, also inside comments:
 Measure your own
 ----------------
 
-If the speed matters, try it with your compiler and your text. Generate the header with and
-without the option, build your program with ``-O2`` or ``/O2``, and time both on the same
-large file, several times each. Compare the fastest runs. Your actions take time too, so the
-change of the whole program is smaller than that of the lexer.
+If the speed matters, try it with your compiler and your text. Generate the header with
+``--long-tokens`` and with ``--no-long-tokens``, build your program with ``-O2`` or
+``/O2``, and time both on the same large file, several times each. Compare the fastest
+runs. Your actions take time too, so the change of the whole program is smaller than that
+of the lexer.

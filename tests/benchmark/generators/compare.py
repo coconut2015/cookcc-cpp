@@ -103,7 +103,7 @@ def lexers (args):
     directory. The names of flex -Cf and flex -CF are the same directory on Windows.
     """
     found = []
-    for name, options in (('', []), (' long_tokens', ['--long-tokens'])):
+    for name, options in (('', ['--no-long-tokens']), (' long_tokens', ['--long-tokens'])):
         for table in ('full', 'ecs', 'compressed'):
             found.append (('cookcc-cpp ' + table + name, args.tool, 'cookcc',
                            ['--keep-grammar', '--cookcc-jar', os.path.abspath (args.jar or ''),
