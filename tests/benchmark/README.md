@@ -483,3 +483,38 @@ Actions that only return:
 | flex C++ -Cem | 246 | 319 | 296 | 233 | 307 | 285 | 20 |
 | flexc++ |  |  |  | 8 | 75 | 7 | 234 |
 | re2c | 715 | 3175 | 643 | 589 | 2632 | 532 | 106 |
+
+### Real files on a Mac, 2026-12-20
+
+The same lexers as in [Real files](#real-files-2026-12-20), without RE/flex, on that Mac. MB/s from memory
+(flexc++ from a file), with `--distinct-actions`. The median run was 1% slower than the fastest on average,
+and 4% at most. The times, also from files, are in `results/mac-source.json` and `results/mac-json.json`.
+
+| Text | MB | Tokens |
+|---|---|---|
+| c: `usr/include` of the macOS 27.3 SDK, without C++ | 16.8 | 2030487 |
+| cpp: headers of libc++ in that SDK | 12.2 | 2445921 |
+| java: `java.base` of JDK 27 | 16.8 | 1755415 |
+| json: files of macOS | 16.2 | 1425213 |
+
+Six of the 284 JSON files were left out, as they are UTF-16 or binary. Checked against four of the other
+lexers, flexc++ found other tokens in four of those six files.
+
+| Lexer | c | cpp | java | json |
+|---|---|---|---|---|
+| cookcc-cpp full | 644 | 566 | 609 | 1004 |
+| cookcc-cpp ecs | 698 | 583 | 666 | 1128 |
+| cookcc-cpp compressed | 321 | 319 | 324 | 637 |
+| cookcc-cpp full long_tokens | 962 | 640 | 947 | 1622 |
+| cookcc-cpp ecs long_tokens | 927 | 625 | 902 | 1586 |
+| cookcc-cpp compressed long_tokens | 546 | 402 | 549 | 680 |
+| flex -Cf | 582 | 502 | 555 | 727 |
+| flex -CF | 566 | 505 | 542 | 709 |
+| flex -Cfe | 513 | 448 | 491 | 640 |
+| flex -Ce | 287 | 282 | 294 | 551 |
+| flex -Cem | 290 | 273 | 286 | 349 |
+| flex C++ -Cf | 553 | 400 | 503 | 400 |
+| flex C++ -Cfe | 493 | 357 | 448 | 476 |
+| flex C++ -Cem | 277 | 214 | 260 | 196 |
+| flexc++ | 19 | 12 | 22 | 25 |
+| re2c | 1495 | 1086 | 1436 | 2076 |

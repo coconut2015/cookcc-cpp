@@ -25,10 +25,10 @@ Should I use it?
      - Measured
    * - Reads source code, with each comment and string as one token
      - Yes
-     - 13 to 64% faster on C, C++ and Java files
+     - 7 to 70% faster on C, C++ and Java files
    * - Reads data with many strings, such as JSON
      - Yes
-     - 17 to 35% faster with ``ecs`` and ``compressed``, but 8% slower to 32% faster with
+     - 7 to 41% faster with ``ecs`` and ``compressed``, and 8% slower to 61% faster with
        ``full``
    * - Reads mostly long text, such as large comments or strings
      - Yes
@@ -166,7 +166,36 @@ smallest to the largest with clang, gcc and MSVC on the Intel computer:
      - +17% to +29%
      - +28% to +35%
 
-Only ``full`` with clang was slower on JSON. These files were not measured on the Mac yet.
+The same on the Mac, with C and C++ headers of its SDK, Java sources of a JDK, and JSON
+files of macOS:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * - Files
+     - ``full``
+     - ``ecs``
+     - ``compressed``
+   * - C
+     - +50%
+     - +33%
+     - +70%
+   * - C++
+     - +13%
+     - +7%
+     - +26%
+   * - Java
+     - +55%
+     - +35%
+     - +70%
+   * - JSON
+     - +61%
+     - +41%
+     - +7%
+
+Only ``full`` with clang on the Intel computer was slower, on JSON. How much the option
+gains depends on the files too, so compare the two computers with care.
 
 Short and long tokens
 ^^^^^^^^^^^^^^^^^^^^^

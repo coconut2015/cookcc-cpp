@@ -264,6 +264,73 @@ table on long tokens, but with ``long_tokens`` it is ``full``, which is then nea
 fast as re2c. re2c is the fastest on all texts. With ``long_tokens``, the large tables
 are 11 to 17% slower on ordinary text, and then slower than the fastest tables of flex.
 
+Real files, as above but from the Mac: C and C++ headers of its SDK, Java sources of a
+JDK, and JSON files of macOS. MB/s for text in memory:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 44 14 14 14 14
+
+   * - Lexer
+     - C
+     - C++
+     - Java
+     - JSON
+   * - **cookcc-cpp** ``full``
+     - 644
+     - 566
+     - 609
+     - 1004
+   * - **cookcc-cpp** ``ecs``
+     - 698
+     - 583
+     - 666
+     - 1128
+   * - **cookcc-cpp** ``compressed``
+     - 321
+     - 319
+     - 324
+     - 637
+   * - **cookcc-cpp** ``full``, ``long_tokens``
+     - 962
+     - 640
+     - 947
+     - 1622
+   * - **cookcc-cpp** ``ecs``, ``long_tokens``
+     - 927
+     - 625
+     - 902
+     - 1586
+   * - **cookcc-cpp** ``compressed``, ``long_tokens``
+     - 546
+     - 402
+     - 549
+     - 680
+   * - flex ``-Cf``
+     - 582
+     - 502
+     - 555
+     - 727
+   * - flex ``-Cfe``
+     - 513
+     - 448
+     - 491
+     - 640
+   * - flex ``-Cem``
+     - 290
+     - 273
+     - 286
+     - 349
+   * - re2c
+     - 1495
+     - 1086
+     - 1436
+     - 2076
+
+Here ``long_tokens`` makes every table faster on all files. Without it, ``ecs`` is 3 to 12%
+faster than ``full``, and with it ``full`` is 2 to 5% faster. With it, ``ecs`` is at least
+23% faster than any table of flex, and re2c is 31 to 74% faster than ``ecs``.
+
 Choosing a table
 ----------------
 
