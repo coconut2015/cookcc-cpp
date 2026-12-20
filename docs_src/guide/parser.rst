@@ -68,7 +68,8 @@ grouped in two ways. The tags on the tokens settle that, as ``%left`` and
 
 .. code-block:: cpp
 
-   enum class [[cookcc::tokens]] Token
+   enum class [[cookcc::tokens]]
+   Token
    {
        NUMBER, NAME,
        ADD [[cookcc::left]], SUB,

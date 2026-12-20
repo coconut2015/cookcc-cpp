@@ -3,10 +3,12 @@
 
 #include <string>
 
-class [[cookcc::option (lexer_table = "compressed", parser_table = "ecs", start = program)]] Calc
+class [[cookcc::option (lexer_table = "compressed", parser_table = "ecs", start = program)]]
+Calc
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         NUMBER, NAME, PRINT, SPACE, COMMENT,
         ADD [[cookcc::left]], SUB,

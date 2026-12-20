@@ -66,7 +66,8 @@ file:
 
 .. code-block:: cpp
 
-   class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]] Calc
+   class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]]
+   Calc
 
 So the build writes ``calc_parser.hpp`` next to ``calc.hpp``, in the source directory.
 You can commit it, or add it to ``.gitignore``. Like other generated files, it is

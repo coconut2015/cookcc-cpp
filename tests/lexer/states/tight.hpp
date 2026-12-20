@@ -5,7 +5,7 @@
 #include <iostream>
 
 class [[cookcc::option (base = TightLexer, output = "tight_lexer.hpp")]]
-    Tight : public TightLexer<Tight>
+Tight : public TightLexer<Tight>
 {
 public:
     [[cookcc::shortcut (ws, "[ \t]")]]

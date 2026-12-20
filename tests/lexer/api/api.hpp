@@ -7,7 +7,8 @@
 #include <iostream>
 #include <stdexcept>
 
-class [[cookcc::option (base = ApiLexer, output = "api_lexer.hpp")]] Api : public ApiLexer<Api>
+class [[cookcc::option (base = ApiLexer, output = "api_lexer.hpp")]]
+Api : public ApiLexer<Api>
 {
 public:
     [[cookcc::lex ("[a-z]+")]]

@@ -3,10 +3,12 @@
 // character token, and the ignore list.
 
 class [[cookcc::option (lexer_table = full, parser_table = ecs, line_mode = true,
-                        warn_backup = true, start = list)]] Xcc
+                        warn_backup = true, start = list)]]
+Xcc
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         WORD, SPACE,
         LT [[cookcc::left]], AMP,

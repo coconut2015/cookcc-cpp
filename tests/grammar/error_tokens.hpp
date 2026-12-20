@@ -3,13 +3,15 @@
 class Tokens
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         A [[cookcc::left]] [[cookcc::right]],
         B
     };
 
-    enum class [[cookcc::tokens]] Other
+    enum class [[cookcc::tokens]]
+    Other
     {
         C
     };

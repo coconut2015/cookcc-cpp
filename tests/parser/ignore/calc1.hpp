@@ -32,11 +32,12 @@ namespace calc1
         }
     };
 
-    class [[cookcc::option (base = Calc1Parser, output = "calc1_parser.hpp",
-                            start = program)]] Calc : public Calc1Parser<Calc>
+    class [[cookcc::option (base = Calc1Parser, output = "calc1_parser.hpp", start = program)]]
+    Calc : public Calc1Parser<Calc>
     {
     public:
-        enum class [[cookcc::tokens]] Token
+        enum class [[cookcc::tokens]]
+        Token
         {
             SPACE, COMMENT, VARIABLE, INTEGER, WHILE, IF, PRINT,
             IFX [[cookcc::nonassoc]],

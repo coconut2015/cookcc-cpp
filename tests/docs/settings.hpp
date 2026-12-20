@@ -4,7 +4,7 @@
 #include <iostream>
 
 class [[cookcc::option (base = SettingsLexer, output = "settings_lexer.hpp")]]
-    Settings : public SettingsLexer<Settings>
+Settings : public SettingsLexer<Settings>
 {
 public:
     [[cookcc::lex ("(?<key>[a-z]+)=(?<value>[0-9]+)")]]

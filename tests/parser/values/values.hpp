@@ -12,11 +12,12 @@
 #include <variant>
 #include <vector>
 
-class [[cookcc::option (base = ValuesParser, output = "values_parser.hpp",
-                        start = program)]] Values : public ValuesParser<Values>
+class [[cookcc::option (base = ValuesParser, output = "values_parser.hpp", start = program)]]
+Values : public ValuesParser<Values>
 {
 public:
-    enum class [[cookcc::tokens]] Token { NUMBER, NAME, KEY, STOP };
+    enum class [[cookcc::tokens]]
+    Token { NUMBER, NAME, KEY, STOP };
 
     struct Pair
     {

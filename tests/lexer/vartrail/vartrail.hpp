@@ -6,7 +6,7 @@
 #include <iostream>
 
 class [[cookcc::option (base = VarTrailLexer, output = "vartrail_lexer.hpp")]]
-    VarTrail : public VarTrailLexer<VarTrail>
+VarTrail : public VarTrailLexer<VarTrail>
 {
 public:
     // the end of r can also be the start of s

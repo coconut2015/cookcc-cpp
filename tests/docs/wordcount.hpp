@@ -4,7 +4,7 @@
 #include <iostream>
 
 class [[cookcc::option (base = WordCountLexer, output = "wordcount_lexer.hpp")]]
-    WordCount : public WordCountLexer<WordCount>
+WordCount : public WordCountLexer<WordCount>
 {
 public:
     [[cookcc::lex ("[a-zA-Z]+")]]

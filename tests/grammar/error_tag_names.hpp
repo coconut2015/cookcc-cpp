@@ -1,10 +1,12 @@
 // Unknown tags, unknown options and tags in the wrong place.
 
 class [[cookcc::option (lexer_table = "ecs", unicode = true, colour = "red"),
-         cookcc::lex ("x")]] Names
+         cookcc::lex ("x")]]
+Names
 {
 public:
-    enum class [[cookcc::tokens, cookcc::lex ("y")]] Token
+    enum class [[cookcc::tokens, cookcc::lex ("y")]]
+    Token
     {
         A [[cookcc::left, cookcc::rule (s, "A")]],
         B

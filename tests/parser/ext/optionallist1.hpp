@@ -7,10 +7,12 @@
 #include <string>
 
 class [[cookcc::option (base = OptionalList1Parser, output = "optionallist1_parser.hpp",
-                        start = program)]] OptionalList1 : public OptionalList1Parser<OptionalList1>
+                        start = program)]]
+OptionalList1 : public OptionalList1Parser<OptionalList1>
 {
 public:
-    enum class [[cookcc::tokens]] Token { A, B, C };
+    enum class [[cookcc::tokens]]
+    Token { A, B, C };
 
     [[cookcc::lex ("a", token = A)]]
     std::string a () { return "A"; }

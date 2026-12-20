@@ -126,7 +126,7 @@ elseif (CASE STREQUAL "other_class")
     file (READ "${header}" before)
     copy (other_class.hpp other.hpp)
     run (other.hpp 1
-         "other.hpp:4:[0-9]+: error: 'calc_lexer.h' was generated for class 'Calc' from calc.hpp; two grammar classes cannot share one output")
+         "other.hpp:5:[0-9]+: error: 'calc_lexer.h' was generated for class 'Calc' from calc.hpp; two grammar classes cannot share one output")
     file (READ "${header}" after)
     if (NOT before STREQUAL after)
         message (FATAL_ERROR "the header was replaced")

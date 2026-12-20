@@ -4,12 +4,12 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = RecoverParser, output = "recover_parser.hpp",
-                        start = program)]] Recover
-    : public RecoverParser<Recover>
+class [[cookcc::option (base = RecoverParser, output = "recover_parser.hpp", start = program)]]
+Recover : public RecoverParser<Recover>
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         NUMBER [[cookcc::token_name ("a number")]],
         ADD [[cookcc::left]]

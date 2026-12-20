@@ -8,11 +8,12 @@ in the ``cookcc`` namespace, called *tags* here, say when each one is called:
 
    #include "calc_parser.hpp"
 
-   class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]] Calc
-       : public CalcParser<Calc>
+   class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]]
+   Calc : public CalcParser<Calc>
    {
    public:
-       enum class [[cookcc::tokens]] Token { NUMBER, NAME };
+       enum class [[cookcc::tokens]]
+       Token { NUMBER, NAME };
 
        [[cookcc::lex ("[0-9]+", token = NUMBER)]]
        long number () { return std::stol (std::string (yyText ())); }
@@ -45,10 +46,11 @@ not allow the other orders:
 
 .. code-block:: cpp
 
-   class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]] Calc
-       : public CalcParser<Calc>
+   class [[cookcc::option (base = CalcParser, output = "calc_parser.hpp")]]
+   Calc : public CalcParser<Calc>
 
-   enum class [[cookcc::tokens]] Token
+   enum class [[cookcc::tokens]]
+   Token
    {
        NUMBER [[cookcc::token_name ("a number")]]
    };

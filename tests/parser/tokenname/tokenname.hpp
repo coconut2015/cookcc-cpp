@@ -5,12 +5,12 @@
 
 #include "tokenname_parser.hpp"
 
-class [[cookcc::option (base = TokenNameParser, output = "tokenname_parser.hpp",
-                        start = program)]] TokenName
-    : public TokenNameParser<TokenName>
+class [[cookcc::option (base = TokenNameParser, output = "tokenname_parser.hpp", start = program)]]
+TokenName : public TokenNameParser<TokenName>
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         INTEGER [[cookcc::token_name ("number")]],
         REAL [[cookcc::token_name ("number")]],

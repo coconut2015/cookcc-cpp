@@ -6,12 +6,12 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = NonAssocParser, output = "nonassoc_parser.hpp",
-                        start = program)]] NonAssoc
-    : public NonAssocParser<NonAssoc>
+class [[cookcc::option (base = NonAssocParser, output = "nonassoc_parser.hpp", start = program)]]
+NonAssoc : public NonAssocParser<NonAssoc>
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         X,
         LT [[cookcc::nonassoc, cookcc::token_name ("'<'")]],

@@ -6,8 +6,8 @@
 #include <fstream>
 #include <iostream>
 
-class [[cookcc::option (base = YyWrapLexer, output = "yywrap_lexer.hpp",
-                        yywrap = true)]] YyWrap : public YyWrapLexer<YyWrap>
+class [[cookcc::option (base = YyWrapLexer, output = "yywrap_lexer.hpp", yywrap = true)]]
+YyWrap : public YyWrapLexer<YyWrap>
 {
 public:
     [[cookcc::lex ("f/<<EOF>>")]]

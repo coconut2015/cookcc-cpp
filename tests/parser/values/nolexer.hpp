@@ -10,12 +10,12 @@
 
 namespace outer::inner
 {
-    class [[cookcc::option (base = NoLexerParser, output = "nolexer_parser.hpp",
-                            start = list)]] NoLexer
-        : public NoLexerParser<NoLexer>
+    class [[cookcc::option (base = NoLexerParser, output = "nolexer_parser.hpp", start = list)]]
+    NoLexer : public NoLexerParser<NoLexer>
     {
     public:
-        enum class [[cookcc::tokens]] Token { WORD };
+        enum class [[cookcc::tokens]]
+        Token { WORD };
 
         int yyLex ()
         {

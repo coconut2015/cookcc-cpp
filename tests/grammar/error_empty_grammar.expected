@@ -1,5 +1,5 @@
 exit 1
 --- stdout
 --- stderr
-error_empty_grammar.hpp:3:48: error: the grammar class 'Empty' has no [[cookcc::lex]] or [[cookcc::rule]] tags
+error_empty_grammar.hpp:4:1: error: the grammar class 'Empty' has no [[cookcc::lex]] or [[cookcc::rule]] tags
 1 error.

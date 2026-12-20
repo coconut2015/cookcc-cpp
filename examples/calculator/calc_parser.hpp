@@ -213,47 +213,47 @@ private:
     {
         switch (yycase)
         {
-            case 1: // number, line 20: [0-9]+
+            case 1: // number, line 21: [0-9]+
             {
                 yyValueRef ().template emplace<1> (self ().number ());
                 yytoken = 256; // NUMBER
                 return true;
             }
-            case 2: // skip, line 23: '+'
+            case 2: // skip, line 24: '+'
             {
                 self ().skip ();
                 yytoken = 257; // ADD
                 return true;
             }
-            case 3: // skip, line 24: '-'
+            case 3: // skip, line 25: '-'
             {
                 self ().skip ();
                 yytoken = 258; // SUB
                 return true;
             }
-            case 4: // skip, line 25: '*'
+            case 4: // skip, line 26: '*'
             {
                 self ().skip ();
                 yytoken = 259; // MUL
                 return true;
             }
-            case 5: // skip, line 26: '/'
+            case 5: // skip, line 27: '/'
             {
                 self ().skip ();
                 yytoken = 260; // DIV
                 return true;
             }
-            case 6: // skip, line 27: [ \t\r]+
+            case 6: // skip, line 28: [ \t\r]+
             {
                 self ().skip ();
                 return false;
             }
-            case 7: // character, line 30: .|\n
+            case 7: // character, line 31: .|\n
             {
                 yytoken = self ().character ();
                 return true;
             }
-            case 8: // eof, line 33: <<EOF>>
+            case 8: // eof, line 34: <<EOF>>
             {
                 self ().eof ();
                 yytoken = 0; // $
@@ -1235,34 +1235,34 @@ private:
         (void)yyresult;
         switch (yyrule)
         {
-            case 2: // nothing, line 36: program : line*
+            case 2: // nothing, line 37: program : line*
                 self ().nothing ();
                 return false;
-            case 5: // nothing, line 37: line : '\n'
+            case 5: // nothing, line 38: line : '\n'
                 self ().nothing ();
                 return false;
-            case 6: // nothing, line 38: line : error '\n'
+            case 6: // nothing, line 39: line : error '\n'
                 self ().nothing ();
                 return false;
-            case 7: // print, line 41: line : expr '\n'
+            case 7: // print, line 42: line : expr '\n'
                 self ().print (std::move (this->template yyArg<1> (1)));
                 return false;
-            case 8: // same, line 44: expr : NUMBER
+            case 8: // same, line 45: expr : NUMBER
                 yyValueRef ().template emplace<1> (self ().same (std::move (this->template yyArg<1> (1))));
                 return false;
-            case 9: // same, line 45: expr : '(' expr ')'
+            case 9: // same, line 46: expr : '(' expr ')'
                 yyValueRef ().template emplace<1> (self ().same (std::move (this->template yyArg<1> (2))));
                 return false;
-            case 10: // add, line 48: expr : expr ADD expr
+            case 10: // add, line 49: expr : expr ADD expr
                 yyValueRef ().template emplace<1> (self ().add (std::move (this->template yyArg<1> (1)), std::move (this->template yyArg<1> (3))));
                 return false;
-            case 11: // sub, line 51: expr : expr SUB expr
+            case 11: // sub, line 52: expr : expr SUB expr
                 yyValueRef ().template emplace<1> (self ().sub (std::move (this->template yyArg<1> (1)), std::move (this->template yyArg<1> (3))));
                 return false;
-            case 12: // mul, line 54: expr : expr MUL expr
+            case 12: // mul, line 55: expr : expr MUL expr
                 yyValueRef ().template emplace<1> (self ().mul (std::move (this->template yyArg<1> (1)), std::move (this->template yyArg<1> (3))));
                 return false;
-            case 13: // div, line 57: expr : expr DIV expr
+            case 13: // div, line 58: expr : expr DIV expr
                 yyValueRef ().template emplace<1> (self ().div (std::move (this->template yyArg<1> (1)), std::move (this->template yyArg<1> (3))));
                 return false;
             case 3: // @1 : 

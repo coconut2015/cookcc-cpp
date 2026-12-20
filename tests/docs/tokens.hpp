@@ -6,10 +6,11 @@
 #include <string_view>
 
 class [[cookcc::option (base = TokensLexer, output = "tokens_lexer.hpp")]]
-    Tokens : public TokensLexer<Tokens>
+Tokens : public TokensLexer<Tokens>
 {
 public:
-    enum class [[cookcc::tokens]] Token { NUMBER, NAME, ARROW };
+    enum class [[cookcc::tokens]]
+    Token { NUMBER, NAME, ARROW };
 
     // a token with a value
     [[cookcc::lex ("[0-9]+", token = NUMBER)]]

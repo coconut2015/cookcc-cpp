@@ -6,11 +6,12 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = Or1Parser, output = "or1_parser.hpp",
-                        start = program)]] Or1 : public Or1Parser<Or1>
+class [[cookcc::option (base = Or1Parser, output = "or1_parser.hpp", start = program)]]
+Or1 : public Or1Parser<Or1>
 {
 public:
-    enum class [[cookcc::tokens]] Token { A, B, C };
+    enum class [[cookcc::tokens]]
+    Token { A, B, C };
 
     [[cookcc::lex ("a", token = A)]]
     std::string a () { return "A"; }

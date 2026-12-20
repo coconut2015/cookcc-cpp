@@ -3,7 +3,8 @@
 class Arguments
 {
 public:
-    enum class [[cookcc::tokens]] Token
+    enum class [[cookcc::tokens]]
+    Token
     {
         A,
         B

@@ -6,11 +6,12 @@
 #include <iostream>
 #include <string>
 
-class [[cookcc::option (base = Concat2Parser, output = "concat2_parser.hpp",
-                        start = program)]] Concat2 : public Concat2Parser<Concat2>
+class [[cookcc::option (base = Concat2Parser, output = "concat2_parser.hpp", start = program)]]
+Concat2 : public Concat2Parser<Concat2>
 {
 public:
-    enum class [[cookcc::tokens]] Token { A, B };
+    enum class [[cookcc::tokens]]
+    Token { A, B };
 
     [[cookcc::lex ("a", token = A)]]
     std::string a () { return "A"; }
