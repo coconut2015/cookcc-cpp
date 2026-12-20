@@ -15,8 +15,9 @@ takes a buffer size for `setBufferSize ()`, and `mem` to read the input through
 `setInput (std::string_view)` ([driver_input.hpp](driver_input.hpp)). Ten grammars also run with
 buffers of 1, 3 and 7 chars and from memory (`lexer.<name>.buf1`, `.buf3`, `.buf7`, `.mem`).
 
-All grammars also run with `--long-tokens` (`lexer.<name>.long`), and those ten with a buffer of 7
-chars too (`lexer.<name>.long7`). It must not change the output.
+The option `long_tokens` is on by default, so all these tests use it. All grammars also run with
+`--no-long-tokens` (`lexer.<name>.plain`), and those ten with a buffer of 7 chars too
+(`lexer.<name>.plain7`). It must not change the output.
 
 `api/` is not from CookCC. It covers the errors of `yyLess ()`, `yyPopInput ()`,
 `yyPopLexerState ()` and `setBufferSize ()`, and `view` has

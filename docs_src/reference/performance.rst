@@ -156,9 +156,9 @@ spaces. MB/s for text in memory, with clang, and actions with code of their own:
 The option long_tokens
 ----------------------
 
-``long_tokens = true`` makes cookcc-cpp faster on long tokens, but can make it slower on
-short ones. It pays off for source code whose comments are tokens. :doc:`long-tokens` has
-the numbers, and helps you to decide.
+``long_tokens`` makes cookcc-cpp faster on long tokens, but can make it slower on
+short ones. It pays off for source code whose comments are tokens, and is on by default.
+:doc:`long-tokens` has the numbers, and helps you to decide.
 
 Size
 ----

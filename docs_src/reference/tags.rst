@@ -116,7 +116,7 @@ The arguments of ``[[cookcc::option (...)]]`` are always named:
      - ``false``
      - Keeps track of the beginning of a line even when no pattern uses ``^``.
    * - ``long_tokens``
-     - ``false``
+     - ``true``
      - Makes the lexer faster for comments, strings and names from about 8 characters,
        but shorter tokens can be slower. See :doc:`long-tokens`.
    * - ``yywrap``
