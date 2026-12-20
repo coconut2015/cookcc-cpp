@@ -594,15 +594,12 @@ namespace cookcc::codegen
             {
                 table[(std::size_t)(same[i]->value - first)] = tokens[i];
             }
-            // the table does not say which token is whose
+            // the table does not say which token is whose; they differ, so each rule names one
             for (std::size_t i = 0; i < same.size (); ++i)
             {
-                const model::TokenRef& token = lexOf (*same[i])->token;
-                if (!token.text.empty ())
-                {
-                    json& text = data["labels"][i]["text"];
-                    text = text.get<std::string> () + " -> " + commentText (token.text);
-                }
+                json& text = data["labels"][i]["text"];
+                text = text.get<std::string> () + " -> " +
+                       commentText (lexOf (*same[i])->token.text);
             }
             data["tokens"] = items (table, "                    ");
             data["firstCase"] = first;
