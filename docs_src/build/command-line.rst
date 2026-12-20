@@ -34,9 +34,9 @@ Options
      - ``full``, ``ecs`` or ``compressed``, instead of the option of the class.
    * - ``--parser-table <format>``
      - ``ecs`` or ``compressed``, instead of the option of the class.
-   * - ``--long-tokens``
-     - Make the lexer faster for long tokens, as the option ``long_tokens = true`` of
-       the class does.
+   * - ``--long-tokens``, ``--no-long-tokens``
+     - Make the lexer faster for long tokens, or not, instead of the option
+       ``long_tokens`` of the class. See :doc:`/reference/long-tokens`.
    * - ``--keep-grammar``
      - Never change the grammar file. A missing ``#include`` is then an error. For
        builds.

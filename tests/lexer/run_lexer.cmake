@@ -18,11 +18,12 @@
 #
 #   cmake -DTOOL=<cookcc-cpp> -DJAR=<jar> -DCXX=<compiler> [-DCXXFLAGS=<flags>] -DDIR=<dir>
 #         -DNAME=<name> -DCLASS=<class> -DINPUT=<input> -DTABLE=<table> -DWORK=<dir>
-#         [-DARGS=<buffer size> [mem]] [-DCONTAINS=<text>] [-DTOOLFLAGS=<flags>]
+#         [-DARGS=<buffer size> [mem]] [-DCONTAINS=<text>] [-DLACKS=<text>] [-DTOOLFLAGS=<flags>]
 #         -P run_lexer.cmake
 #
 # ARGS go to driver.cpp after the input: a buffer size, and "mem" to read from memory.
-# CONTAINS is text that the generated header must have. TOOLFLAGS go to cookcc-cpp.
+# CONTAINS is text that the generated header must have, and LACKS text that it must not have.
+# TOOLFLAGS go to cookcc-cpp.
 
 separate_arguments (tool_flags UNIX_COMMAND "${TOOLFLAGS}")
 file (REMOVE_RECURSE "${WORK}")
@@ -37,11 +38,17 @@ execute_process (
 if (NOT exit_code EQUAL 0)
     message (FATAL_ERROR "cookcc-cpp failed (${exit_code}):\n${out}${err}")
 endif ()
+file (READ "${WORK}/${NAME}_lexer.hpp" header)
 if (CONTAINS)
-    file (READ "${WORK}/${NAME}_lexer.hpp" header)
     string (FIND "${header}" "${CONTAINS}" found)
     if (found EQUAL -1)
         message (FATAL_ERROR "the generated header has no '${CONTAINS}'")
+    endif ()
+endif ()
+if (LACKS)
+    string (FIND "${header}" "${LACKS}" found)
+    if (NOT found EQUAL -1)
+        message (FATAL_ERROR "the generated header has '${LACKS}'")
     endif ()
 endif ()
 

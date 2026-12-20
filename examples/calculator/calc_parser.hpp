@@ -550,11 +550,13 @@ public:
             const int yystart = yystate;
             std::size_t bufferEnd = _yyBufferEnd;
             std::size_t lookahead = _yyMatchStart;
+            // where to look whether the token is a long one, for yySkipSame ()
+            std::size_t yylimit = std::min<std::size_t> (bufferEnd, lookahead + yy_shortToken);
 
             // the DFA lookup
             for (;;)
             {
-                if (lookahead < bufferEnd)
+                if (lookahead < yylimit)
                 {
                     unsigned char ch = static_cast<unsigned char> (_yyBuffer[lookahead]);
                     int toState = yyNext (yystate, ch);
@@ -572,12 +574,18 @@ public:
                         }
                     }
                 }
+                else if (lookahead < bufferEnd)
+                {
+                    lookahead = yySkipSame (yystate, lookahead, bufferEnd);
+                    yylimit = std::min<std::size_t> (bufferEnd, lookahead + yy_shortToken);
+                }
                 else
                 {
                     std::size_t lookPos = lookahead - _yyMatchStart;
                     bool refresh = yyRefreshBuffer ();
                     bufferEnd = _yyBufferEnd;
                     lookahead = _yyMatchStart + lookPos;
+                    yylimit = std::min<std::size_t> (bufferEnd, lookahead + yy_shortToken);
                     if (!refresh)
                     {
                         // <<EOF>>
@@ -781,6 +789,73 @@ private:
         _yyInputStack.push_back (std::move (saved));
         _yyMatchStart = 0;
         _yyBufferEnd = 0;
+    }
+
+    /** After how many chars yyLex () calls yySkipSame (), each time. */
+    static constexpr std::size_t yy_shortToken = 4;
+
+    /**
+     * Whether a char leads from a state back to the same one.
+     *
+     * @param   yystate
+     *          the state, not 0: no char leads to state 0, and yyNext () returns 0 for that.
+     * @param   ch
+     *          the char.
+     * @return  true if so. In line mode, a newline ends the token, so it never does.
+     */
+    static bool yyIsSame (int yystate, char ch)
+    {
+        if constexpr (yy_lineMode)
+        {
+            if (ch == '\n')
+            {
+                return false;
+            }
+        }
+        return yyNext (yystate, static_cast<unsigned char> (ch)) == yystate;
+    }
+
+    /**
+     * Skips the chars that lead from a state back to the same one, as most chars of comments,
+     * strings and long names do. The state does not change here, so the processor can look up a
+     * char before it is done with the one before it.
+     *
+     * @param   yystate
+     *          the state, after one char at least.
+     * @param   lookahead
+     *          the place in the buffer of the first char.
+     * @param   bufferEnd
+     *          the end of the chars in the buffer.
+     * @return  the place of the first char that leads elsewhere, or of the '\n' in line mode, or
+     *          bufferEnd.
+     */
+    std::size_t yySkipSame (int yystate, std::size_t lookahead, std::size_t bufferEnd) const
+    {
+        const char* const yychars = _yyBuffer.data ();
+        for (; bufferEnd - lookahead >= 4; lookahead += 4)
+        {
+            if (!yyIsSame (yystate, yychars[lookahead]))
+            {
+                return lookahead;
+            }
+            if (!yyIsSame (yystate, yychars[lookahead + 1]))
+            {
+                return lookahead + 1;
+            }
+            if (!yyIsSame (yystate, yychars[lookahead + 2]))
+            {
+                return lookahead + 2;
+            }
+            if (!yyIsSame (yystate, yychars[lookahead + 3]))
+            {
+                return lookahead + 3;
+            }
+        }
+        while (lookahead < bufferEnd && yyIsSame (yystate, yychars[lookahead]))
+        {
+            ++lookahead;
+        }
+        return lookahead;
     }
 
     /**
