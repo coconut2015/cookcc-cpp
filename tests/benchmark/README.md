@@ -137,8 +137,6 @@ generators/charts.py ../../docs_src/reference/performance/mac results/mac-distin
     results/mac-plain.json
 ```
 
-The page leaves out the charts of the cost for each token and byte on the Mac.
-
 ### Results, 2026-12-19
 
 MB/s on an Intel Core Ultra 9 275HX, `-O2` or `/O2`, the fastest of 7 runs of 2 passes, with clang and gcc

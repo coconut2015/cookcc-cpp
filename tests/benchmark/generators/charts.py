@@ -32,8 +32,6 @@ SHOWN = ['cookcc-cpp full', 'cookcc-cpp ecs', 'cookcc-cpp compressed', 'flex -Cf
          'flex -Cfe', 'flex -Cem', 'flex C++ -Cfe', 'flexc++', 'RE/flex', 'RE/flex --fast', 're2c']
 PAIRS = [('cookcc-cpp full', 'flex -Cf'), ('cookcc-cpp ecs', 'flex -Cfe'),
          ('cookcc-cpp compressed', 'flex -Cem')]
-COST = ['cookcc-cpp full', 'cookcc-cpp ecs', 'cookcc-cpp compressed', 'flex -Cf', 'flex -Cfe',
-        'flex -Cem', 'RE/flex --fast', 're2c']
 
 INK, SOFT, AXIS = '#191919', '#666666', '#c2c2c2'
 OURS, OTHERS, BEHIND = '#257de0', '#b4b4b4', '#ec4647'
@@ -51,18 +49,6 @@ def speed (compiler, lexer, text):
     times = next (x for x in compiler['lexers'] if x['lexer'] == lexer)['microseconds']
     runs = times.get ('memory, ' + text) or times['file, ' + text]
     return compiler['inputs'][text]['bytes'] / min (runs)
-
-
-def cost (compiler, lexer):
-    """The ns for a token and for a byte that explain the times of SQL with short and long tokens."""
-    (bytes1, tokens1), (bytes2, tokens2) = [
-        (compiler['inputs'][text]['bytes'], compiler['inputs'][text]['tokens'])
-        for text in ('short', 'long')]
-    time1 = bytes1 / speed (compiler, lexer, 'short') * 1000
-    time2 = bytes2 / speed (compiler, lexer, 'long') * 1000
-    ratio = bytes1 / bytes2
-    token = (time1 - time2 * ratio) / (tokens1 - tokens2 * ratio)
-    return token, (time1 - token * tokens1) / bytes1
 
 
 def text (x, y, words, color=INK, anchor='start', weight='normal'):
@@ -145,7 +131,7 @@ def main ():
         sys.exit ('the results with and without --distinct-actions have other compilers')
     # a lexer can be missing on some computers
     found = set.intersection (*({x['lexer'] for x in c['lexers']} for c in distinct + plain))
-    shown, compared = [[lexer for lexer in names if lexer in found] for names in (SHOWN, COST)]
+    shown = [lexer for lexer in SHOWN if lexer in found]
     pairs = [pair for pair in PAIRS if found.issuperset (pair)]
 
     def save (name, *args, **options):
@@ -169,13 +155,6 @@ def main ():
             [round (100 * (speed (results[n], a, label) / speed (results[n], b, label) - 1))
              for _, _, results, label, a, b in rows]) for n in range (len (distinct))],
           lambda v: '%+d%%' % v if v else '0%', diverging=True)
-
-    for index, name, title in ((0, 'token-cost', 'ns for each token'),
-                               (1, 'byte-cost', 'ns for each byte')):
-        order = sorted (compared, key=lambda lexer: cost (distinct[0], lexer)[index])
-        save (name, title, [(lexer, '') for lexer in order],
-              [(compiler_name (c) + ', ' + title, [cost (c, lexer)[index] for lexer in order])
-               for c in distinct], lambda v: '%.1f' % v)
 
 
 main ()

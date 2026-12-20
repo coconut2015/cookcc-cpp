@@ -10,9 +10,11 @@ In short, for clang, gcc and MSVC on an Intel computer (for a Mac, see `On a Mac
 - On ordinary text, where tokens are short, cookcc-cpp is between 3% slower and 17%
   faster than flex with the same kind of large table, and 8 to 29% faster with the
   small one.
-- On long tokens, such as comments and strings, it is 3 to 40% faster than flex.
+- On long tokens, such as comments and strings, it is 3 to 40% faster than flex, if each
+  action has code of its own.
 - cookcc-cpp is faster than RE/flex on ordinary text, with every table. On long tokens,
-  RE/flex ``--fast`` is faster with clang and gcc, but not with MSVC.
+  RE/flex ``--fast`` is faster with clang and gcc. With MSVC, cookcc-cpp is faster with
+  the large tables, but not with the small one.
 - flexc++ is much slower than all others.
 - re2c is by far the fastest on long tokens. On ordinary text it is the fastest with
   clang and MSVC, but not with gcc. It writes code instead of tables, as RE/flex
@@ -122,31 +124,14 @@ library that it uses:
      - 133
      - 150
 
-Where the time goes
--------------------
+Sharing a function
+------------------
 
-The inputs differ in the number of tokens, so they show what a token costs, and what
-each of its bytes adds. These are estimates from SQL with short and with long tokens,
-for actions with code of their own, on the Intel computer. They assume that a byte
-costs the same in both, which is not quite true, so compare only the large differences.
-Less is better.
-
-.. raw:: html
-   :file: performance/token-cost.svg
-
-.. raw:: html
-   :file: performance/byte-cost.svg
-
-- **Each byte:** this is where cookcc-cpp is ahead. ``ecs`` is faster than the same
-  kind of table in flex. re2c turns the rules into code, and needs no table.
-- **Each token:** this costs cookcc-cpp about 1 ns more than flex with the large tables,
-  and most tokens of ordinary text are short.
-- **Choosing the action** is a part of that. Rules that call the same function share
-  their code, with a table of their tokens, so a lexer with one function for all
-  keywords is faster on ordinary text than one with a function for each: by 3 to 11%
-  with the large tables, and by 2 to 5% with ``compressed``.
-  clang and gcc turn the ``switch`` of flex into a table lookup too, if its actions only
-  return a token, but MSVC does not.
+Rules that call the same function share their code, with a table of their tokens. So a
+lexer with one function for all rules is faster than one with a function for each: on
+ordinary text, on the Intel computer, by 3 to 11% with the large tables, and by 2 to 5%
+with ``compressed``. clang and gcc turn the ``switch`` of flex into a table lookup too, if
+its actions only return a token, but MSVC does not.
 
 On a Mac
 --------
@@ -175,8 +160,8 @@ Long tokens:
    :file: performance/mac/long.svg
 
 On ordinary text, cookcc-cpp is 3 to 21% faster than flex with the same kind of table,
-and on long tokens 9 to 44%. ``ecs`` is its fastest table on long tokens. re2c is the
-fastest on all texts.
+and on long tokens 9 to 44%, if each action has code of its own. ``ecs`` is its fastest
+table on long tokens. re2c is the fastest on all texts.
 
 Choosing a table
 ----------------
