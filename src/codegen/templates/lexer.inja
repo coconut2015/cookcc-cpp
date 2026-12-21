@@ -48,52 +48,52 @@ private:
     /**
      * What a state of the DFA accepts.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state.
      * @return  the case in yyLex (), or 0 if the state does not accept.
      */
-    static int yyAccept (int yystate)
+    static int yyAccept (int yyState)
     {
 ## if lexer.table == "compressed"
-        return static_cast<int> (yy_accept[yystate]);
+        return static_cast<int> (yy_accept[yyState]);
 ## else
-        return static_cast<int> (yy_next[yystate]);
+        return static_cast<int> (yy_next[yyState]);
 ## endif
     }
 
     /**
      * The state of the DFA after a symbol. The table format is {{ lexer.table }}.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state before it.
-     * @param   yysymbol
+     * @param   yySymbol
      *          a char, or yy_eof.
      * @return  the next state, or 0 if there is none.
      */
-    static int yyNext (int yystate, int yysymbol)
+    static int yyNext (int yyState, int yySymbol)
     {
 ## if lexer.table == "full"
-        return static_cast<int> (yy_next[yystate + 1 + yysymbol]);
+        return static_cast<int> (yy_next[yyState + 1 + yySymbol]);
 ## else if lexer.table == "ecs"
-        return static_cast<int> (yy_next[yystate + yy_ecs[yysymbol]]);
+        return static_cast<int> (yy_next[yyState + yy_ecs[yySymbol]]);
 ## else
-        int yyc = yy_ecs[yysymbol];
+        int yyC = yy_ecs[yySymbol];
 ##   if lexer.hasDefault
-        while (yy_check[yyc + yy_base[yystate]] != yystate)
+        while (yy_check[yyC + yy_base[yyState]] != yyState)
         {
-            yystate = yy_default[yystate];
-            if (yystate >= yy_states)
+            yyState = yy_default[yyState];
+            if (yyState >= yy_states)
             {
 ##     if lexer.hasMeta
-                yyc = yy_meta[yyc];
+                yyC = yy_meta[yyC];
 ##     else
-                yyc = 0;
+                yyC = 0;
 ##     endif
             }
         }
-        return yy_next[yyc + yy_base[yystate]];
+        return yy_next[yyC + yy_base[yyState]];
 ##   else
-        return yy_check[yyc + yy_base[yystate]] == yystate ? yy_next[yyc + yy_base[yystate]] : 0;
+        return yy_check[yyC + yy_base[yyState]] == yyState ? yy_next[yyC + yy_base[yyState]] : 0;
 ##   endif
 ## endif
     }

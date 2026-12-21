@@ -41,17 +41,17 @@ private:
     /**
      * The [[cookcc::token_name]] of a token.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the number of the token.
      * @return  the name, or null if it has none.
      */
-    static const char* yyReadableName (int yytoken)
+    static const char* yyReadableName (int yyToken)
     {
 ## if length (parser.readableNames) == 0
-        (void)yytoken;
+        (void)yyToken;
         return nullptr;
 ## else
-        switch (yytoken)
+        switch (yyToken)
         {
 ##   for token in parser.readableNames
             case {{ token.value }}:
@@ -66,63 +66,63 @@ private:
     /**
      * What the parser does on a token. The table format is {{ parser.table }}.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state of the parser.
-     * @param   yycolumn
+     * @param   yyColumnIndex
      *          the column of the token.
      * @return  > 0 a state to shift to,
      *          < 0 minus a rule to reduce, or
      *          0   for an error.
      */
-    static int yyParserAction (int yystate, int yycolumn)
+    static int yyParserAction (int yyState, int yyColumnIndex)
     {
 ## if parser.table == "ecs"
-        return yy_parser_next[yystate * yy_parser_nextColumns + yycolumn];
+        return yy_parser_next[yyState * yy_parser_nextColumns + yyColumnIndex];
 ## else if parser.hasDefault
-        while (yy_parser_check[yycolumn + yy_parser_base[yystate]] != yystate)
+        while (yy_parser_check[yyColumnIndex + yy_parser_base[yyState]] != yyState)
         {
-            yystate = yy_parser_default[yystate];
-            if (yystate >= yy_parserStates)
+            yyState = yy_parser_default[yyState];
+            if (yyState >= yy_parserStates)
             {
 ##   if parser.hasMeta
-                yycolumn = yy_parser_meta[yycolumn];
+                yyColumnIndex = yy_parser_meta[yyColumnIndex];
 ##   else
-                yycolumn = 0;
+                yyColumnIndex = 0;
 ##   endif
             }
         }
-        return yy_parser_next[yycolumn + yy_parser_base[yystate]];
+        return yy_parser_next[yyColumnIndex + yy_parser_base[yyState]];
 ## else
-        int yyi = yycolumn + yy_parser_base[yystate];
-        return yy_parser_check[yyi] == yystate ? yy_parser_next[yyi] : 0;
+        int yyI = yyColumnIndex + yy_parser_base[yyState];
+        return yy_parser_check[yyI] == yyState ? yy_parser_next[yyI] : 0;
 ## endif
     }
 
     /**
      * The state after a nonterminal.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state before it.
-     * @param   yyrule
+     * @param   yyRule
      *          the rule that made the nonterminal.
      * @return  the next state.
      */
-    static int yyParserGoto (int yystate, int yyrule)
+    static int yyParserGoto (int yyState, int yyRule)
     {
 ## if parser.table == "ecs"
-        return yy_parser_next[yystate * yy_parser_nextColumns + yy_parser_lhs[yyrule]];
+        return yy_parser_next[yyState * yy_parser_nextColumns + yy_parser_lhs[yyRule]];
 ## else
-        int yycolumn = yy_parser_lhs[yyrule] - {{ parser.usedTerminals }};
-        yystate += {{ parser.baseAdd }};
+        int yyColumnIndex = yy_parser_lhs[yyRule] - {{ parser.usedTerminals }};
+        yyState += {{ parser.baseAdd }};
 ##   if parser.hasGotoDefault
-        while (yy_parser_check[yycolumn + yy_parser_base[yystate]] != yystate)
+        while (yy_parser_check[yyColumnIndex + yy_parser_base[yyState]] != yyState)
         {
-            yystate = yy_parser_gotodefault[yystate - {{ parser.baseAdd }}];
+            yyState = yy_parser_gotodefault[yyState - {{ parser.baseAdd }}];
         }
-        return yy_parser_next[yycolumn + yy_parser_base[yystate]];
+        return yy_parser_next[yyColumnIndex + yy_parser_base[yyState]];
 ##   else
-        int yyi = yycolumn + yy_parser_base[yystate];
-        return yy_parser_check[yyi] == yystate ? yy_parser_next[yyi] : 0;
+        int yyI = yyColumnIndex + yy_parser_base[yyState];
+        return yy_parser_check[yyI] == yyState ? yy_parser_next[yyI] : 0;
 ##   endif
 ## endif
     }
@@ -130,23 +130,23 @@ private:
     /**
      * Runs the action of a rule.
      *
-     * @param   yyrule
+     * @param   yyRule
      *          the rule.
-     * @param   yyresult
+     * @param   yyResult
      *          set to the result of yyParse (), if the action ends the parse.
      * @return  true if it does.
      * @throws  std::logic_error
      *          if there is no such rule, which is a bug in cookcc-cpp.
      */
-    bool yyReduce (int yyrule, int& yyresult)
+    bool yyReduce (int yyRule, int& yyResult)
     {
-        (void)yyresult;
-        switch (yyrule)
+        (void)yyResult;
+        switch (yyRule)
         {
 ## for rule in parser.rules
             case {{ rule.value }}: // {{ rule.text }}
 ##   if rule.action == "endParse"
-                yyresult = {{ rule.call }};
+                yyResult = {{ rule.call }};
                 return true;
 ##   else
 ##     if rule.action == "call"

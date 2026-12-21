@@ -19,46 +19,46 @@ public:
         {
             _yyStateStack.emplace_back (0, 0);
         }
-        std::vector<YYCaptured> yycaptured;
+        std::vector<YYCaptured> yyCaptured;
         for (;;)
         {
             if (_yyLookaheadStack.empty ())
             {
                 yyValueRef ().template emplace<0> ();
-                int yytoken = self ().yyLex ();
-                int yycolumn = yyColumn (yytoken);
+                int yyToken = self ().yyLex ();
+                int yyColumnIndex = yyColumn (yyToken);
                 if constexpr (yy_ignore)
                 {
-                    if (yycolumn == 3)
+                    if (yyColumnIndex == 3)
                     {
                         continue;
                     }
                 }
                 if constexpr (yy_capture)
                 {
-                    if (yycolumn == 4)
+                    if (yyColumnIndex == 4)
                     {
-                        yycaptured.push_back (YYCaptured{yytoken, std::move (yyValueRef ())});
+                        yyCaptured.push_back (YYCaptured{yyToken, std::move (yyValueRef ())});
                         continue;
                     }
                 }
-                _yyLookaheadStack.emplace_back (yytoken, 0, std::move (yyValueRef ()));
+                _yyLookaheadStack.emplace_back (yyToken, 0, std::move (yyValueRef ()));
                 _yyLookaheadStack.back ().serial = ++_yySerial;
-                _yyLookaheadStack.back ().captured = std::move (yycaptured);
-                yycaptured.clear ();
+                _yyLookaheadStack.back ().captured = std::move (yyCaptured);
+                yyCaptured.clear ();
             }
-            int yycolumn = yyColumn (_yyLookaheadStack.back ().token);
-            int yystate = yyParserAction (_yyStateStack.back ().state, yycolumn);
+            int yyColumnIndex = yyColumn (_yyLookaheadStack.back ().token);
+            int yyState = yyParserAction (_yyStateStack.back ().state, yyColumnIndex);
 
-            if (yystate > 0)
+            if (yyState > 0)
             {
                 // shift
-                _yyLookaheadStack.back ().state = yystate;
+                _yyLookaheadStack.back ().state = yyState;
                 _yyStateStack.push_back (std::move (_yyLookaheadStack.back ()));
                 _yyLookaheadStack.pop_back ();
                 continue;
             }
-            if (yystate == 0)
+            if (yyState == 0)
             {
                 if constexpr (!yy_recovery)
                 {
@@ -77,7 +77,7 @@ public:
                         _yyLookaheadStack.back ().serial = ++_yySerial;
                         _yyInError = true;
                     }
-                    else if (yycolumn == 1)
+                    else if (yyColumnIndex == 1)
                     {
                         // look for a state that takes the error token
                         if (_yyStateStack.size () <= 1)
@@ -89,7 +89,7 @@ public:
                     else
                     {
                         // skip the lookahead, unless it is the end of the input
-                        if (yycolumn == 0)
+                        if (yyColumnIndex == 0)
                         {
                             return 1;
                         }
@@ -101,61 +101,61 @@ public:
 
             // reduce
             _yyInError = false;
-            int yyrule = -yystate;
-            _yyArgStart = _yyStateStack.size () - yy_parser_rules[yyrule] - 1;
-            if (yyrule == 1)
+            int yyRule = -yyState;
+            _yyArgStart = _yyStateStack.size () - yy_parser_rules[yyRule] - 1;
+            if (yyRule == 1)
             {
                 return 0;
             }
-            yystate = yyParserGoto (_yyStateStack[_yyArgStart].state, yyrule);
+            yyState = yyParserGoto (_yyStateStack[_yyArgStart].state, yyRule);
             yyValueRef ().template emplace<0> ();
-            int yyresult = 0;
-            if (yyReduce (yyrule, yyresult))
+            int yyResult = 0;
+            if (yyReduce (yyRule, yyResult))
             {
-                return yyresult;
+                return yyResult;
             }
             while (_yyStateStack.size () > _yyArgStart + 1)
             {
                 _yyStateStack.pop_back ();
             }
-            _yyStateStack.emplace_back (-yyrule, yystate, std::move (yyValueRef ()));
+            _yyStateStack.emplace_back (-yyRule, yyState, std::move (yyValueRef ()));
         }
     }
 
     /**
      * The tokens of the capture list that came before a symbol of the rule, for the actions.
      *
-     * @param   yyarg
+     * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1. It must be a token.
      * @return  the tokens, in the order of the input.
      */
-    const std::vector<YYCaptured>& getCapturedTerminals (int yyarg) const
+    const std::vector<YYCaptured>& getCapturedTerminals (int yyArgIndex) const
     {
-        return _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyarg)].captured;
+        return _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyArgIndex)].captured;
     }
 
     /**
      * The name of a token or a nonterminal as the grammar writes it.
      *
-     * @param   yysymbol
+     * @param   yySymbol
      *          the number of the symbol.
      * @return  its name, such as NUMBER or '+'.
      */
-    static std::string getSymbolName (int yysymbol)
+    static std::string getSymbolName (int yySymbol)
     {
-        if (yysymbol == 0)
+        if (yySymbol == 0)
         {
             return "$";
         }
-        if (yysymbol == 1)
+        if (yySymbol == 1)
         {
             return "error";
         }
-        if (yysymbol >= 256 && yysymbol < 256 + static_cast<int> (std::size (yy_symbolNames)))
+        if (yySymbol >= 256 && yySymbol < 256 + static_cast<int> (std::size (yy_symbolNames)))
         {
-            return yy_symbolNames[yysymbol - 256];
+            return yy_symbolNames[yySymbol - 256];
         }
-        switch (yysymbol)
+        switch (yySymbol)
         {
             case '\n':
                 return "'\\n'";
@@ -168,95 +168,95 @@ public:
             default:
                 break;
         }
-        if (yysymbol < 0 || yysymbol > 255)
+        if (yySymbol < 0 || yySymbol > 255)
         {
-            return "Unknown symbol: " + std::to_string (yysymbol);
+            return "Unknown symbol: " + std::to_string (yySymbol);
         }
-        if (yysymbol < 32 || yysymbol >= 127)
+        if (yySymbol < 32 || yySymbol >= 127)
         {
-            char yyhex[8];
-            std::snprintf (yyhex, sizeof (yyhex), "'\\x%x'", static_cast<unsigned> (yysymbol));
-            return yyhex;
+            char yyHex[8];
+            std::snprintf (yyHex, sizeof (yyHex), "'\\x%x'", static_cast<unsigned> (yySymbol));
+            return yyHex;
         }
-        return std::string ("'") + static_cast<char> (yysymbol) + "'";
+        return std::string ("'") + static_cast<char> (yySymbol) + "'";
     }
 
     /**
      * The name of a token for error messages. Define this function in the grammar class to show
      * other names.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the number of the token.
      * @return  its [[cookcc::token_name]] if it has one, or getSymbolName ().
      */
-    std::string yyGetTokenName (int yytoken)
+    std::string yyGetTokenName (int yyToken)
     {
-        if (yytoken == 0)
+        if (yyToken == 0)
         {
             return "end of input";
         }
-        const char* yyname = yyReadableName (yytoken);
-        return yyname ? std::string (yyname) : getSymbolName (yytoken);
+        const char* yyName = yyReadableName (yyToken);
+        return yyName ? std::string (yyName) : getSymbolName (yyToken);
     }
 
     /**
      * Called on a syntax error. This one prints yyGetErrorMessage () to stderr. Define this
      * function in the grammar class to report errors in another way, or to throw an exception.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the token that caused the error.
      * @return  true    to end the parse, or
      *          false   to recover with the rules that have the error token.
      */
-    bool yyParseError (int yytoken)
+    bool yyParseError (int yyToken)
     {
         // after a rule such as "stmt : error", the same token can be an error again
         if (_yyErrorSerial != yyPeekLookahead ().serial)
         {
             _yyErrorSerial = yyPeekLookahead ().serial;
-            std::fprintf (stderr, "%s\n", self ().yyGetErrorMessage (yytoken).c_str ());
+            std::fprintf (stderr, "%s\n", self ().yyGetErrorMessage (yyToken).c_str ());
         }
-        return isUnhandledTerminal (yytoken);
+        return isUnhandledTerminal (yyToken);
     }
 
     /**
      * A message for a syntax error, such as "syntax error: unexpected ')', expecting NUMBER or
      * '('". For yyParseError ().
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the token that caused the error.
      * @return  the message. It leaves out the expected tokens if there are more than five.
      */
-    std::string yyGetErrorMessage (int yytoken)
+    std::string yyGetErrorMessage (int yyToken)
     {
-        std::string yymessage = "syntax error: unexpected ";
-        yymessage += yytoken < 0 || yytoken > yy_maxTerminal ? "token " + std::to_string (yytoken)
-                                                             : self ().yyGetTokenName (yytoken);
-        std::vector<int> yytokens = yyGetExpectedTokens ();
+        std::string yyMessage = "syntax error: unexpected ";
+        yyMessage += yyToken < 0 || yyToken > yy_maxTerminal ? "token " + std::to_string (yyToken)
+                                                             : self ().yyGetTokenName (yyToken);
+        std::vector<int> yyTokens = yyGetExpectedTokens ();
         // the end of the input goes last
-        if (!yytokens.empty () && yytokens[0] == 0)
+        if (!yyTokens.empty () && yyTokens[0] == 0)
         {
-            std::rotate (yytokens.begin (), yytokens.begin () + 1, yytokens.end ());
+            std::rotate (yyTokens.begin (), yyTokens.begin () + 1, yyTokens.end ());
         }
         // a name that several tokens share is listed once
-        std::vector<std::string> yynames;
-        for (int yyt : yytokens)
+        std::vector<std::string> yyNames;
+        for (int yyT : yyTokens)
         {
-            std::string yyname = self ().yyGetTokenName (yyt);
-            if (std::find (yynames.begin (), yynames.end (), yyname) == yynames.end ())
+            std::string yyName = self ().yyGetTokenName (yyT);
+            if (std::find (yyNames.begin (), yyNames.end (), yyName) == yyNames.end ())
             {
-                yynames.push_back (std::move (yyname));
+                yyNames.push_back (std::move (yyName));
             }
         }
-        if (yynames.size () <= 5)
+        if (yyNames.size () <= 5)
         {
-            for (std::size_t yyi = 0; yyi < yynames.size (); ++yyi)
+            for (std::size_t yyI = 0; yyI < yyNames.size (); ++yyI)
             {
-                yymessage += yyi == 0 ? ", expecting " : yyi == yynames.size () - 1 ? " or " : ", ";
-                yymessage += yynames[yyi];
+                yyMessage += yyI == 0 ? ", expecting " : yyI == yyNames.size () - 1 ? " or " : ", ";
+                yyMessage += yyNames[yyI];
             }
         }
-        return yymessage;
+        return yyMessage;
     }
 
     /**
@@ -266,36 +266,36 @@ public:
      */
     std::vector<int> yyGetExpectedTokens () const
     {
-        std::vector<int> yytokens;
+        std::vector<int> yyTokens;
         if (_yyStateStack.empty ())
         {
-            return yytokens;
+            return yyTokens;
         }
-        for (int yyi = 0; yyi <= yy_maxTerminal; ++yyi)
+        for (int yyI = 0; yyI <= yy_maxTerminal; ++yyI)
         {
-            int yycolumn = yy_parser_ecs[yyi];
+            int yyColumnIndex = yy_parser_ecs[yyI];
             // not the error token, nor tokens that no rule uses
-            if (yycolumn == 1 || yycolumn == 2 || (yy_ignore && yycolumn == 3) ||
-                (yy_capture && yycolumn == 4))
+            if (yyColumnIndex == 1 || yyColumnIndex == 2 || (yy_ignore && yyColumnIndex == 3) ||
+                (yy_capture && yyColumnIndex == 4))
             {
                 continue;
             }
-            if (yyIsExpected (yycolumn))
+            if (yyIsExpected (yyColumnIndex))
             {
-                yytokens.push_back (yyi);
+                yyTokens.push_back (yyI);
             }
         }
-        return yytokens;
+        return yyTokens;
     }
 
     /**
      * Whether no rule uses a token.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the number of the token.
      * @return  true if none does.
      */
-    static bool isUnhandledTerminal (int yytoken) { return yyColumn (yytoken) == 2; }
+    static bool isUnhandledTerminal (int yyToken) { return yyColumn (yyToken) == 2; }
 
     /**
      * The next token. For the actions of rules with the error token.
@@ -335,45 +335,45 @@ private:
     /**
      * The column of a token in the parser tables.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the number of the token.
      * @return  the column; 2 for a token that no rule uses.
      */
-    static int yyColumn (int yytoken)
+    static int yyColumn (int yyToken)
     {
-        return yytoken >= 0 && yytoken <= yy_maxTerminal ? yy_parser_ecs[yytoken] : 2;
+        return yyToken >= 0 && yyToken <= yy_maxTerminal ? yy_parser_ecs[yyToken] : 2;
     }
 
     /**
      * Whether the parser can shift a token, or accept. It goes through the reductions on a copy of
      * the states.
      *
-     * @param   yycolumn
+     * @param   yyColumnIndex
      *          the column of the token.
      * @return  true if it can.
      */
-    bool yyIsExpected (int yycolumn) const
+    bool yyIsExpected (int yyColumnIndex) const
     {
-        std::vector<int> yystates;
-        for (const YYSymbol& yysymbol : _yyStateStack)
+        std::vector<int> yyStates;
+        for (const YYSymbol& yySymbol : _yyStateStack)
         {
-            yystates.push_back (yysymbol.state);
+            yyStates.push_back (yySymbol.state);
         }
         // the limit is for ambiguous grammars that can reduce forever
-        for (std::size_t yysteps = yystates.size () + 10000; yysteps > 0; --yysteps)
+        for (std::size_t yySteps = yyStates.size () + 10000; yySteps > 0; --yySteps)
         {
-            int yystate = yyParserAction (yystates.back (), yycolumn);
-            if (yystate >= 0)
+            int yyState = yyParserAction (yyStates.back (), yyColumnIndex);
+            if (yyState >= 0)
             {
-                return yystate > 0;
+                return yyState > 0;
             }
-            int yyrule = -yystate;
-            if (yyrule == 1)
+            int yyRule = -yyState;
+            if (yyRule == 1)
             {
-                return yycolumn == 0;
+                return yyColumnIndex == 0;
             }
-            yystates.resize (yystates.size () - yy_parser_rules[yyrule]);
-            yystates.push_back (yyParserGoto (yystates.back (), yyrule));
+            yyStates.resize (yyStates.size () - yy_parser_rules[yyRule]);
+            yyStates.push_back (yyParserGoto (yyStates.back (), yyRule));
         }
         return false;
     }
@@ -381,13 +381,13 @@ private:
     /**
      * The value of a symbol of the rule, for its action.
      *
-     * @param   yyarg
+     * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1.
      * @return  the value.
      */
-    YYValue& yyArgValue (int yyarg)
+    YYValue& yyArgValue (int yyArgIndex)
     {
-        return _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyarg)].value;
+        return _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyArgIndex)].value;
     }
 
     /**
@@ -395,25 +395,25 @@ private:
      *
      * @tparam  I
      *          the alternative of YYValue that has the type.
-     * @param   yyarg
+     * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1.
      * @return  the value.
      * @throws  std::logic_error
      *          if the value has another type.
      */
     template <std::size_t I>
-    auto& yyArg (int yyarg)
+    auto& yyArg (int yyArgIndex)
     {
-        auto* yyvalue = std::get_if<I> (&yyArgValue (yyarg));
-        if (!yyvalue)
+        auto* yyValuePtr = std::get_if<I> (&yyArgValue (yyArgIndex));
+        if (!yyValuePtr)
         {
             throw std::logic_error (
                 "the value of " +
                 getSymbolName (
-                    _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyarg)].token) +
+                    _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyArgIndex)].token) +
                 " does not have the type that its lex action gives it");
         }
-        return *yyvalue;
+        return *yyValuePtr;
     }
 
     /**
@@ -425,20 +425,20 @@ private:
      *          the alternative of YYValue that is a group.
      * @tparam  L
      *          the alternative of YYValue that is a list.
-     * @param   yyarg
+     * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1.
      * @return  the node.
      * @throws  std::logic_error
      *          if the value has another type.
      */
     template <class Node, std::size_t N, std::size_t L>
-    Node& yyNodeArg (int yyarg)
+    Node& yyNodeArg (int yyArgIndex)
     {
-        if (auto* yylist = std::get_if<L> (&yyArgValue (yyarg)))
+        if (auto* yyList = std::get_if<L> (&yyArgValue (yyArgIndex)))
         {
-            return *yylist;
+            return *yyList;
         }
-        return yyArg<N> (yyarg);
+        return yyArg<N> (yyArgIndex);
     }
 
     /**
@@ -448,24 +448,24 @@ private:
      *          the type of the node.
      * @tparam  I
      *          the alternative of YYValue that has the type.
-     * @param   yysymbol
+     * @param   yySymbol
      *          the number of the node's symbol.
-     * @param   yyname
+     * @param   yyName
      *          the name of that symbol. It is not copied.
-     * @param   yyrule
+     * @param   yyRule
      *          the number of the rule.
-     * @param   yycount
+     * @param   yyCount
      *          the number of symbols.
      */
     template <class Node, std::size_t I>
-    void yyMakeNode (int yysymbol, const char* yyname, int yyrule, int yycount)
+    void yyMakeNode (int yySymbol, const char* yyName, int yyRule, int yyCount)
     {
-        Node yynode (yysymbol, yyname, yyrule);
-        for (int yyi = 1; yyi <= yycount; ++yyi)
+        Node yyNode (yySymbol, yyName, yyRule);
+        for (int yyI = 1; yyI <= yyCount; ++yyI)
         {
-            yynode.add (std::move (yyArgValue (yyi)));
+            yyNode.add (std::move (yyArgValue (yyI)));
         }
-        yyValueRef ().template emplace<I> (std::move (yynode));
+        yyValueRef ().template emplace<I> (std::move (yyNode));
     }
 
     /**
@@ -475,20 +475,20 @@ private:
      *          the type of the node.
      * @tparam  I
      *          the alternative of YYValue that has the type.
-     * @param   yycount
+     * @param   yyCount
      *          the number of symbols, with the first one.
      * @throws  std::logic_error
      *          if the first value has another type.
      */
     template <class Node, std::size_t I>
-    void yyAppendNode (int yycount)
+    void yyAppendNode (int yyCount)
     {
-        Node yynode (std::move (yyArg<I> (1)));
-        for (int yyi = 2; yyi <= yycount; ++yyi)
+        Node yyNode (std::move (yyArg<I> (1)));
+        for (int yyI = 2; yyI <= yyCount; ++yyI)
         {
-            yynode.add (std::move (yyArgValue (yyi)));
+            yyNode.add (std::move (yyArgValue (yyI)));
         }
-        yyValueRef ().template emplace<I> (std::move (yynode));
+        yyValueRef ().template emplace<I> (std::move (yyNode));
     }
 
     /** Makes the parser start over. */

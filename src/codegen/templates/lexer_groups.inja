@@ -3,21 +3,21 @@ public:
     /**
      * The text of a named group of the current token.
      *
-     * @param   yyname
+     * @param   yyName
      *          the name of the group.
      * @return  the text. It points into the lexer's buffer and stays valid until the next call to
      *          yyLex ().
      * @throws  std::invalid_argument
      *          if the pattern that matched has no such group.
      */
-    std::string_view yyText (std::string_view yyname) const
+    std::string_view yyText (std::string_view yyName) const
     {
         switch (_yyGroupCase)
         {
 ## for c in lexer.groupCases
             case {{ c.value }}:
 ##   for group in c.groups
-                if (yyname == {{ group.name }})
+                if (yyName == {{ group.name }})
                 {
                     return yyGroupText ({{ group.start }},
                                         {{ group.end }});
@@ -29,7 +29,7 @@ public:
                 break;
         }
         throw std::invalid_argument ("The matched pattern has no group named " +
-                                     std::string (yyname) + ".");
+                                     std::string (yyName) + ".");
     }
 
 private:

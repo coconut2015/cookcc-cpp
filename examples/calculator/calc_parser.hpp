@@ -110,31 +110,31 @@ public:
      *
      * @tparam  Token
      *          the type of Calc::Token.
-     * @param   yytoken
+     * @param   yyToken
      *          the token.
      * @return  its number, or -1 if it is not one of the enumerators.
      */
     template <class Token>
-    static constexpr int yyTokenValue (Token yytoken)
+    static constexpr int yyTokenValue (Token yyToken)
     {
         static_assert (std::is_same_v<Token, typename Derived::Token>, "a token of Calc::Token");
-        if (yytoken == Derived::Token::NUMBER)
+        if (yyToken == Derived::Token::NUMBER)
         {
             return 256;
         }
-        if (yytoken == Derived::Token::ADD)
+        if (yyToken == Derived::Token::ADD)
         {
             return 257;
         }
-        if (yytoken == Derived::Token::SUB)
+        if (yyToken == Derived::Token::SUB)
         {
             return 258;
         }
-        if (yytoken == Derived::Token::MUL)
+        if (yyToken == Derived::Token::MUL)
         {
             return 259;
         }
-        if (yytoken == Derived::Token::DIV)
+        if (yyToken == Derived::Token::DIV)
         {
             return 260;
         }
@@ -178,36 +178,36 @@ private:
     /**
      * What a state of the DFA accepts.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state.
      * @return  the case in yyLex (), or 0 if the state does not accept.
      */
-    static int yyAccept (int yystate)
+    static int yyAccept (int yyState)
     {
-        return static_cast<int> (yy_accept[yystate]);
+        return static_cast<int> (yy_accept[yyState]);
     }
 
     /**
      * The state of the DFA after a symbol. The table format is compressed.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state before it.
-     * @param   yysymbol
+     * @param   yySymbol
      *          a char, or yy_eof.
      * @return  the next state, or 0 if there is none.
      */
-    static int yyNext (int yystate, int yysymbol)
+    static int yyNext (int yyState, int yySymbol)
     {
-        int yyc = yy_ecs[yysymbol];
-        while (yy_check[yyc + yy_base[yystate]] != yystate)
+        int yyC = yy_ecs[yySymbol];
+        while (yy_check[yyC + yy_base[yyState]] != yyState)
         {
-            yystate = yy_default[yystate];
-            if (yystate >= yy_states)
+            yyState = yy_default[yyState];
+            if (yyState >= yy_states)
             {
-                yyc = 0;
+                yyC = 0;
             }
         }
-        return yy_next[yyc + yy_base[yystate]];
+        return yy_next[yyC + yy_base[yyState]];
     }
 
     /**
@@ -279,14 +279,14 @@ public:
     /**
      * Reads from text in memory, from now on.
      *
-     * @param   yytext
+     * @param   yyInputText
      *          the text. It is not copied, and must stay alive while the lexer reads it.
      */
-    void setInput (std::string_view yytext)
+    void setInput (std::string_view yyInputText)
     {
         _yyInput = YYInput{};
-        _yyInput.data = yytext.data ();
-        _yyInput.size = yytext.size ();
+        _yyInput.data = yyInputText.data ();
+        _yyInput.size = yyInputText.size ();
     }
 
     /**
@@ -306,13 +306,13 @@ public:
      * Reads from text in memory until it ends, then goes back to the current input where it
      * stopped. Call yyPopInput () in an end-of-file action or in yyWrap () to go back.
      *
-     * @param   yytext
+     * @param   yyInputText
      *          the text. It is not copied, and must stay alive while the lexer reads it.
      */
-    void yyPushInput (std::string_view yytext)
+    void yyPushInput (std::string_view yyInputText)
     {
         yyPushCurrentInput ();
-        setInput (yytext);
+        setInput (yyInputText);
     }
 
     /**
@@ -331,29 +331,29 @@ public:
         {
             throw std::logic_error ("yyPopInput () without yyPushInput ()");
         }
-        YYSavedInput yysaved = std::move (_yyInputStack.back ());
+        YYSavedInput yySaved = std::move (_yyInputStack.back ());
         _yyInputStack.pop_back ();
-        _yyInput = yysaved.input;
+        _yyInput = yySaved.input;
 
         // the characters not yet matched go first, then those left over from the saved input
-        std::size_t yycurLen = _yyBufferEnd - _yyMatchStart;
-        std::size_t yytotal = yycurLen + yysaved.leftOver.size ();
-        if (_yyBuffer.size () < yytotal)
+        std::size_t yyCurLen = _yyBufferEnd - _yyMatchStart;
+        std::size_t yyTotal = yyCurLen + yySaved.leftOver.size ();
+        if (_yyBuffer.size () < yyTotal)
         {
-            std::vector<char> yybuffer (std::max (yytotal, _yyBufferSize));
+            std::vector<char> yyBuffer (std::max (yyTotal, _yyBufferSize));
             std::copy (_yyBuffer.begin () + static_cast<std::ptrdiff_t> (_yyMatchStart),
                        _yyBuffer.begin () + static_cast<std::ptrdiff_t> (_yyBufferEnd),
-                       yybuffer.begin ());
-            _yyBuffer.swap (yybuffer);
+                       yyBuffer.begin ());
+            _yyBuffer.swap (yyBuffer);
         }
-        else if (yycurLen > 0)
+        else if (yyCurLen > 0)
         {
-            std::memmove (_yyBuffer.data (), _yyBuffer.data () + _yyMatchStart, yycurLen);
+            std::memmove (_yyBuffer.data (), _yyBuffer.data () + _yyMatchStart, yyCurLen);
         }
-        std::copy (yysaved.leftOver.begin (), yysaved.leftOver.end (),
-                   _yyBuffer.begin () + static_cast<std::ptrdiff_t> (yycurLen));
+        std::copy (yySaved.leftOver.begin (), yySaved.leftOver.end (),
+                   _yyBuffer.begin () + static_cast<std::ptrdiff_t> (yyCurLen));
         _yyMatchStart = 0;
-        _yyBufferEnd = yytotal;
+        _yyBufferEnd = yyTotal;
     }
 
     /**
@@ -390,50 +390,50 @@ public:
     /** Writes the current token to the standard output. */
     void echo () const
     {
-        std::string_view yytext = yyText ();
-        std::fwrite (yytext.data (), 1, yytext.size (), stdout);
+        std::string_view yyInputText = yyText ();
+        std::fwrite (yyInputText.data (), 1, yyInputText.size (), stdout);
     }
 
     /**
      * Keeps the start of the current token and puts the rest back into the input.
      *
-     * @param   yyn
+     * @param   yyN
      *          the number of chars to keep.
      * @throws  std::out_of_range
      *          if the token is shorter than that.
      */
-    void yyLess (std::size_t yyn)
+    void yyLess (std::size_t yyN)
     {
-        if (yyn > _yyMatchStart - _yyTextStart)
+        if (yyN > _yyMatchStart - _yyTextStart)
         {
-            throw std::out_of_range ("yyLess () called with " + std::to_string (yyn) +
+            throw std::out_of_range ("yyLess () called with " + std::to_string (yyN) +
                                      ", more than the length of the token");
         }
-        _yyMatchStart = _yyTextStart + yyn;
+        _yyMatchStart = _yyTextStart + yyN;
     }
 
     /**
      * Switches to a lexer state.
      *
-     * @param   yybaseState
+     * @param   yyBaseState
      *          one of the constants of this class, such as INITIAL. Their values depend on the
      *          table format.
      */
-    void begin (int yybaseState)
+    void begin (int yyBaseState)
     {
-        _yyBaseState = yybaseState;
+        _yyBaseState = yyBaseState;
     }
 
     /**
      * Switches to a lexer state, and saves the current one for yyPopLexerState ().
      *
-     * @param   yynewState
+     * @param   yyNewState
      *          one of the constants of this class, such as INITIAL.
      */
-    void yyPushLexerState (int yynewState)
+    void yyPushLexerState (int yyNewState)
     {
         _yyLexerStack.push_back (_yyBaseState);
-        begin (yynewState);
+        begin (yyNewState);
     }
 
     /**
@@ -466,12 +466,12 @@ public:
     /**
      * Says whether the next token starts at the beginning of a line.
      *
-     * @param   yybol
+     * @param   yyBol
      *          true if it does.
      */
-    void setBOL (bool yybol)
+    void setBOL (bool yyBol)
     {
-        _yyIsNextBOL = yybol;
+        _yyIsNextBOL = yyBol;
     }
 
     /**
@@ -493,9 +493,9 @@ public:
         }
         if constexpr (yy_lineMode)
         {
-            for (std::size_t yyi = _yyMatchStart; yyi < _yyBufferEnd; ++yyi)
+            for (std::size_t yyI = _yyMatchStart; yyI < _yyBufferEnd; ++yyI)
             {
-                if (_yyBuffer[yyi] == '\n')
+                if (_yyBuffer[yyI] == '\n')
                 {
                     ++_yyDroppedLines;
                 }
@@ -508,12 +508,12 @@ public:
     /**
      * Sets the size of the buffer, which still grows for longer tokens.
      *
-     * @param   yybufferSize
+     * @param   yyBufferSize
      *          the number of chars, 4096 by default.
      * @throws  std::logic_error
      *          if the buffer has chars that were not matched yet.
      */
-    void setBufferSize (std::size_t yybufferSize)
+    void setBufferSize (std::size_t yyBufferSize)
     {
         if (_yyBufferEnd > _yyMatchStart)
         {
@@ -523,7 +523,7 @@ public:
         {
             yySaveNewLine ();
         }
-        _yyBufferSize = std::max<std::size_t> (yybufferSize, 1);
+        _yyBufferSize = std::max<std::size_t> (yyBufferSize, 1);
         _yyMatchStart = 0;
         _yyBufferEnd = 0;
         _yyBuffer.clear ();
@@ -549,81 +549,81 @@ public:
 
         for (;;)
         {
-            int yystate = _yyBaseState;
+            int yyState = _yyBaseState;
             if constexpr (yy_bol)
             {
                 _yyBOL = _yyIsNextBOL;
                 _yyIsNextBOL = false;
                 if (yy_bolStates && _yyBOL)
                 {
-                    yystate += yy_row;
+                    yyState += yy_row;
                 }
             }
 
-            const int yystart = yystate;
-            std::size_t yybufferEnd = _yyBufferEnd;
-            std::size_t yylookahead = _yyMatchStart;
+            const int yyStart = yyState;
+            std::size_t yyBufferEnd = _yyBufferEnd;
+            std::size_t yyLookahead = _yyMatchStart;
             // where to look whether the token is a long one, for yySkipSame ()
-            std::size_t yylimit = std::min<std::size_t> (yybufferEnd, yylookahead + yy_shortToken);
+            std::size_t yyLimit = std::min<std::size_t> (yyBufferEnd, yyLookahead + yy_shortToken);
 
             // the DFA lookup
             for (;;)
             {
-                if (yylookahead < yylimit)
+                if (yyLookahead < yyLimit)
                 {
-                    unsigned char yych = static_cast<unsigned char> (_yyBuffer[yylookahead]);
-                    int yytoState = yyNext (yystate, yych);
-                    if (yytoState == 0)
+                    unsigned char yyCh = static_cast<unsigned char> (_yyBuffer[yyLookahead]);
+                    int yyToState = yyNext (yyState, yyCh);
+                    if (yyToState == 0)
                     {
                         break;
                     }
-                    yystate = yytoState;
-                    ++yylookahead;
+                    yyState = yyToState;
+                    ++yyLookahead;
                     if constexpr (yy_lineMode)
                     {
-                        if (yych == '\n')
+                        if (yyCh == '\n')
                         {
                             break;
                         }
                     }
                 }
-                else if (yylookahead < yybufferEnd)
+                else if (yyLookahead < yyBufferEnd)
                 {
-                    yylookahead = yySkipSame (yystate, yylookahead, yybufferEnd);
-                    yylimit = std::min<std::size_t> (yybufferEnd, yylookahead + yy_shortToken);
+                    yyLookahead = yySkipSame (yyState, yyLookahead, yyBufferEnd);
+                    yyLimit = std::min<std::size_t> (yyBufferEnd, yyLookahead + yy_shortToken);
                 }
                 else
                 {
-                    std::size_t yylookPos = yylookahead - _yyMatchStart;
-                    bool yyrefresh = yyRefreshBuffer ();
-                    yybufferEnd = _yyBufferEnd;
-                    yylookahead = _yyMatchStart + yylookPos;
-                    yylimit = std::min<std::size_t> (yybufferEnd, yylookahead + yy_shortToken);
-                    if (!yyrefresh)
+                    std::size_t yyLookPos = yyLookahead - _yyMatchStart;
+                    bool yyRefresh = yyRefreshBuffer ();
+                    yyBufferEnd = _yyBufferEnd;
+                    yyLookahead = _yyMatchStart + yyLookPos;
+                    yyLimit = std::min<std::size_t> (yyBufferEnd, yyLookahead + yy_shortToken);
+                    if (!yyRefresh)
                     {
                         // <<EOF>>
-                        int yytoState = yyNext (yystate, yy_eof);
-                        if (yytoState != 0)
+                        int yyToState = yyNext (yyState, yy_eof);
+                        if (yyToState != 0)
                         {
-                            yystate = yytoState;
+                            yyState = yyToState;
                         }
                         break;
                     }
                 }
             }
 
-            std::size_t yymatchedLength = yylookahead - _yyMatchStart;
+            std::size_t yyMatchedLength = yyLookahead - _yyMatchStart;
             if constexpr (yy_backup)
             {
-                if (yyAccept (yystate) == 0)
+                if (yyAccept (yyState) == 0)
                 {
-                    yymatchedLength = yyBackup (yystart, yymatchedLength, yystate);
+                    yyMatchedLength = yyBackup (yyStart, yyMatchedLength, yyState);
                 }
             }
 
             _yyTextStart = _yyMatchStart;
-            _yyMatchStart += yymatchedLength;
-            _yyLength = yymatchedLength;
+            _yyMatchStart += yyMatchedLength;
+            _yyLength = yyMatchedLength;
             if constexpr (yy_groups)
             {
                 _yyGroupCase = 0;
@@ -634,8 +634,8 @@ public:
             }
 
             // the action; it is here, and not in a function of its own, because that is faster
-            const int yycase = yyAccept (yystate);
-            switch (yycase)
+            const int yyCase = yyAccept (yyState);
+            switch (yyCase)
             {
                 case 1: // number, line 21: [0-9]+
                 {
@@ -652,7 +652,7 @@ public:
                         257, 258, 259, 260
                     };
                     self ().skip ();
-                    return yy_tokens[yycase - 2];
+                    return yy_tokens[yyCase - 2];
                 }
                 case 6: // skip, line 28: [ \t\r]+
                 {
@@ -722,51 +722,51 @@ private:
          * Reads what is available, at least one char unless the input is at its end. Like Java's
          * InputStream.read, it does not wait for more than one char.
          *
-         * @param   yybuffer
+         * @param   yyBuffer
          *          where the chars go.
-         * @param   yyn
+         * @param   yyN
          *          the most chars to read.
          * @return  the number of chars read, or -1 at the end of the input.
          */
-        long read (char* yybuffer, std::size_t yyn)
+        long read (char* yyBuffer, std::size_t yyN)
         {
             if (stream)
             {
-                std::streambuf* yysb = stream->rdbuf ();
-                if (!yysb || !*stream)
+                std::streambuf* yySb = stream->rdbuf ();
+                if (!yySb || !*stream)
                 {
                     return -1;
                 }
-                std::streamsize yyavail = yysb->in_avail ();
-                if (yyavail > 0)
+                std::streamsize yyAvail = yySb->in_avail ();
+                if (yyAvail > 0)
                 {
-                    return static_cast<long> (yysb->sgetn (
-                        yybuffer, std::min (yyavail, static_cast<std::streamsize> (yyn))));
+                    return static_cast<long> (yySb->sgetn (
+                        yyBuffer, std::min (yyAvail, static_cast<std::streamsize> (yyN))));
                 }
-                auto yyc = yysb->sbumpc ();
-                if (std::char_traits<char>::eq_int_type (yyc, std::char_traits<char>::eof ()))
+                auto yyC = yySb->sbumpc ();
+                if (std::char_traits<char>::eq_int_type (yyC, std::char_traits<char>::eof ()))
                 {
                     stream->setstate (std::ios_base::eofbit);
                     return -1;
                 }
-                yybuffer[0] = std::char_traits<char>::to_char_type (yyc);
+                yyBuffer[0] = std::char_traits<char>::to_char_type (yyC);
                 // reading the char may have filled the stream's buffer: take the rest of it
-                std::streamsize yymore = yyn > 1 ? yysb->in_avail () : 0;
-                if (yymore > 0)
+                std::streamsize yyMore = yyN > 1 ? yySb->in_avail () : 0;
+                if (yyMore > 0)
                 {
-                    yymore = yysb->sgetn (
-                        yybuffer + 1, std::min (yymore, static_cast<std::streamsize> (yyn - 1)));
+                    yyMore = yySb->sgetn (
+                        yyBuffer + 1, std::min (yyMore, static_cast<std::streamsize> (yyN - 1)));
                 }
-                return 1 + static_cast<long> (std::max<std::streamsize> (yymore, 0));
+                return 1 + static_cast<long> (std::max<std::streamsize> (yyMore, 0));
             }
             if (pos >= size)
             {
                 return -1;
             }
-            std::size_t yycount = std::min (yyn, size - pos);
-            std::memcpy (yybuffer, data + pos, yycount);
-            pos += yycount;
-            return static_cast<long> (yycount);
+            std::size_t yyCount = std::min (yyN, size - pos);
+            std::memcpy (yyBuffer, data + pos, yyCount);
+            pos += yyCount;
+            return static_cast<long> (yyCount);
         }
     };
 
@@ -796,10 +796,10 @@ private:
         {
             yySaveNewLine ();
         }
-        YYSavedInput yysaved;
-        yysaved.input = _yyInput;
-        yysaved.leftOver.assign (_yyBuffer.data () + _yyMatchStart, _yyBufferEnd - _yyMatchStart);
-        _yyInputStack.push_back (std::move (yysaved));
+        YYSavedInput yySaved;
+        yySaved.input = _yyInput;
+        yySaved.leftOver.assign (_yyBuffer.data () + _yyMatchStart, _yyBufferEnd - _yyMatchStart);
+        _yyInputStack.push_back (std::move (yySaved));
         _yyMatchStart = 0;
         _yyBufferEnd = 0;
     }
@@ -810,22 +810,22 @@ private:
     /**
      * Whether a char leads from a state back to the same one.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state, not 0: no char leads to state 0, and yyNext () returns 0 for that.
-     * @param   yych
+     * @param   yyCh
      *          the char.
      * @return  true if so. In line mode, a newline ends the token, so it never does.
      */
-    static bool yyIsSame (int yystate, char yych)
+    static bool yyIsSame (int yyState, char yyCh)
     {
         if constexpr (yy_lineMode)
         {
-            if (yych == '\n')
+            if (yyCh == '\n')
             {
                 return false;
             }
         }
-        return yyNext (yystate, static_cast<unsigned char> (yych)) == yystate;
+        return yyNext (yyState, static_cast<unsigned char> (yyCh)) == yyState;
     }
 
     /**
@@ -833,42 +833,42 @@ private:
      * strings and long names do. The state does not change here, so the processor can look up a
      * char before it is done with the one before it.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state, after one char at least.
-     * @param   yylookahead
+     * @param   yyLookahead
      *          the place in the buffer of the first char.
-     * @param   yybufferEnd
+     * @param   yyBufferEnd
      *          the end of the chars in the buffer.
      * @return  the place of the first char that leads elsewhere, or of the '\n' in line mode, or
      *          bufferEnd.
      */
-    std::size_t yySkipSame (int yystate, std::size_t yylookahead, std::size_t yybufferEnd) const
+    std::size_t yySkipSame (int yyState, std::size_t yyLookahead, std::size_t yyBufferEnd) const
     {
-        const char* const yychars = _yyBuffer.data ();
-        for (; yybufferEnd - yylookahead >= 4; yylookahead += 4)
+        const char* const yyChars = _yyBuffer.data ();
+        for (; yyBufferEnd - yyLookahead >= 4; yyLookahead += 4)
         {
-            if (!yyIsSame (yystate, yychars[yylookahead]))
+            if (!yyIsSame (yyState, yyChars[yyLookahead]))
             {
-                return yylookahead;
+                return yyLookahead;
             }
-            if (!yyIsSame (yystate, yychars[yylookahead + 1]))
+            if (!yyIsSame (yyState, yyChars[yyLookahead + 1]))
             {
-                return yylookahead + 1;
+                return yyLookahead + 1;
             }
-            if (!yyIsSame (yystate, yychars[yylookahead + 2]))
+            if (!yyIsSame (yyState, yyChars[yyLookahead + 2]))
             {
-                return yylookahead + 2;
+                return yyLookahead + 2;
             }
-            if (!yyIsSame (yystate, yychars[yylookahead + 3]))
+            if (!yyIsSame (yyState, yyChars[yyLookahead + 3]))
             {
-                return yylookahead + 3;
+                return yyLookahead + 3;
             }
         }
-        while (yylookahead < yybufferEnd && yyIsSame (yystate, yychars[yylookahead]))
+        while (yyLookahead < yyBufferEnd && yyIsSame (yyState, yyChars[yyLookahead]))
         {
-            ++yylookahead;
+            ++yyLookahead;
         }
-        return yylookahead;
+        return yyLookahead;
     }
 
     /**
@@ -876,30 +876,30 @@ private:
      * accept. This is rare, so reading them again is faster than remembering the last match at each
      * char.
      *
-     * @param   yystart
+     * @param   yyStart
      *          the state that the DFA started in.
-     * @param   yylength
+     * @param   yyTextLength
      *          the number of chars read.
-     * @param   yystate
+     * @param   yyState
      *          set to the state after the longest match.
      * @return  the length of the match.
      */
-    std::size_t yyBackup (int yystart, std::size_t yylength, int& yystate) const
+    std::size_t yyBackup (int yyStart, std::size_t yyTextLength, int& yyState) const
     {
-        std::size_t yymatched = 0;
-        int yycurrent = yystart;
-        yystate = yystart;
-        for (std::size_t yyi = 0; yyi < yylength; ++yyi)
+        std::size_t yyMatched = 0;
+        int yyCurrent = yyStart;
+        yyState = yyStart;
+        for (std::size_t yyI = 0; yyI < yyTextLength; ++yyI)
         {
-            yycurrent =
-                yyNext (yycurrent, static_cast<unsigned char> (_yyBuffer[_yyMatchStart + yyi]));
-            if (yyAccept (yycurrent) > 0)
+            yyCurrent =
+                yyNext (yyCurrent, static_cast<unsigned char> (_yyBuffer[_yyMatchStart + yyI]));
+            if (yyAccept (yyCurrent) > 0)
             {
-                yystate = yycurrent;
-                yymatched = yyi + 1;
+                yyState = yyCurrent;
+                yyMatched = yyI + 1;
             }
         }
-        return yymatched;
+        return yyMatched;
     }
 
     /**
@@ -959,13 +959,13 @@ private:
             _yyBuffer.resize (_yyBufferSize);
         }
         // the number of characters not yet consumed
-        std::size_t yypending = _yyBufferEnd - _yyMatchStart;
+        std::size_t yyPending = _yyBufferEnd - _yyMatchStart;
         if (_yyMatchStart > 0)
         {
             if (_yyBufferEnd > _yyMatchStart)
             {
-                std::memmove (_yyBuffer.data (), _yyBuffer.data () + _yyMatchStart, yypending);
-                _yyBufferEnd = yypending;
+                std::memmove (_yyBuffer.data (), _yyBuffer.data () + _yyMatchStart, yyPending);
+                _yyBufferEnd = yyPending;
             }
             else
             {
@@ -978,67 +978,67 @@ private:
             _yyBuffer.resize (_yyBuffer.size () + std::max<std::size_t> (1, _yyBuffer.size () / 2));
         }
 
-        long yyreadSize =
+        long yyReadSize =
             _yyInput.read (_yyBuffer.data () + _yyBufferEnd, _yyBuffer.size () - _yyBufferEnd);
-        if (yyreadSize > 0)
+        if (yyReadSize > 0)
         {
-            _yyBufferEnd += static_cast<std::size_t> (yyreadSize);
+            _yyBufferEnd += static_cast<std::size_t> (yyReadSize);
         }
         else if constexpr (yy_yywrap)
         {
             // at the end of the input: if yyWrap () returns false, there is more
-            if (yyreadSize < 0 && !self ().yyWrap ())
+            if (yyReadSize < 0 && !self ().yyWrap ())
             {
                 // yyWrap () may have restored characters into the buffer, such as the ones
                 // yyPopInput () brings back after an include. Then it is not the end yet even
                 // if the restored input itself is at its end.
-                bool yyrefresh = yyRefreshBuffer ();
-                return yyrefresh || (_yyBufferEnd - _yyMatchStart) > yypending;
+                bool yyRefresh = yyRefreshBuffer ();
+                return yyRefresh || (_yyBufferEnd - _yyMatchStart) > yyPending;
             }
         }
-        return yyreadSize >= 0;
+        return yyReadSize >= 0;
     }
 
     /**
      * Finds the first of some chars in the current token.
      *
-     * @param   yypos
+     * @param   yyPos
      *          where to start in the token.
-     * @param   yyranges
+     * @param   yyRanges
      *          the first and the last char of each range.
-     * @param   yycount
+     * @param   yyCount
      *          the length of ranges.
      * @return  the place of the char, or the end of the token if there is none.
      */
-    std::size_t yyGroupScan (std::size_t yypos, const unsigned char* yyranges,
-                             std::size_t yycount) const
+    std::size_t yyGroupScan (std::size_t yyPos, const unsigned char* yyRanges,
+                             std::size_t yyCount) const
     {
-        for (; yypos < _yyGroupLength; ++yypos)
+        for (; yyPos < _yyGroupLength; ++yyPos)
         {
-            unsigned char yych = static_cast<unsigned char> (_yyBuffer[_yyTextStart + yypos]);
-            for (std::size_t yyi = 0; yyi < yycount; yyi += 2)
+            unsigned char yyCh = static_cast<unsigned char> (_yyBuffer[_yyTextStart + yyPos]);
+            for (std::size_t yyI = 0; yyI < yyCount; yyI += 2)
             {
-                if (yych >= yyranges[yyi] && yych <= yyranges[yyi + 1])
+                if (yyCh >= yyRanges[yyI] && yyCh <= yyRanges[yyI + 1])
                 {
-                    return yypos;
+                    return yyPos;
                 }
             }
         }
-        return yypos;
+        return yyPos;
     }
 
     /**
      * A part of the current token.
      *
-     * @param   yystart
+     * @param   yyStart
      *          where the part starts in the token.
-     * @param   yyend
+     * @param   yyEnd
      *          where it ends.
      * @return  the text of the part.
      */
-    std::string_view yyGroupText (std::size_t yystart, std::size_t yyend) const
+    std::string_view yyGroupText (std::size_t yyStart, std::size_t yyEnd) const
     {
-        return std::string_view (_yyBuffer.data () + _yyTextStart + yystart, yyend - yystart);
+        return std::string_view (_yyBuffer.data () + _yyTextStart + yyStart, yyEnd - yyStart);
     }
 
     /**
@@ -1056,39 +1056,39 @@ private:
      */
     std::size_t yyTrailSplit (const unsigned short* head, const unsigned short* tail)
     {
-        std::size_t yylength = _yyLength;
-        if (_yyTrailEnds.size () <= yylength)
+        std::size_t yyTextLength = _yyLength;
+        if (_yyTrailEnds.size () <= yyTextLength)
         {
-            _yyTrailEnds.resize (yylength + 1);
+            _yyTrailEnds.resize (yyTextLength + 1);
         }
-        int yystate = 0;
-        std::size_t yypos = 0;
+        int yyState = 0;
+        std::size_t yyPos = 0;
         for (;;)
         {
-            _yyTrailEnds[yypos] = head[yystate] != 0;
-            if (yypos == yylength ||
-                (yystate = yyTrailMove (head, yystate,
+            _yyTrailEnds[yyPos] = head[yyState] != 0;
+            if (yyPos == yyTextLength ||
+                (yyState = yyTrailMove (head, yyState,
                                         static_cast<unsigned char> (
-                                            _yyBuffer[_yyTextStart + yypos]))) < 0)
+                                            _yyBuffer[_yyTextStart + yyPos]))) < 0)
             {
                 break;
             }
-            ++yypos;
+            ++yyPos;
         }
-        std::size_t yylimit = yypos;
-        yystate = 0;
-        for (yypos = yylength;; --yypos)
+        std::size_t yyLimit = yyPos;
+        yyState = 0;
+        for (yyPos = yyTextLength;; --yyPos)
         {
-            if (tail[yystate] != 0 && yypos <= yylimit && _yyTrailEnds[yypos])
+            if (tail[yyState] != 0 && yyPos <= yyLimit && _yyTrailEnds[yyPos])
             {
-                return yypos;
+                return yyPos;
             }
-            if (yypos == 0 ||
-                (yystate = yyTrailMove (
-                     tail, yystate,
-                     static_cast<unsigned char> (_yyBuffer[_yyTextStart + yypos - 1]))) < 0)
+            if (yyPos == 0 ||
+                (yyState = yyTrailMove (
+                     tail, yyState,
+                     static_cast<unsigned char> (_yyBuffer[_yyTextStart + yyPos - 1]))) < 0)
             {
-                return yylength;
+                return yyTextLength;
             }
         }
     }
@@ -1098,20 +1098,20 @@ private:
      *
      * @param   dfa
      *          the DFA.
-     * @param   yystate
+     * @param   yyState
      *          its current state.
-     * @param   yych
+     * @param   yyCh
      *          the char.
      * @return  the next state, or -1 if there is none.
      */
-    static int yyTrailMove (const unsigned short* dfa, int yystate, unsigned char yych)
+    static int yyTrailMove (const unsigned short* dfa, int yyState, unsigned char yyCh)
     {
-        int yyend = yystate + 2 + 3 * dfa[yystate + 1];
-        for (int yyi = yystate + 2; yyi < yyend; yyi += 3)
+        int yyEnd = yyState + 2 + 3 * dfa[yyState + 1];
+        for (int yyI = yyState + 2; yyI < yyEnd; yyI += 3)
         {
-            if (yych >= dfa[yyi] && yych <= dfa[yyi + 1])
+            if (yyCh >= dfa[yyI] && yyCh <= dfa[yyI + 1])
             {
-                return dfa[yyi + 2];
+                return dfa[yyI + 2];
             }
         }
         return -1;
@@ -1236,13 +1236,13 @@ private:
     /**
      * The [[cookcc::token_name]] of a token.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the number of the token.
      * @return  the name, or null if it has none.
      */
-    static const char* yyReadableName (int yytoken)
+    static const char* yyReadableName (int yyToken)
     {
-        switch (yytoken)
+        switch (yyToken)
         {
             case 256:
                 return "a number";
@@ -1254,59 +1254,59 @@ private:
     /**
      * What the parser does on a token. The table format is compressed.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state of the parser.
-     * @param   yycolumn
+     * @param   yyColumnIndex
      *          the column of the token.
      * @return  > 0 a state to shift to,
      *          < 0 minus a rule to reduce, or
      *          0   for an error.
      */
-    static int yyParserAction (int yystate, int yycolumn)
+    static int yyParserAction (int yyState, int yyColumnIndex)
     {
-        while (yy_parser_check[yycolumn + yy_parser_base[yystate]] != yystate)
+        while (yy_parser_check[yyColumnIndex + yy_parser_base[yyState]] != yyState)
         {
-            yystate = yy_parser_default[yystate];
-            if (yystate >= yy_parserStates)
+            yyState = yy_parser_default[yyState];
+            if (yyState >= yy_parserStates)
             {
-                yycolumn = yy_parser_meta[yycolumn];
+                yyColumnIndex = yy_parser_meta[yyColumnIndex];
             }
         }
-        return yy_parser_next[yycolumn + yy_parser_base[yystate]];
+        return yy_parser_next[yyColumnIndex + yy_parser_base[yyState]];
     }
 
     /**
      * The state after a nonterminal.
      *
-     * @param   yystate
+     * @param   yyState
      *          the state before it.
-     * @param   yyrule
+     * @param   yyRule
      *          the rule that made the nonterminal.
      * @return  the next state.
      */
-    static int yyParserGoto (int yystate, int yyrule)
+    static int yyParserGoto (int yyState, int yyRule)
     {
-        int yycolumn = yy_parser_lhs[yyrule] - 11;
-        yystate += 27;
-        int yyi = yycolumn + yy_parser_base[yystate];
-        return yy_parser_check[yyi] == yystate ? yy_parser_next[yyi] : 0;
+        int yyColumnIndex = yy_parser_lhs[yyRule] - 11;
+        yyState += 27;
+        int yyI = yyColumnIndex + yy_parser_base[yyState];
+        return yy_parser_check[yyI] == yyState ? yy_parser_next[yyI] : 0;
     }
 
     /**
      * Runs the action of a rule.
      *
-     * @param   yyrule
+     * @param   yyRule
      *          the rule.
-     * @param   yyresult
+     * @param   yyResult
      *          set to the result of yyParse (), if the action ends the parse.
      * @return  true if it does.
      * @throws  std::logic_error
      *          if there is no such rule, which is a bug in cookcc-cpp.
      */
-    bool yyReduce (int yyrule, int& yyresult)
+    bool yyReduce (int yyRule, int& yyResult)
     {
-        (void)yyresult;
-        switch (yyrule)
+        (void)yyResult;
+        switch (yyRule)
         {
             case 2: // nothing, line 37: program : line*
                 self ().nothing ();
@@ -1369,46 +1369,46 @@ public:
         {
             _yyStateStack.emplace_back (0, 0);
         }
-        std::vector<YYCaptured> yycaptured;
+        std::vector<YYCaptured> yyCaptured;
         for (;;)
         {
             if (_yyLookaheadStack.empty ())
             {
                 yyValueRef ().template emplace<0> ();
-                int yytoken = self ().yyLex ();
-                int yycolumn = yyColumn (yytoken);
+                int yyToken = self ().yyLex ();
+                int yyColumnIndex = yyColumn (yyToken);
                 if constexpr (yy_ignore)
                 {
-                    if (yycolumn == 3)
+                    if (yyColumnIndex == 3)
                     {
                         continue;
                     }
                 }
                 if constexpr (yy_capture)
                 {
-                    if (yycolumn == 4)
+                    if (yyColumnIndex == 4)
                     {
-                        yycaptured.push_back (YYCaptured{yytoken, std::move (yyValueRef ())});
+                        yyCaptured.push_back (YYCaptured{yyToken, std::move (yyValueRef ())});
                         continue;
                     }
                 }
-                _yyLookaheadStack.emplace_back (yytoken, 0, std::move (yyValueRef ()));
+                _yyLookaheadStack.emplace_back (yyToken, 0, std::move (yyValueRef ()));
                 _yyLookaheadStack.back ().serial = ++_yySerial;
-                _yyLookaheadStack.back ().captured = std::move (yycaptured);
-                yycaptured.clear ();
+                _yyLookaheadStack.back ().captured = std::move (yyCaptured);
+                yyCaptured.clear ();
             }
-            int yycolumn = yyColumn (_yyLookaheadStack.back ().token);
-            int yystate = yyParserAction (_yyStateStack.back ().state, yycolumn);
+            int yyColumnIndex = yyColumn (_yyLookaheadStack.back ().token);
+            int yyState = yyParserAction (_yyStateStack.back ().state, yyColumnIndex);
 
-            if (yystate > 0)
+            if (yyState > 0)
             {
                 // shift
-                _yyLookaheadStack.back ().state = yystate;
+                _yyLookaheadStack.back ().state = yyState;
                 _yyStateStack.push_back (std::move (_yyLookaheadStack.back ()));
                 _yyLookaheadStack.pop_back ();
                 continue;
             }
-            if (yystate == 0)
+            if (yyState == 0)
             {
                 if constexpr (!yy_recovery)
                 {
@@ -1427,7 +1427,7 @@ public:
                         _yyLookaheadStack.back ().serial = ++_yySerial;
                         _yyInError = true;
                     }
-                    else if (yycolumn == 1)
+                    else if (yyColumnIndex == 1)
                     {
                         // look for a state that takes the error token
                         if (_yyStateStack.size () <= 1)
@@ -1439,7 +1439,7 @@ public:
                     else
                     {
                         // skip the lookahead, unless it is the end of the input
-                        if (yycolumn == 0)
+                        if (yyColumnIndex == 0)
                         {
                             return 1;
                         }
@@ -1451,61 +1451,61 @@ public:
 
             // reduce
             _yyInError = false;
-            int yyrule = -yystate;
-            _yyArgStart = _yyStateStack.size () - yy_parser_rules[yyrule] - 1;
-            if (yyrule == 1)
+            int yyRule = -yyState;
+            _yyArgStart = _yyStateStack.size () - yy_parser_rules[yyRule] - 1;
+            if (yyRule == 1)
             {
                 return 0;
             }
-            yystate = yyParserGoto (_yyStateStack[_yyArgStart].state, yyrule);
+            yyState = yyParserGoto (_yyStateStack[_yyArgStart].state, yyRule);
             yyValueRef ().template emplace<0> ();
-            int yyresult = 0;
-            if (yyReduce (yyrule, yyresult))
+            int yyResult = 0;
+            if (yyReduce (yyRule, yyResult))
             {
-                return yyresult;
+                return yyResult;
             }
             while (_yyStateStack.size () > _yyArgStart + 1)
             {
                 _yyStateStack.pop_back ();
             }
-            _yyStateStack.emplace_back (-yyrule, yystate, std::move (yyValueRef ()));
+            _yyStateStack.emplace_back (-yyRule, yyState, std::move (yyValueRef ()));
         }
     }
 
     /**
      * The tokens of the capture list that came before a symbol of the rule, for the actions.
      *
-     * @param   yyarg
+     * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1. It must be a token.
      * @return  the tokens, in the order of the input.
      */
-    const std::vector<YYCaptured>& getCapturedTerminals (int yyarg) const
+    const std::vector<YYCaptured>& getCapturedTerminals (int yyArgIndex) const
     {
-        return _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyarg)].captured;
+        return _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyArgIndex)].captured;
     }
 
     /**
      * The name of a token or a nonterminal as the grammar writes it.
      *
-     * @param   yysymbol
+     * @param   yySymbol
      *          the number of the symbol.
      * @return  its name, such as NUMBER or '+'.
      */
-    static std::string getSymbolName (int yysymbol)
+    static std::string getSymbolName (int yySymbol)
     {
-        if (yysymbol == 0)
+        if (yySymbol == 0)
         {
             return "$";
         }
-        if (yysymbol == 1)
+        if (yySymbol == 1)
         {
             return "error";
         }
-        if (yysymbol >= 256 && yysymbol < 256 + static_cast<int> (std::size (yy_symbolNames)))
+        if (yySymbol >= 256 && yySymbol < 256 + static_cast<int> (std::size (yy_symbolNames)))
         {
-            return yy_symbolNames[yysymbol - 256];
+            return yy_symbolNames[yySymbol - 256];
         }
-        switch (yysymbol)
+        switch (yySymbol)
         {
             case '\n':
                 return "'\\n'";
@@ -1518,95 +1518,95 @@ public:
             default:
                 break;
         }
-        if (yysymbol < 0 || yysymbol > 255)
+        if (yySymbol < 0 || yySymbol > 255)
         {
-            return "Unknown symbol: " + std::to_string (yysymbol);
+            return "Unknown symbol: " + std::to_string (yySymbol);
         }
-        if (yysymbol < 32 || yysymbol >= 127)
+        if (yySymbol < 32 || yySymbol >= 127)
         {
-            char yyhex[8];
-            std::snprintf (yyhex, sizeof (yyhex), "'\\x%x'", static_cast<unsigned> (yysymbol));
-            return yyhex;
+            char yyHex[8];
+            std::snprintf (yyHex, sizeof (yyHex), "'\\x%x'", static_cast<unsigned> (yySymbol));
+            return yyHex;
         }
-        return std::string ("'") + static_cast<char> (yysymbol) + "'";
+        return std::string ("'") + static_cast<char> (yySymbol) + "'";
     }
 
     /**
      * The name of a token for error messages. Define this function in the grammar class to show
      * other names.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the number of the token.
      * @return  its [[cookcc::token_name]] if it has one, or getSymbolName ().
      */
-    std::string yyGetTokenName (int yytoken)
+    std::string yyGetTokenName (int yyToken)
     {
-        if (yytoken == 0)
+        if (yyToken == 0)
         {
             return "end of input";
         }
-        const char* yyname = yyReadableName (yytoken);
-        return yyname ? std::string (yyname) : getSymbolName (yytoken);
+        const char* yyName = yyReadableName (yyToken);
+        return yyName ? std::string (yyName) : getSymbolName (yyToken);
     }
 
     /**
      * Called on a syntax error. This one prints yyGetErrorMessage () to stderr. Define this
      * function in the grammar class to report errors in another way, or to throw an exception.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the token that caused the error.
      * @return  true    to end the parse, or
      *          false   to recover with the rules that have the error token.
      */
-    bool yyParseError (int yytoken)
+    bool yyParseError (int yyToken)
     {
         // after a rule such as "stmt : error", the same token can be an error again
         if (_yyErrorSerial != yyPeekLookahead ().serial)
         {
             _yyErrorSerial = yyPeekLookahead ().serial;
-            std::fprintf (stderr, "%s\n", self ().yyGetErrorMessage (yytoken).c_str ());
+            std::fprintf (stderr, "%s\n", self ().yyGetErrorMessage (yyToken).c_str ());
         }
-        return isUnhandledTerminal (yytoken);
+        return isUnhandledTerminal (yyToken);
     }
 
     /**
      * A message for a syntax error, such as "syntax error: unexpected ')', expecting NUMBER or
      * '('". For yyParseError ().
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the token that caused the error.
      * @return  the message. It leaves out the expected tokens if there are more than five.
      */
-    std::string yyGetErrorMessage (int yytoken)
+    std::string yyGetErrorMessage (int yyToken)
     {
-        std::string yymessage = "syntax error: unexpected ";
-        yymessage += yytoken < 0 || yytoken > yy_maxTerminal ? "token " + std::to_string (yytoken)
-                                                             : self ().yyGetTokenName (yytoken);
-        std::vector<int> yytokens = yyGetExpectedTokens ();
+        std::string yyMessage = "syntax error: unexpected ";
+        yyMessage += yyToken < 0 || yyToken > yy_maxTerminal ? "token " + std::to_string (yyToken)
+                                                             : self ().yyGetTokenName (yyToken);
+        std::vector<int> yyTokens = yyGetExpectedTokens ();
         // the end of the input goes last
-        if (!yytokens.empty () && yytokens[0] == 0)
+        if (!yyTokens.empty () && yyTokens[0] == 0)
         {
-            std::rotate (yytokens.begin (), yytokens.begin () + 1, yytokens.end ());
+            std::rotate (yyTokens.begin (), yyTokens.begin () + 1, yyTokens.end ());
         }
         // a name that several tokens share is listed once
-        std::vector<std::string> yynames;
-        for (int yyt : yytokens)
+        std::vector<std::string> yyNames;
+        for (int yyT : yyTokens)
         {
-            std::string yyname = self ().yyGetTokenName (yyt);
-            if (std::find (yynames.begin (), yynames.end (), yyname) == yynames.end ())
+            std::string yyName = self ().yyGetTokenName (yyT);
+            if (std::find (yyNames.begin (), yyNames.end (), yyName) == yyNames.end ())
             {
-                yynames.push_back (std::move (yyname));
+                yyNames.push_back (std::move (yyName));
             }
         }
-        if (yynames.size () <= 5)
+        if (yyNames.size () <= 5)
         {
-            for (std::size_t yyi = 0; yyi < yynames.size (); ++yyi)
+            for (std::size_t yyI = 0; yyI < yyNames.size (); ++yyI)
             {
-                yymessage += yyi == 0 ? ", expecting " : yyi == yynames.size () - 1 ? " or " : ", ";
-                yymessage += yynames[yyi];
+                yyMessage += yyI == 0 ? ", expecting " : yyI == yyNames.size () - 1 ? " or " : ", ";
+                yyMessage += yyNames[yyI];
             }
         }
-        return yymessage;
+        return yyMessage;
     }
 
     /**
@@ -1616,36 +1616,36 @@ public:
      */
     std::vector<int> yyGetExpectedTokens () const
     {
-        std::vector<int> yytokens;
+        std::vector<int> yyTokens;
         if (_yyStateStack.empty ())
         {
-            return yytokens;
+            return yyTokens;
         }
-        for (int yyi = 0; yyi <= yy_maxTerminal; ++yyi)
+        for (int yyI = 0; yyI <= yy_maxTerminal; ++yyI)
         {
-            int yycolumn = yy_parser_ecs[yyi];
+            int yyColumnIndex = yy_parser_ecs[yyI];
             // not the error token, nor tokens that no rule uses
-            if (yycolumn == 1 || yycolumn == 2 || (yy_ignore && yycolumn == 3) ||
-                (yy_capture && yycolumn == 4))
+            if (yyColumnIndex == 1 || yyColumnIndex == 2 || (yy_ignore && yyColumnIndex == 3) ||
+                (yy_capture && yyColumnIndex == 4))
             {
                 continue;
             }
-            if (yyIsExpected (yycolumn))
+            if (yyIsExpected (yyColumnIndex))
             {
-                yytokens.push_back (yyi);
+                yyTokens.push_back (yyI);
             }
         }
-        return yytokens;
+        return yyTokens;
     }
 
     /**
      * Whether no rule uses a token.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the number of the token.
      * @return  true if none does.
      */
-    static bool isUnhandledTerminal (int yytoken) { return yyColumn (yytoken) == 2; }
+    static bool isUnhandledTerminal (int yyToken) { return yyColumn (yyToken) == 2; }
 
     /**
      * The next token. For the actions of rules with the error token.
@@ -1685,45 +1685,45 @@ private:
     /**
      * The column of a token in the parser tables.
      *
-     * @param   yytoken
+     * @param   yyToken
      *          the number of the token.
      * @return  the column; 2 for a token that no rule uses.
      */
-    static int yyColumn (int yytoken)
+    static int yyColumn (int yyToken)
     {
-        return yytoken >= 0 && yytoken <= yy_maxTerminal ? yy_parser_ecs[yytoken] : 2;
+        return yyToken >= 0 && yyToken <= yy_maxTerminal ? yy_parser_ecs[yyToken] : 2;
     }
 
     /**
      * Whether the parser can shift a token, or accept. It goes through the reductions on a copy of
      * the states.
      *
-     * @param   yycolumn
+     * @param   yyColumnIndex
      *          the column of the token.
      * @return  true if it can.
      */
-    bool yyIsExpected (int yycolumn) const
+    bool yyIsExpected (int yyColumnIndex) const
     {
-        std::vector<int> yystates;
-        for (const YYSymbol& yysymbol : _yyStateStack)
+        std::vector<int> yyStates;
+        for (const YYSymbol& yySymbol : _yyStateStack)
         {
-            yystates.push_back (yysymbol.state);
+            yyStates.push_back (yySymbol.state);
         }
         // the limit is for ambiguous grammars that can reduce forever
-        for (std::size_t yysteps = yystates.size () + 10000; yysteps > 0; --yysteps)
+        for (std::size_t yySteps = yyStates.size () + 10000; yySteps > 0; --yySteps)
         {
-            int yystate = yyParserAction (yystates.back (), yycolumn);
-            if (yystate >= 0)
+            int yyState = yyParserAction (yyStates.back (), yyColumnIndex);
+            if (yyState >= 0)
             {
-                return yystate > 0;
+                return yyState > 0;
             }
-            int yyrule = -yystate;
-            if (yyrule == 1)
+            int yyRule = -yyState;
+            if (yyRule == 1)
             {
-                return yycolumn == 0;
+                return yyColumnIndex == 0;
             }
-            yystates.resize (yystates.size () - yy_parser_rules[yyrule]);
-            yystates.push_back (yyParserGoto (yystates.back (), yyrule));
+            yyStates.resize (yyStates.size () - yy_parser_rules[yyRule]);
+            yyStates.push_back (yyParserGoto (yyStates.back (), yyRule));
         }
         return false;
     }
@@ -1731,13 +1731,13 @@ private:
     /**
      * The value of a symbol of the rule, for its action.
      *
-     * @param   yyarg
+     * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1.
      * @return  the value.
      */
-    YYValue& yyArgValue (int yyarg)
+    YYValue& yyArgValue (int yyArgIndex)
     {
-        return _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyarg)].value;
+        return _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyArgIndex)].value;
     }
 
     /**
@@ -1745,25 +1745,25 @@ private:
      *
      * @tparam  I
      *          the alternative of YYValue that has the type.
-     * @param   yyarg
+     * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1.
      * @return  the value.
      * @throws  std::logic_error
      *          if the value has another type.
      */
     template <std::size_t I>
-    auto& yyArg (int yyarg)
+    auto& yyArg (int yyArgIndex)
     {
-        auto* yyvalue = std::get_if<I> (&yyArgValue (yyarg));
-        if (!yyvalue)
+        auto* yyValuePtr = std::get_if<I> (&yyArgValue (yyArgIndex));
+        if (!yyValuePtr)
         {
             throw std::logic_error (
                 "the value of " +
                 getSymbolName (
-                    _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyarg)].token) +
+                    _yyStateStack[_yyArgStart + static_cast<std::size_t> (yyArgIndex)].token) +
                 " does not have the type that its lex action gives it");
         }
-        return *yyvalue;
+        return *yyValuePtr;
     }
 
     /**
@@ -1775,20 +1775,20 @@ private:
      *          the alternative of YYValue that is a group.
      * @tparam  L
      *          the alternative of YYValue that is a list.
-     * @param   yyarg
+     * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1.
      * @return  the node.
      * @throws  std::logic_error
      *          if the value has another type.
      */
     template <class Node, std::size_t N, std::size_t L>
-    Node& yyNodeArg (int yyarg)
+    Node& yyNodeArg (int yyArgIndex)
     {
-        if (auto* yylist = std::get_if<L> (&yyArgValue (yyarg)))
+        if (auto* yyList = std::get_if<L> (&yyArgValue (yyArgIndex)))
         {
-            return *yylist;
+            return *yyList;
         }
-        return yyArg<N> (yyarg);
+        return yyArg<N> (yyArgIndex);
     }
 
     /**
@@ -1798,24 +1798,24 @@ private:
      *          the type of the node.
      * @tparam  I
      *          the alternative of YYValue that has the type.
-     * @param   yysymbol
+     * @param   yySymbol
      *          the number of the node's symbol.
-     * @param   yyname
+     * @param   yyName
      *          the name of that symbol. It is not copied.
-     * @param   yyrule
+     * @param   yyRule
      *          the number of the rule.
-     * @param   yycount
+     * @param   yyCount
      *          the number of symbols.
      */
     template <class Node, std::size_t I>
-    void yyMakeNode (int yysymbol, const char* yyname, int yyrule, int yycount)
+    void yyMakeNode (int yySymbol, const char* yyName, int yyRule, int yyCount)
     {
-        Node yynode (yysymbol, yyname, yyrule);
-        for (int yyi = 1; yyi <= yycount; ++yyi)
+        Node yyNode (yySymbol, yyName, yyRule);
+        for (int yyI = 1; yyI <= yyCount; ++yyI)
         {
-            yynode.add (std::move (yyArgValue (yyi)));
+            yyNode.add (std::move (yyArgValue (yyI)));
         }
-        yyValueRef ().template emplace<I> (std::move (yynode));
+        yyValueRef ().template emplace<I> (std::move (yyNode));
     }
 
     /**
@@ -1825,20 +1825,20 @@ private:
      *          the type of the node.
      * @tparam  I
      *          the alternative of YYValue that has the type.
-     * @param   yycount
+     * @param   yyCount
      *          the number of symbols, with the first one.
      * @throws  std::logic_error
      *          if the first value has another type.
      */
     template <class Node, std::size_t I>
-    void yyAppendNode (int yycount)
+    void yyAppendNode (int yyCount)
     {
-        Node yynode (std::move (yyArg<I> (1)));
-        for (int yyi = 2; yyi <= yycount; ++yyi)
+        Node yyNode (std::move (yyArg<I> (1)));
+        for (int yyI = 2; yyI <= yyCount; ++yyI)
         {
-            yynode.add (std::move (yyArgValue (yyi)));
+            yyNode.add (std::move (yyArgValue (yyI)));
         }
-        yyValueRef ().template emplace<I> (std::move (yynode));
+        yyValueRef ().template emplace<I> (std::move (yyNode));
     }
 
     /** Makes the parser start over. */
@@ -1962,27 +1962,27 @@ struct CalcParser<Derived>::YYSymbol
     /**
      * A symbol without a value.
      *
-     * @param   yyt
+     * @param   yyT
      *          the token.
-     * @param   yys
+     * @param   yyS
      *          the state.
      */
-    YYSymbol (int yyt, int yys) : token (yyt), state (yys) {}
+    YYSymbol (int yyT, int yyS) : token (yyT), state (yyS) {}
 
     /**
      * A symbol with a value.
      *
-     * @param   yyt
+     * @param   yyT
      *          the token.
-     * @param   yys
+     * @param   yyS
      *          the state.
-     * @param   yyv
+     * @param   yyV
      *          the value, which is moved.
      */
-    YYSymbol (int yyt, int yys, YYValue&& yyv)
-        : token (yyt)
-        , state (yys)
-        , value (std::move (yyv))
+    YYSymbol (int yyT, int yyS, YYValue&& yyV)
+        : token (yyT)
+        , state (yyS)
+        , value (std::move (yyV))
     {
     }
     /** Symbols can only be moved, since their values can be move-only. */
