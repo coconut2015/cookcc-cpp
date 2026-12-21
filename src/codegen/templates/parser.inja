@@ -41,17 +41,17 @@ private:
     /**
      * The [[cookcc::token_name]] of a token.
      *
-     * @param   token
+     * @param   yytoken
      *          the number of the token.
      * @return  the name, or null if it has none.
      */
-    static const char* yyReadableName (int token)
+    static const char* yyReadableName (int yytoken)
     {
 ## if length (parser.readableNames) == 0
-        (void)token;
+        (void)yytoken;
         return nullptr;
 ## else
-        switch (token)
+        switch (yytoken)
         {
 ##   for token in parser.readableNames
             case {{ token.value }}:
@@ -68,33 +68,33 @@ private:
      *
      * @param   yystate
      *          the state of the parser.
-     * @param   column
+     * @param   yycolumn
      *          the column of the token.
      * @return  > 0 a state to shift to,
      *          < 0 minus a rule to reduce, or
      *          0   for an error.
      */
-    static int yyParserAction (int yystate, int column)
+    static int yyParserAction (int yystate, int yycolumn)
     {
 ## if parser.table == "ecs"
-        return yy_parser_next[yystate * yy_parser_nextColumns + column];
+        return yy_parser_next[yystate * yy_parser_nextColumns + yycolumn];
 ## else if parser.hasDefault
-        while (yy_parser_check[column + yy_parser_base[yystate]] != yystate)
+        while (yy_parser_check[yycolumn + yy_parser_base[yystate]] != yystate)
         {
             yystate = yy_parser_default[yystate];
             if (yystate >= yy_parserStates)
             {
 ##   if parser.hasMeta
-                column = yy_parser_meta[column];
+                yycolumn = yy_parser_meta[yycolumn];
 ##   else
-                column = 0;
+                yycolumn = 0;
 ##   endif
             }
         }
-        return yy_parser_next[column + yy_parser_base[yystate]];
+        return yy_parser_next[yycolumn + yy_parser_base[yystate]];
 ## else
-        int i = column + yy_parser_base[yystate];
-        return yy_parser_check[i] == yystate ? yy_parser_next[i] : 0;
+        int yyi = yycolumn + yy_parser_base[yystate];
+        return yy_parser_check[yyi] == yystate ? yy_parser_next[yyi] : 0;
 ## endif
     }
 
@@ -103,26 +103,26 @@ private:
      *
      * @param   yystate
      *          the state before it.
-     * @param   rule
+     * @param   yyrule
      *          the rule that made the nonterminal.
      * @return  the next state.
      */
-    static int yyParserGoto (int yystate, int rule)
+    static int yyParserGoto (int yystate, int yyrule)
     {
 ## if parser.table == "ecs"
-        return yy_parser_next[yystate * yy_parser_nextColumns + yy_parser_lhs[rule]];
+        return yy_parser_next[yystate * yy_parser_nextColumns + yy_parser_lhs[yyrule]];
 ## else
-        int column = yy_parser_lhs[rule] - {{ parser.usedTerminals }};
+        int yycolumn = yy_parser_lhs[yyrule] - {{ parser.usedTerminals }};
         yystate += {{ parser.baseAdd }};
 ##   if parser.hasGotoDefault
-        while (yy_parser_check[column + yy_parser_base[yystate]] != yystate)
+        while (yy_parser_check[yycolumn + yy_parser_base[yystate]] != yystate)
         {
             yystate = yy_parser_gotodefault[yystate - {{ parser.baseAdd }}];
         }
-        return yy_parser_next[column + yy_parser_base[yystate]];
+        return yy_parser_next[yycolumn + yy_parser_base[yystate]];
 ##   else
-        int i = column + yy_parser_base[yystate];
-        return yy_parser_check[i] == yystate ? yy_parser_next[i] : 0;
+        int yyi = yycolumn + yy_parser_base[yystate];
+        return yy_parser_check[yyi] == yystate ? yy_parser_next[yyi] : 0;
 ##   endif
 ## endif
     }

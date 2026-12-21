@@ -19,7 +19,8 @@
 #         -P output.cmake
 #
 # CASE is the name of a <case>.hpp with a <case>.expected (the file after the #include is added),
-# or one of: other_path, relative_dir, unreachable, keep_grammar, other_class, moved, not_ours, old_header, dash_o, read_only, no_base.
+# or one of: other_path, relative_dir, unreachable, keep_grammar, other_class, moved, not_ours,
+# old_header, dash_o, read_only, no_base, no_base_include, no_base_derived.
 
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
@@ -196,6 +197,26 @@ elseif (CASE STREQUAL "no_base")
     if (EXISTS "${header}")
         message (FATAL_ERROR "a header was written without a base class name")
     endif ()
+
+elseif (CASE STREQUAL "no_base_include")
+    # the same when the grammar includes the output before it is written
+    copy (no_base_include.hpp calc.hpp)
+    run (calc.hpp 1
+         "calc.hpp:5:[0-9]+: error: the generated base class needs a name: \\[\\[cookcc::option \\(base = CalcBase\\)\\]\\]")
+    if (output MATCHES "not found")
+        message (FATAL_ERROR "the output is not found:\n${output}")
+    endif ()
+    if (EXISTS "${header}")
+        message (FATAL_ERROR "a header was written without a base class name")
+    endif ()
+
+elseif (CASE STREQUAL "no_base_derived")
+    # and the class derives from the base that is not written
+    file (READ "${dir}/no_base_include.hpp" text)
+    string (REPLACE "\nCalc\n" "\nCalc : public CalcBase<Calc>\n" text "${text}")
+    file (WRITE "${WORK}/calc.hpp" "${text}")
+    run (calc.hpp 1
+         "calc.hpp:3:1: note: this includes the output, which is not written yet; the tool stands in for it only when the grammar class names its base class: \\[\\[cookcc::option \\(base = Name\\)\\]\\]")
 
 else ()
     message (FATAL_ERROR "unknown case '${CASE}'")

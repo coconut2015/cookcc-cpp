@@ -51,6 +51,9 @@ Arguments
    * - ``LEXER_TABLE``, ``PARSER_TABLE``
      - The :doc:`table formats <../reference/table-formats>`. They win over the
        options of the class.
+   * - ``LONG_TOKENS``
+     - ``ON`` or ``OFF``: whether the lexer is made :doc:`faster for long tokens
+       <../reference/long-tokens>`. It wins over the option of the class.
    * - ``FLAGS``
      - More compiler flags for reading the grammar.
 

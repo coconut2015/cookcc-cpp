@@ -13,7 +13,8 @@ helps you to decide whether to turn it off:
    My
 
 On the command line, ``--no-long-tokens`` turns it off, and ``--long-tokens`` on, whatever
-the class says. With CMake, set it in the class.
+the class says. In CMake, ``LONG_TOKENS ON`` or ``LONG_TOKENS OFF`` in
+:doc:`cookcc_generate () <../build/cmake>` does the same.
 
 Should I keep it on?
 --------------------

@@ -66,34 +66,34 @@ private:
      *
      * @param   yystate
      *          the state before it.
-     * @param   symbol
+     * @param   yysymbol
      *          a char, or yy_eof.
      * @return  the next state, or 0 if there is none.
      */
-    static int yyNext (int yystate, int symbol)
+    static int yyNext (int yystate, int yysymbol)
     {
 ## if lexer.table == "full"
-        return static_cast<int> (yy_next[yystate + 1 + symbol]);
+        return static_cast<int> (yy_next[yystate + 1 + yysymbol]);
 ## else if lexer.table == "ecs"
-        return static_cast<int> (yy_next[yystate + yy_ecs[symbol]]);
+        return static_cast<int> (yy_next[yystate + yy_ecs[yysymbol]]);
 ## else
-        int c = yy_ecs[symbol];
+        int yyc = yy_ecs[yysymbol];
 ##   if lexer.hasDefault
-        while (yy_check[c + yy_base[yystate]] != yystate)
+        while (yy_check[yyc + yy_base[yystate]] != yystate)
         {
             yystate = yy_default[yystate];
             if (yystate >= yy_states)
             {
 ##     if lexer.hasMeta
-                c = yy_meta[c];
+                yyc = yy_meta[yyc];
 ##     else
-                c = 0;
+                yyc = 0;
 ##     endif
             }
         }
-        return yy_next[c + yy_base[yystate]];
+        return yy_next[yyc + yy_base[yystate]];
 ##   else
-        return yy_check[c + yy_base[yystate]] == yystate ? yy_next[c + yy_base[yystate]] : 0;
+        return yy_check[yyc + yy_base[yystate]] == yystate ? yy_next[yyc + yy_base[yystate]] : 0;
 ##   endif
 ## endif
     }

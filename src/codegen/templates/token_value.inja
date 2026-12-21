@@ -6,16 +6,16 @@ public:
      *
      * @tparam  Token
      *          the type of {{ tokenEnum }}.
-     * @param   token
+     * @param   yytoken
      *          the token.
      * @return  its number, or -1 if it is not one of the enumerators.
      */
     template <class Token>
-    static constexpr int yyTokenValue (Token token)
+    static constexpr int yyTokenValue (Token yytoken)
     {
         static_assert (std::is_same_v<Token, typename Derived::{{ tokenEnumName }}>, "a token of {{ tokenEnum }}");
 ## for token in tokens
-        if (token == Derived::{{ tokenEnumName }}::{{ token.name }})
+        if (yytoken == Derived::{{ tokenEnumName }}::{{ token.name }})
         {
             return {{ token.value }};
         }

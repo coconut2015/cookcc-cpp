@@ -21,6 +21,7 @@ Generates the lexer and parser of a grammar class in the build of a target:
                      [DEPENDS <file>...]
                      [LEXER_TABLE full|ecs|compressed]
                      [PARSER_TABLE ecs|compressed]
+                     [LONG_TOKENS ON|OFF]
                      [FLAGS <flag>...])
 
 TARGET    an executable or a library. The header is generated before it is compiled, and its
@@ -34,6 +35,9 @@ GRAMMAR   the file with the grammar class. The class names the header to generat
 SOURCES   the sources that include the grammar. The compiler flag that turns off the warnings about
           the [[cookcc::...]] tags is added to these only; without SOURCES, to the whole target.
 DEPENDS   other files that change the grammar, such as headers with macros it uses.
+LONG_TOKENS
+          ON or OFF: whether the lexer is made faster for long tokens, instead of the long_tokens
+          option of the class.
 FLAGS     more flags for reading the grammar, such as -std=c++20. The standard is the CXX_STANDARD
           of the target, or C++17.
 
@@ -71,7 +75,8 @@ function (_cookcc_output grammar result)
 endfunction ()
 
 function (cookcc_generate)
-    cmake_parse_arguments (PARSE_ARGV 0 arg "" "TARGET;GRAMMAR;LEXER_TABLE;PARSER_TABLE"
+    cmake_parse_arguments (PARSE_ARGV 0 arg ""
+                           "TARGET;GRAMMAR;LEXER_TABLE;PARSER_TABLE;LONG_TOKENS"
                            "SOURCES;DEPENDS;FLAGS")
     if (DEFINED arg_UNPARSED_ARGUMENTS)
         message (FATAL_ERROR "cookcc_generate: unknown arguments: ${arg_UNPARSED_ARGUMENTS}")
@@ -123,6 +128,13 @@ function (cookcc_generate)
     endif ()
     if (arg_PARSER_TABLE)
         list (APPEND flags --parser-table "${arg_PARSER_TABLE}")
+    endif ()
+    if (DEFINED arg_LONG_TOKENS)
+        if (arg_LONG_TOKENS)
+            list (APPEND flags --long-tokens)
+        else ()
+            list (APPEND flags --no-long-tokens)
+        endif ()
     endif ()
 
     # what the target's own sources are compiled with; an INTERFACE library has only the INTERFACE
