@@ -74,7 +74,7 @@ Decided by the owner, 2026-12-17.
   CookCC version the tool needs, and a tag with release notes.
 
 After 1.0: C++20 tag members (D4), `COOKCC(...)` macro and structured comments, C++26 annotations
-(D7), debug output, `compile_commands.json` reading (until then the tool takes
+(D7, which wait until compilers support them; owner, 2026-12-20), debug output, `compile_commands.json` reading (until then the tool takes
 `-I`/`-D`/`-std` on the command line).
 
 ## 4. Repository layout
