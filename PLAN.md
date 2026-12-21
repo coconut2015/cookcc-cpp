@@ -40,12 +40,12 @@ Decided by the owner, 2026-12-17.
 | 9 | How the tool finds CookCC | `--cookcc <jar>`, else the `COOKCC_JAR` environment variable, else next to the tool; Java from `JAVA_HOME`, else `java` on the PATH. `cookcc_generate` takes a `COOKCC_JAR` CMake cache variable and passes it as `--cookcc`. |
 | 10 | Generated code | **inja** templates (`src/codegen/templates/`), built into the tool. inja and nlohmann/json, which it needs, are vendored under `third_party/`. Decided by the owner, 2026-12-19. |
 
-## 3. Scope of the first version (0.1)
+## 3. Scope: 0.1 and 1.0
 
-0.1 is the minimum that the tool needs to have, not an official release. The first release comes after
-the official release of CookCC 1.0.0 (owner, 2026-12-19). Its version number is open.
+0.1 is the minimum that the tool needs to have, not an official release. The first release is 1.0
+(owner, 2026-12-20), and it comes after the official release of CookCC 1.0.0 (owner, 2026-12-19).
 
-In:
+0.1 has:
 
 - C++17 attribute spelling only (D3): `option`, `tokens` with `left`/`right`/`nonassoc`/`group`,
   `shortcut`, `lex` (pattern, token, state, nocase), `rule` (lhs, rhs, args, precedence), `ignore` (list, capture).
@@ -58,9 +58,23 @@ In:
 - Errors from the tool and from CookCC shown at the C++ source position.
 - CMake function `cookcc_generate` (D10).
 
-Later (not 0.1): C++20 tag members (D4), `COOKCC(...)` macro and structured comments, C++26
-annotations (D7), positions (`position` option) of tokens and nodes, Unicode input
-(D9, after the benchmark), `-eob`, debug output, `compile_commands.json` reading (0.1 takes
+1.0 has all of 0.1 and these (owner, 2026-12-20):
+
+- Positions: the `position` option, with line and column of tokens and nodes, as in CookCC.
+- Unicode input (D9). How the input is read (UTF-8 bytes or decoded code points) is to be settled
+  first, with the benchmark in `tests/benchmark/` to check what it costs.
+- The end-of-buffer marker (`-eob`), as in CookCC: a `\0` after the last character read, so the
+  scanning loop does not test for the end of the buffer. Whether it pays off in C++, and for which
+  tables, is measured with the benchmark, together with `long_tokens`.
+- Gaps found while building 0.1: a `LONG_TOKENS` argument for `cookcc_generate`; a clear error when a
+  grammar includes its own output but has no `base`; local names in the generated code that can hide
+  a lexer state; Doxygen comments on the `__COOKCC__` placeholder; the golden tests on Windows CI; a
+  FetchContent example and a getting-started page in the guide.
+- Release work: a version in the tool (`--version`) and in the CMake package, a CHANGELOG, the
+  CookCC version the tool needs, and a tag with release notes.
+
+After 1.0: C++20 tag members (D4), `COOKCC(...)` macro and structured comments, C++26 annotations
+(D7), debug output, `compile_commands.json` reading (until then the tool takes
 `-I`/`-D`/`-std` on the command line).
 
 ## 4. Repository layout
@@ -229,7 +243,7 @@ Done 2026-12-18; the pre-multiplied table layout came on 2026-12-19:
   (`src/codegen/templates/lexer_runtime.inja`) follow CookCC's Java template and use
   `if constexpr` on the lexer's features. The tool emits the tables, with each element type picked
   from the array's `max`, plus `yyNext ()` for the table format and a switch in `yyLex ()` that calls the actions.
-- CookCC runs with `-eob off`: the end-of-buffer marker is for later (section 3).
+- CookCC runs with `-eob off`: the end-of-buffer marker comes in 1.0 (section 3).
 - An action that returns the token enum is turned into CookCC's number by the generated
   `yyTokenValue ()`. `yyLex ()` returns CookCC's numbers, as the Java lexer does. The value of a
   token is a `std::variant` named through `decltype` on the actions, in a struct that is defined
@@ -287,7 +301,7 @@ Done 2026-12-18:
   for now, so an action that takes one is an error.
 - Character tokens cannot have a precedence, since the token enum holds names only, as in Java's
   annotations. The ported grammars use named tokens for such operators.
-- Not ported from CookCC's tests: `position` (later, section 3), `debug` (no debug output in 0.1),
+- Not ported from CookCC's tests: `position` (1.0, section 3), `debug` (no debug output in 0.1),
   `api/api` (it prints the state stack with Java's `getStateString ()`), and two of the four
   `conflict` grammars, which only test the tables.
 - The pre-multiplied table layout of M4 was done after M6.
