@@ -81,6 +81,7 @@ if (CASE STREQUAL "example")
     endif ()
     calc ("1 + 2 * 3\n(4 - 1) / 3\n" "7\n1\n")
     calc ("+\n" "syntax error: unexpected ADD, expecting '\\n', '(', a number or end of input\n")
+    calc ("#\n" "unexpected character '#'\n")
 
     # nothing to do
     run ("" ${build})
