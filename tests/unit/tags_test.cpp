@@ -332,11 +332,14 @@ TEST_CASE ("countRhsSymbols")
     CHECK (countRhsSymbols ("A ((B) C)") == 3);
     CHECK (countRhsSymbols ("A (C) ((B) C)? D") == 4);
     CHECK (countRhsSymbols ("(D | (D A) B) C") == 2);
+    CHECK (countRhsSymbols ("(A B)+ C") == 2);
+    CHECK (countRhsSymbols ("C (A B)?") == 2);
     // not symbols
     CHECK (countRhsSymbols ("A )") == -1);
     CHECK (countRhsSymbols ("A ()") == -1);
     CHECK (countRhsSymbols ("(A") == -1);
     CHECK (countRhsSymbols ("'ab'") == -1);
+    CHECK (countRhsSymbols ("'\\") == -1);
     CHECK (countRhsSymbols ("A ; B") == -1);
 }
 
