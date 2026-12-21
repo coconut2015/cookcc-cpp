@@ -1,0 +1,16 @@
+exit 0
+--- stdout
+xtx version=1
+lexer table=compressed unicode=false eob=false backup=false bol=false bolstates=false linemode=false yywrap=false position=false
+  stats cases=4 classes=2 eof=256 maxsymbol=256 states=3
+  state INITIAL begin=0
+  case 1 l0 warning_none.hpp:6:15 other newline=true
+  case 2 l1 warning_none.hpp:9:15 eof newline=false
+  case 3 internal=default newline=true
+  case 4 internal=eof newline=false
+  array accept size=3 min=0 max=2
+  array ecs size=257 min=0 max=1
+  array base size=3 min=0 max=0
+  array next size=2 min=1 max=2
+  array check size=2 min=0 max=0
+--- stderr

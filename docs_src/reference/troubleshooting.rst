@@ -69,5 +69,8 @@ character.
 CookCC warns that states do not cover all characters
 ----------------------------------------------------
 
-Characters that no pattern matches are copied to the standard output. Add a pattern
-such as ``.|\n`` to each state in the warning.
+A state in the warning lacks a pattern for some characters, or for the end of the
+input. CookCC then adds a default rule to it, which copies the characters to the
+standard output and ends at the end of the input. Give each state in the warning a
+pattern such as ``.|\n`` and an ``<<EOF>>`` pattern: without ``<<EOF>>``, a state
+is in the warning even when its other patterns cover every character.

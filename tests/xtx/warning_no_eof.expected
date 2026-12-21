@@ -1,0 +1,17 @@
+exit 0
+--- stdout
+xtx version=1
+lexer table=compressed unicode=false eob=false backup=false bol=false bolstates=false linemode=false yywrap=false position=false
+  stats cases=3 classes=2 eof=256 maxsymbol=256 states=3
+  state INITIAL begin=0
+  case 1 l0 warning_no_eof.hpp:7:15 other newline=true
+  case 2 internal=default newline=true
+  case 3 internal=eof newline=false
+  array accept size=3 min=0 max=3
+  array ecs size=257 min=0 max=1
+  array base size=3 min=0 max=0
+  array next size=2 min=1 max=2
+  array check size=2 min=0 max=0
+--- stderr
+warning_no_eof.hpp:4:7: warning: The following states do not have patterns that cover all character sets:
+	[INITIAL]
