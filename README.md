@@ -69,10 +69,10 @@ That is all there is to write:
 - **Actions are member functions.** They take typed parameters and return typed values instead of
   using `$1` and `$$`, and the types are checked when the parser is generated.
 
-As in CookCC's Java front end, a lex action without `token =` that returns `int`, such as
-`character ()`, returns that number as the token, and with `token =` an `int` is the token's value.
-A rule action that returns `int` ends the parse with that value, so the example's rules use `long`
-for their values.
+As in CookCC's Java front end, a lex action with `token =` returns that token, and what it returns,
+of any type, `int` too, is the token's value. Only an action without `token =`, such as
+`character ()`, returns an `int` as the token itself. A rule action that returns `int` ends the
+parse with that value, so the example's rules use `long` for their values.
 
 The tool reads the tags with Clang, runs CookCC to compute the tables and writes a header-only
 lexer and parser with no library to link. Only a grammar with lists or groups, such as `X*` or
