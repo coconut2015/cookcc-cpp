@@ -12,7 +12,7 @@ public:
      */
     std::string_view yyText (std::string_view yyName) const
     {
-        switch (_yyGroupCase)
+        switch (m_yyGroupCase)
         {
 ## for c in lexer.groupCases
             case {{ c.value }}:

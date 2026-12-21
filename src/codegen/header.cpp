@@ -871,7 +871,7 @@ namespace cookcc::codegen
                 m_diags.error (m_g.pos, "a named group in whole characters needs a Unicode lexer, "
                                         "which cookcc-cpp does not generate yet");
             }
-            std::string expr = p.fromEnd ? "_yyGroupLength - " + std::to_string (p.offset)
+            std::string expr = p.fromEnd ? "m_yyGroupLength - " + std::to_string (p.offset)
                                          : "std::size_t (" + std::to_string (p.offset) + ")";
             for (const xtx::Scan& s : p.scans)
             {

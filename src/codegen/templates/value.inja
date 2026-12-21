@@ -21,7 +21,7 @@ public:
 ## endif
 private:
     /** The value of the last token or rule. A pointer, since YYValue is not complete here. */
-    std::unique_ptr<YYValue> _yyValue;
+    std::unique_ptr<YYValue> m_yyValue;
 
     /**
      * The value of the last token or rule, to change it.
@@ -30,11 +30,11 @@ private:
      */
     YYValue& yyValueRef ()
     {
-        if (!_yyValue)
+        if (!m_yyValue)
         {
-            _yyValue = std::make_unique<YYValue> ();
+            m_yyValue = std::make_unique<YYValue> ();
         }
-        return *_yyValue;
+        return *m_yyValue;
     }
 
 public:
