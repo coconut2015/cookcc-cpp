@@ -221,7 +221,7 @@ namespace cookcc::xtx
     {
         long value = 0;
         std::string id;
-        /** empty, or ?, *, +, | or group for a production CookCC adds */
+        /** empty, or ?, *, + or | for a production CookCC adds */
         std::string internal;
         std::string lhs;
         long symbol = 0;

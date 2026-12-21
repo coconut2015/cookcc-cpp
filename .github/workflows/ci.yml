@@ -15,8 +15,9 @@ permissions:
   contents: read
 
 env:
-  # coconut2015/cookcc master with -lang xtx (PR 122) and the class escapes such as \s (PR 124)
-  COOKCC_COMMIT: 49cff66f95a8d6dd4065ed9354f6cccd4d26792b
+  # coconut2015/cookcc master with the warning for states without <<EOF>> (PR 143) and the error
+  # for ignored tokens in rules (PR 142)
+  COOKCC_COMMIT: 7f7109b94b6b09d929e7032b4d4a67456ef814d2
   LLVM_VERSION: '22'
 
 jobs:

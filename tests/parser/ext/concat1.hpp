@@ -1,7 +1,6 @@
 // CookCC's tests/java/parser/ext/concat1.
 
 #include "concat1_parser.hpp"
-#include "show.hpp"
 
 #include <iostream>
 #include <string>
@@ -30,10 +29,12 @@ public:
     [[cookcc::rule (stmt_list, "stmt_list stmt")]]
     void skip () {}
 
+    // the parentheses group nothing: the rule is A B A, with three values
     [[cookcc::rule (stmt, "A ( B A )")]]
-    void stmt (const std::string& a, const ASTNode& b)
+    void stmt (const std::string& first, const std::string& second, const std::string& third)
     {
-        std::cout << "@1 = " << a << "\n";
-        std::cout << "@2 = " << show (b) << "\n";
+        std::cout << "@1 = " << first << "\n";
+        std::cout << "@2 = " << second << "\n";
+        std::cout << "@3 = " << third << "\n";
     }
 };

@@ -80,7 +80,7 @@ parse with that value.
 
 The tool reads the tags with Clang, runs CookCC to compute the tables and writes a header-only
 lexer and parser with no library to link. Only a grammar with lists or groups, such as `X*` or
-`(X Y)`, also needs the header [cookcc/ast.hpp](include/cookcc/ast.hpp) for their values.
+`(X Y)?`, also needs the header [cookcc/ast.hpp](include/cookcc/ast.hpp) for their values.
 
 **Status: the lexer and the parser are generated; no release yet.** The tool uses the XML Table Exchange format
 of CookCC (`-lang xtx`, [cookcc#93](https://github.com/coconut2015/cookcc/issues/93)). See

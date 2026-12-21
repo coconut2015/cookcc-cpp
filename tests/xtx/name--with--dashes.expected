@@ -14,5 +14,5 @@ lexer table=compressed unicode=false eob=false backup=false bol=false bolstates=
   array next size=3 min=1 max=3
   array check size=3 min=0 max=0
 --- stderr
-name--with--dashes.hpp:3:7: warning: The following states do not have patterns that cover all character sets:
+name--with--dashes.hpp:3:7: warning: The following states have no <<EOF>> rule:
 	[INITIAL]

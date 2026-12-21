@@ -49,8 +49,8 @@ public:
     [[cookcc::rule (f, "'f' NUMBER+", args = 2)]]
     void f (long value);
 
-    // a group is not a list
-    [[cookcc::rule (h, "'h' ( NUMBER NUMBER )", args = 2)]]
+    // a group with alternatives is not a list
+    [[cookcc::rule (h, "'h' ( NUMBER NUMBER | NUMBER NAME )", args = 2)]]
     void h (ASTListNode value);
 
     // an action cannot return any value

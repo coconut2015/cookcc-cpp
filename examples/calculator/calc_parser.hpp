@@ -18,7 +18,7 @@ template <class Derived>
 class CalcParser
 {
 public:
-    /** Stands in for the values of a group, such as (A B). */
+    /** Stands in for the values of a group, such as (A B)? or (A B | C D). */
     struct ASTNode
     {
     };
