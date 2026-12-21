@@ -69,6 +69,7 @@ if (COOKCC_JAR)
     set (lexer_tests
         "api api Api test.input"
         "api view View test.input"
+        "api unmatched Unmatched unmatched.input"
         "manystates manystates ManyStates test.input"
         # the examples of the user guide, docs_src/
         "../docs wordcount WordCount wordcount.input"
@@ -198,6 +199,7 @@ if (COOKCC_JAR)
         "ignore calc4 calc4::Calc test.input"
         "api reset Reset reset.input"
         "api lookahead Lookahead lookahead.input"
+        "api unknown Unknown unknown.input"
         "conflict nonassoc NonAssoc nonassoc.input"
         "conflict dangling Dangling dangling.input"
         "values values Values values.input"

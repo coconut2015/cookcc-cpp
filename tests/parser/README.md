@@ -16,5 +16,6 @@ order only: `tokenname/tokenname.output` and `conflict/nonassoc.output`.
 
 `values/` is not from CookCC: `values` covers the types that values can have, and `nolexer` a class
 with its own `yyLex ()` in a nested namespace. Neither is `api/lookahead`, the errors of
-`yyPeekLookahead ()` and `yyPopLookahead ()`. Their outputs were checked by hand. The errors in value
-types are golden tests in `tests/parser_errors/`.
+`yyPeekLookahead ()` and `yyPopLookahead ()`, nor `api/unknown`, a character that no rule uses,
+which ends the parse. Their outputs were checked by hand. The errors in value types are golden
+tests in `tests/parser_errors/`.
