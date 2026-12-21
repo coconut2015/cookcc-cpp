@@ -4,8 +4,8 @@ xtx version=1
 lexer table=compressed unicode=false eob=false backup=false bol=false bolstates=false linemode=false yywrap=false position=false
   stats cases=4 classes=4 eof=256 maxsymbol=256 states=5
   state INITIAL begin=0
-  case 1 l0 warning_incomplete.hpp:7:15 word newline=false
-  case 2 l1 warning_incomplete.hpp:10:15 space newline=true
+  case 1 l0 warning_incomplete.hpp:8:15 word newline=false
+  case 2 l1 warning_incomplete.hpp:11:15 space newline=true
   case 3 internal=default newline=true
   case 4 internal=eof newline=false
   array accept size=5 min=0 max=4
@@ -15,5 +15,5 @@ lexer table=compressed unicode=false eob=false backup=false bol=false bolstates=
   array check size=7 min=0 max=5
   array default size=6 min=1 max=5
 --- stderr
-warning_incomplete.hpp:4:7: warning: The following states do not have patterns that cover all character sets:
+warning_incomplete.hpp:5:7: warning: The following states do not have patterns that cover all character sets:
 	[INITIAL]
