@@ -21,7 +21,8 @@ The option `long_tokens` is on by default, so all these tests use it. All gramma
 
 `api/` is not from CookCC. It covers the errors of `yyLess ()`, `yyPopInput ()`,
 `yyPopLexerState ()` and `setBufferSize ()`, and `view` has
-`std::string_view` values, which only a grammar without a parser can have. Their outputs were
+`std::string_view` values, which only a grammar without a parser can have, and `unmatched` has no
+pattern for some characters, which CookCC's default rule copies to the output. Their outputs were
 checked by hand.
 
 `manystates/` is not from CookCC either. Its DFA has more than 255 states, so that the `full` table
