@@ -92,7 +92,7 @@ happens after the match:
      - ``void``
      - ``yyLex ()`` returns the token, which has no value.
    * - Yes
-     - Any other type
+     - Any other type, ``int`` too
      - ``yyLex ()`` returns the token, and the result is its value.
    * - No
      - ``void``

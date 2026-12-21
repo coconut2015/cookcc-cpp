@@ -1,6 +1,6 @@
 // What the values of symbols can be: types nested in the grammar class, references, const and static
-// actions, one value for two parameters, YYValue for a symbol with several types, and an action that
-// ends the parse. values.output was checked by hand.
+// actions, one value for two parameters, YYValue for a symbol with several types, a token whose value
+// is an int, and an action that ends the parse. values.output was checked by hand.
 
 #include "values_parser.hpp"
 
@@ -17,7 +17,7 @@ Values : public ValuesParser<Values>
 {
 public:
     enum class [[cookcc::tokens]]
-    Token { NUMBER, NAME, KEY, STOP };
+    Token { NUMBER, NAME, KEY, SIZE, STOP };
 
     struct Pair
     {
@@ -43,6 +43,10 @@ public:
 
     [[cookcc::lex ("'#'[12]", token = KEY)]]
     Key key () { return yyText ()[1] == '1' ? Key::First : Key::Second; }
+
+    // with token =, an int is the value of the token, not a token
+    [[cookcc::lex ("'@'[0-9]+", token = SIZE)]]
+    int size () { return std::stoi (std::string (yyText ().substr (1))); }
 
     [[cookcc::lex ("STOP", token = STOP)]]
     void stop () {}
@@ -103,6 +107,9 @@ public:
     // the value goes to both parameters
     [[cookcc::rule (stmt, "'!' NAME", args = (2, 2))]]
     void twice (std::string a, std::string b) { std::cout << a << a.size () << b << b.size () << "\n"; }
+
+    [[cookcc::rule (stmt, "SIZE")]]
+    void sized (int n) { std::cout << "size " << n << "\n"; }
 
     // item has three types and no value, so the action takes any
     [[cookcc::rule (stmt, "'&' item", args = 2)]]
