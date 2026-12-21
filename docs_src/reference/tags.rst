@@ -53,7 +53,8 @@ Arguments of lex
    * - ``pattern``
      - The pattern, a string.
    * - ``token``
-     - The token to return: an enumerator, or ``$`` for the end of the input.
+     - The token to return: an enumerator, or ``$`` for the end of the input. What
+       the action returns, of any type, ``int`` too, is the token's value.
    * - ``state``
      - The lexer states of the pattern, as in ``"INITIAL,COMMENT"``. The default is
        ``INITIAL``.

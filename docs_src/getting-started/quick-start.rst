@@ -26,14 +26,14 @@ What the parts do:
 - ``[[cookcc::lex]]`` gives a function a pattern. ``number ()`` returns the
   value of the token ``NUMBER``; ``skip ()`` returns nothing, so an operator has
   no value, and spaces are dropped.
-- ``character ()`` has no ``token``, so the ``int`` it returns is the token
-  itself. That is how ``'('`` and ``'\n'`` reach the parser.
+- ``opChar ()`` has no ``token``, so the ``int`` it returns is the token
+  itself. That is how ``'('``, ``')'`` and ``'\n'`` reach the parser.
+- ``errorChar ()`` takes any other character, with the pattern ``.``, and reports
+  it. Without such a pattern, CookCC copies the characters that no pattern matches
+  to the standard output.
 - ``[[cookcc::rule]]`` gives a function a grammar rule, and ``args`` says which
   symbols' values the function takes.
 - The rule ``line : error '\n'`` lets the parser go on after a bad line.
-
-The values are ``long``, not ``int``, since a rule function that returns ``int``
-ends the parse; see :ref:`values-int`.
 
 The program
 -----------

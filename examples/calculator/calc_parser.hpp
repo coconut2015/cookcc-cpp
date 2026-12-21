@@ -99,7 +99,7 @@ private:
     /** The symbol of the end of the input. */
     static constexpr int yy_eof = 256;
     /** The number of states of the DFA. */
-    static constexpr int yy_states = 9;
+    static constexpr int yy_states = 10;
     /** The numbers of the states are multiples of this. */
     static constexpr int yy_row = 1;
 
@@ -144,35 +144,35 @@ public:
 private:
     /** What each state accepts: a case in yyLex (), or 0. */
     static constexpr std::uint8_t yy_accept[] = {
-        0, 7, 6, 4, 2, 3, 5, 1, 8
+        0, 8, 6, 7, 4, 2, 3, 5, 1, 9
     };
     /** The column of each char and of yy_eof; those with the same transitions share one. */
     static constexpr std::uint8_t yy_ecs[] = {
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 4, 0, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 5, 0, 6, 0, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 7
+        0, 0, 0, 0, 0, 0, 0, 0, 9
     };
     /** Where the transitions of each state start in yy_next and yy_check. */
     static constexpr std::uint8_t yy_base[] = {
-        0, 0, 7, 0, 0, 0, 0, 3, 0, 10
+        0, 0, 9, 0, 0, 0, 0, 0, 3, 0, 12
     };
     /** The states after each symbol, with the rows of the states packed into each other. */
     static constexpr std::uint8_t yy_next[] = {
-        1, 2, 3, 4, 5, 6, 7, 8, 2, 7, 0, 0, 0, 0, 0
+        1, 2, 3, 3, 4, 5, 6, 7, 8, 9, 2, 8, 0, 0, 0, 0, 0, 0, 0
     };
     /** The state that each entry of yy_next belongs to. */
     static constexpr std::uint8_t yy_check[] = {
-        0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 9, 9, 9, 9, 9
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 8, 10, 10, 10, 10, 10, 10, 10
     };
     /** The state to look in for the transitions that a state does not have itself. */
     static constexpr std::uint8_t yy_default[] = {
-        9, 9, 1, 9, 9, 9, 9, 1, 9, 9
+        10, 10, 1, 10, 10, 10, 10, 10, 1, 10, 10
     };
 
     /**
@@ -660,19 +660,24 @@ public:
                     self ().skip ();
                     break;
                 }
-                case 7: // character, line 31: .|\n
+                case 7: // opChar, line 31: [()\n]
                 {
-                    return self ().character ();
+                    return self ().opChar ();
                 }
-                case 8: // eof, line 34: <<EOF>>
+                case 8: // errorChar, line 35: .
+                {
+                    self ().errorChar ();
+                    break;
+                }
+                case 9: // eof, line 38: <<EOF>>
                 {
                     self ().eof ();
                     return 0; // $
                 }
-                case 9: // default
+                case 10: // default
                     echo ();
                     break;
-                case 10: // eof
+                case 11: // eof
                     return 0;
                 default:
                     throw std::logic_error ("internal error in the lexer of Calc");
@@ -1311,34 +1316,34 @@ private:
         (void)yyResult;
         switch (yyRule)
         {
-            case 2: // nothing, line 37: program : line*
+            case 2: // nothing, line 41: program : line*
                 self ().nothing ();
                 return false;
-            case 5: // nothing, line 38: line : '\n'
+            case 5: // nothing, line 42: line : '\n'
                 self ().nothing ();
                 return false;
-            case 6: // nothing, line 39: line : error '\n'
+            case 6: // nothing, line 43: line : error '\n'
                 self ().nothing ();
                 return false;
-            case 7: // print, line 42: line : expr '\n'
+            case 7: // print, line 46: line : expr '\n'
                 self ().print (std::move (this->template yyArg<1> (1)));
                 return false;
-            case 8: // same, line 45: expr : NUMBER
+            case 8: // same, line 49: expr : NUMBER
                 yyValueRef ().template emplace<1> (self ().same (std::move (this->template yyArg<1> (1))));
                 return false;
-            case 9: // same, line 46: expr : '(' expr ')'
+            case 9: // same, line 50: expr : '(' expr ')'
                 yyValueRef ().template emplace<1> (self ().same (std::move (this->template yyArg<1> (2))));
                 return false;
-            case 10: // add, line 49: expr : expr ADD expr
+            case 10: // add, line 53: expr : expr ADD expr
                 yyValueRef ().template emplace<1> (self ().add (std::move (this->template yyArg<1> (1)), std::move (this->template yyArg<1> (3))));
                 return false;
-            case 11: // sub, line 52: expr : expr SUB expr
+            case 11: // sub, line 56: expr : expr SUB expr
                 yyValueRef ().template emplace<1> (self ().sub (std::move (this->template yyArg<1> (1)), std::move (this->template yyArg<1> (3))));
                 return false;
-            case 12: // mul, line 55: expr : expr MUL expr
+            case 12: // mul, line 59: expr : expr MUL expr
                 yyValueRef ().template emplace<1> (self ().mul (std::move (this->template yyArg<1> (1)), std::move (this->template yyArg<1> (3))));
                 return false;
-            case 13: // div, line 58: expr : expr DIV expr
+            case 13: // div, line 62: expr : expr DIV expr
                 yyValueRef ().template emplace<1> (self ().div (std::move (this->template yyArg<1> (1)), std::move (this->template yyArg<1> (3))));
                 return false;
             case 3: // @1 : 

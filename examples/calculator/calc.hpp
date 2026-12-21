@@ -28,8 +28,12 @@ public:
     [[cookcc::lex ("[ \t\r]+")]]
     void skip () {}
 
-    [[cookcc::lex (R"(.|\n)")]]
-    int character () { return yyText ()[0]; }
+    [[cookcc::lex (R"([()\n])")]]
+    int opChar () { return yyText ()[0]; }
+
+    // any other character is an error
+    [[cookcc::lex (".")]]
+    void errorChar () { std::cerr << "unexpected character '" << yyText () << "'\n"; }
 
     [[cookcc::lex ("<<EOF>>", token = $)]]
     void eof () {}
