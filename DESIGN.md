@@ -455,9 +455,9 @@ protected:
     static constexpr std::uint16_t s_goto[] = { /* parser tables */ };
 
     int yyLex ();      // the actions do, for example:
-                       //   case 7: _yyValue = self ().parseInt (); return Token::INTEGER;
-    int yyParse ();    //   case 3: _yyValue = self ().parseAssign (get<std::string> (yyGetValue (1)),
-                       //                                           get<NodePtr> (yyGetValue (3)));
+                       //   case 7: m_yyValue = self ().parseInt (); return Token::INTEGER;
+    int yyParse ();    //   case 3: m_yyValue = self ().parseAssign (get<std::string> (yyGetValue (1)),
+                       //                                            get<NodePtr> (yyGetValue (3)));
 private:
     Derived& self () { return static_cast<Derived&> (*this); }
 };

@@ -1,7 +1,7 @@
 Members of the Generated Class
 ==============================
 
-The generated base class has these members. Names that start with ``_yy`` or
+The generated base class has these members. Names that start with ``m_yy`` or
 ``yy_`` are internal and can change.
 
 Input

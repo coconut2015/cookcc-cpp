@@ -440,10 +440,15 @@ main (int argc, char** argv)
     const bool included = !includes.empty ();
     bool found = false;
     std::vector<std::pair<std::string, std::string>> unsaved;
-    if (!outPath.empty () && !early.base.empty ())
+    std::error_code ec;
+    const bool outExists = !outPath.empty () && fs::exists (outPath, ec);
+    if (!outPath.empty () && (!early.base.empty () || !outExists))
     {
-        // clang names an included file after the includer: give it both names
-        std::string stub = cookcc::codegen::writeStub (early.base);
+        // clang names an included file after the includer: give it both names. Without a base
+        // there is nothing to stand in for, but an empty file lets the parse go on, so that the
+        // error says what is missing.
+        std::string stub =
+            early.base.empty () ? std::string () : cookcc::codegen::writeStub (early.base);
         unsaved.emplace_back (outPath.generic_string (), stub);
         fs::path headerParent = fs::path (header).parent_path ();
         fs::path relative = (headerParent.empty () ? fs::path (".") : headerParent) /
@@ -482,8 +487,14 @@ main (int argc, char** argv)
     cookcc::model::Grammar grammar;
     if (!cookcc::reader::readGrammar (header, clangArgs, grammar, diags, unsaved))
     {
-        std::error_code ec;
-        if (included && !early.base.empty () && !found && !fs::exists (outPath, ec))
+        if (included && early.base.empty () && !outExists)
+        {
+            diags.note ({header, includes[0].line, 1},
+                        "this includes the output, which is not written yet; the tool stands in "
+                        "for it only when the grammar class names its base class: "
+                        "[[cookcc::option (base = Name)]]");
+        }
+        else if (included && !found && !outExists)
         {
             diags.note ({header, includes[0].line, 1},
                         "this includes the output, '" + outPath.generic_string () +

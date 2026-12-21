@@ -6,7 +6,7 @@ format (`ecs`, `compressed`), [run_parser.cmake](run_parser.cmake) does this:
 
 1. generates the parser with `cookcc-cpp -o <name>_parser.hpp`, with the format for the lexer and the
    parser;
-2. compiles it with [driver.cpp](driver.cpp) and `-Wall -Wextra -Werror`;
+2. compiles it with [driver.cpp](driver.cpp) and `-Wall -Wextra -Wshadow -Werror`;
 3. runs it on the input, in the test's directory;
 4. compares what it prints to stdout and stderr with `<name>.output`.
 

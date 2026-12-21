@@ -203,6 +203,7 @@ if (COOKCC_JAR)
         "values values Values values.input"
         "values nolexer outer::inner::NoLexer none"
         "values nodes Nodes nodes.input"
+        "names names Names names.input"
         # the examples of the user guide, docs_src/
         "../docs lists Lists lists.input"
         "../docs recover Recover recover.input")
@@ -235,7 +236,8 @@ if (COOKCC_JAR)
     # the output file and the #include of it that the tool adds; tests/output/output.cmake
     foreach (case after_include crlf bom ifdef no_include namespace other_path relative_dir
                   unreachable keep_grammar other_class
-                  moved not_ours old_header dash_o read_only no_base)
+                  moved not_ours old_header dash_o read_only no_base no_base_include
+                  no_base_derived no_base_old no_base_no_include parse_error)
         add_test (NAME output.${case}
                   COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
                           -DTESTS=${CMAKE_CURRENT_SOURCE_DIR} -DCASE=${case}

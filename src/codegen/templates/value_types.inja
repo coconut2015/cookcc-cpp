@@ -100,24 +100,29 @@ struct {{ base }}<Derived>::YYSymbol
     /**
      * A symbol without a value.
      *
-     * @param   t
+     * @param   yyT
      *          the token.
-     * @param   s
+     * @param   yyS
      *          the state.
      */
-    YYSymbol (int t, int s) : token (t), state (s) {}
+    YYSymbol (int yyT, int yyS) : token (yyT), state (yyS) {}
 
     /**
      * A symbol with a value.
      *
-     * @param   t
+     * @param   yyT
      *          the token.
-     * @param   s
+     * @param   yyS
      *          the state.
-     * @param   v
+     * @param   yyV
      *          the value, which is moved.
      */
-    YYSymbol (int t, int s, YYValue&& v) : token (t), state (s), value (std::move (v)) {}
+    YYSymbol (int yyT, int yyS, YYValue&& yyV)
+        : token (yyT)
+        , state (yyS)
+        , value (std::move (yyV))
+    {
+    }
     /** Symbols can only be moved, since their values can be move-only. */
     YYSymbol (YYSymbol&&) = default;
 

@@ -16,18 +16,19 @@
                     };
 ##   endif
 ##   if c.trail == "end"
-                    _yyLength -= {{ c.trailLength }};
-                    _yyMatchStart -= {{ c.trailLength }};
+                    m_yyLength -= {{ c.trailLength }};
+                    m_yyMatchStart -= {{ c.trailLength }};
 ##   else if c.trail == "start"
-                    _yyLength = {{ c.trailLength }};
-                    _yyMatchStart = _yyTextStart + {{ c.trailLength }};
+                    m_yyLength = {{ c.trailLength }};
+                    m_yyMatchStart = m_yyTextStart + {{ c.trailLength }};
 ##   else if c.trail == "split"
-                    _yyLength = yyTrailSplit (yy_trail{{ c.value }}Head, yy_trail{{ c.value }}Tail);
-                    _yyMatchStart = _yyTextStart + _yyLength;
+                    m_yyLength =
+                        yyTrailSplit (yy_trail{{ c.value }}Head, yy_trail{{ c.value }}Tail);
+                    m_yyMatchStart = m_yyTextStart + m_yyLength;
 ##   endif
 ##   if c.hasGroups
-                    _yyGroupCase = {{ c.value }};
-                    _yyGroupLength = _yyLength;
+                    m_yyGroupCase = {{ c.value }};
+                    m_yyGroupLength = m_yyLength;
 ##   endif
 ##   if c.action == "continue"
                     self ().{{ c.method }} ();
@@ -43,7 +44,7 @@
                     self ().{{ c.method }} ();
 ##     endif
 ##     if c.tokens != ""
-                    return yy_tokens[yycase - {{ c.firstCase }}];
+                    return yy_tokens[yyCase - {{ c.firstCase }}];
 ##     else
                     return {{ c.token }};{{ c.tokenComment }}
 ##     endif
