@@ -20,7 +20,8 @@
 #
 # CASE is the name of a <case>.hpp with a <case>.expected (the file after the #include is added),
 # or one of: other_path, relative_dir, unreachable, keep_grammar, other_class, moved, not_ours,
-# old_header, dash_o, read_only, no_base, no_base_include, no_base_derived.
+# old_header, dash_o, read_only, no_base, no_base_include, no_base_derived, no_base_old,
+# no_base_no_include, parse_error.
 
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
@@ -217,6 +218,39 @@ elseif (CASE STREQUAL "no_base_derived")
     file (WRITE "${WORK}/calc.hpp" "${text}")
     run (calc.hpp 1
          "calc.hpp:3:1: note: this includes the output, which is not written yet; the tool stands in for it only when the grammar class names its base class: \\[\\[cookcc::option \\(base = Name\\)\\]\\]")
+
+elseif (CASE STREQUAL "no_base_old")
+    # the same, but the output is there: it is read as it is, and there is no note
+    file (READ "${dir}/no_base_include.hpp" text)
+    string (REPLACE "\nCalc\n" "\nCalc : public CalcBase<Calc>\n" text "${text}")
+    file (WRITE "${WORK}/calc.hpp" "${text}")
+    file (WRITE "${header}" "// not a generated header\n")
+    run (calc.hpp 1 "calc.hpp:6:[0-9]+: error: [^\n]*CalcBase")
+    if (output MATCHES "note: this includes the output")
+        message (FATAL_ERROR "a note about the output:\n${output}")
+    endif ()
+
+elseif (CASE STREQUAL "no_base_no_include")
+    # no base, no #include of the output, and a class that derives from the base
+    file (READ "${dir}/no_base.hpp" text)
+    string (REPLACE "\nCalc\n" "\nCalc : public CalcBase<Calc>\n" text "${text}")
+    file (WRITE "${WORK}/calc.hpp" "${text}")
+    run (calc.hpp 1 "calc.hpp:4:[0-9]+: error: [^\n]*CalcBase")
+    if (output MATCHES "note: this includes the output")
+        message (FATAL_ERROR "a note about the output:\n${output}")
+    endif ()
+
+elseif (CASE STREQUAL "parse_error")
+    # an error in a grammar that names its base: the stand-in is found, so there is no note
+    file (READ "${dir}/no_base_include.hpp" text)
+    string (REPLACE "(output = " "(base = CalcBase, output = " text "${text}")
+    string (REPLACE "\nCalc\n" "\nCalc : public CalcBase<Calc>\n" text "${text}")
+    string (REPLACE "void number () {}" "void number () {}\n    Unknown member;" text "${text}")
+    file (WRITE "${WORK}/calc.hpp" "${text}")
+    run (calc.hpp 1 "calc.hpp:11:[0-9]+: error: unknown type name 'Unknown'")
+    if (output MATCHES "note: this includes the output")
+        message (FATAL_ERROR "a note about the output:\n${output}")
+    endif ()
 
 else ()
     message (FATAL_ERROR "unknown case '${CASE}'")

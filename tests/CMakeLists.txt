@@ -237,7 +237,7 @@ if (COOKCC_JAR)
     foreach (case after_include crlf bom ifdef no_include namespace other_path relative_dir
                   unreachable keep_grammar other_class
                   moved not_ours old_header dash_o read_only no_base no_base_include
-                  no_base_derived)
+                  no_base_derived no_base_old no_base_no_include parse_error)
         add_test (NAME output.${case}
                   COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
                           -DTESTS=${CMAKE_CURRENT_SOURCE_DIR} -DCASE=${case}
