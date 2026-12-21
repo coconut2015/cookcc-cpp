@@ -32,10 +32,6 @@ What the parts do:
   symbols' values the function takes.
 - The rule ``line : error '\n'`` lets the parser go on after a bad line.
 
-The values are ``long``, not ``int``, since a rule function that returns ``int``
-ends the parse; see :ref:`values-int`. A token can still have an ``int`` value:
-only a rule function that returns ``int`` ends the parse.
-
 The program
 -----------
 
