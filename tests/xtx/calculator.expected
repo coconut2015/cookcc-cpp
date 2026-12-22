@@ -49,10 +49,12 @@ parser table=ecs recovery=true parseerror=true ignore=true capture=true
   rule 3 internal=*: @1 ->
   rule 4 internal=*: @1 -> @1 stmt
   array ecs size=266 min=0 max=15
-  array reverse size=21 min=1 max=270
+  array reverse size=21 min=0 max=270
   array rules size=15 min=0 max=4
   array lhs size=15 min=0 max=20
   array next size=546 min=-14 max=25 rows=26 columns=21
 --- stderr
 calculator.hpp:7:1: warning: The following states do not have patterns that cover all character sets:
-	[COMMENT, INITIAL]
+	[INITIAL]
+calculator.hpp:7:1: warning: The following states have no <<EOF>> rule:
+	[COMMENT]

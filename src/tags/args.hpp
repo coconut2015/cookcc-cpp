@@ -214,7 +214,9 @@ namespace cookcc::tags
 
     /**
      * The number of symbols on the right hand side of a rule, as the args positions count them: a
-     * group in parentheses counts as one, and with alternatives (|) the longest one counts.
+     * group in parentheses with ?, * or + or with alternatives (|) counts as one, and with
+     * alternatives the longest one counts. Parentheses without either group nothing, as in CookCC:
+     * (A B) C has three symbols.
      *
      * @param   rhs
      *          the right hand side.

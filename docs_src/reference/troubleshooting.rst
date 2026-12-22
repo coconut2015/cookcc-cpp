@@ -66,11 +66,11 @@ A pattern with a slash is an error
 ``/`` is the operator for trailing context. Write ``'/'``, ``"/"`` or ``[/]`` for the
 character.
 
-CookCC warns that states do not cover all characters
-----------------------------------------------------
+CookCC warns that states do not cover all characters or have no ``<<EOF>>``
+---------------------------------------------------------------------------
 
-A state in the warning lacks a pattern for some characters, or for the end of the
-input. CookCC then adds a default rule to it, which copies the characters to the
-standard output and ends at the end of the input. Give each state in the warning a
-pattern such as ``.|\n`` and an ``<<EOF>>`` pattern: without ``<<EOF>>``, a state
-is in the warning even when its other patterns cover every character.
+The first warning lists the states that lack a pattern for some characters, and the
+second the states that lack an ``<<EOF>>`` pattern. CookCC adds a default rule to
+each of them, which copies the other characters to the standard output and ends at
+the end of the input. Give each state an ``<<EOF>>`` pattern, and patterns for every
+character, such as ``.|\n``, which can report a character as an error.

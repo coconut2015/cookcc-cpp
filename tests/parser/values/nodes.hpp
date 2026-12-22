@@ -48,7 +48,7 @@ public:
     [[cookcc::rule (joined, "'(' B+ ')'", args = 2)]]
     std::string joinList (const ASTListNode& node) { return "list " + join (node); }
 
-    [[cookcc::rule (joined, "'<' (B C) '>'", args = 2)]]
+    [[cookcc::rule (joined, "'<' (B C | C B) '>'", args = 2)]]
     std::string joinNode (ASTNode&& node) { return "node " + join (node); }
 
     [[cookcc::rule (joined, "C?", args = 1)]]

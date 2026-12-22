@@ -17,7 +17,7 @@ lexer table=compressed unicode=false eob=false backup=false bol=false bolstates=
   array default size=8 min=5 max=7
   array meta size=5 min=0 max=1
 --- stderr
-warning_unreachable.hpp:3:7: warning: The following states do not have patterns that cover all character sets:
+warning_unreachable.hpp:3:7: warning: The following states have no <<EOF>> rule:
 	[INITIAL]
 warning_unreachable.hpp:9:15: warning: Following patterns can never be matched:
 	<INITIAL>if

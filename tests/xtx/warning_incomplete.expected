@@ -17,3 +17,5 @@ lexer table=compressed unicode=false eob=false backup=false bol=false bolstates=
 --- stderr
 warning_incomplete.hpp:5:7: warning: The following states do not have patterns that cover all character sets:
 	[INITIAL]
+warning_incomplete.hpp:5:7: warning: The following states have no <<EOF>> rule:
+	[INITIAL]

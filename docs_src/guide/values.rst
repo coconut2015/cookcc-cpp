@@ -63,8 +63,9 @@ class can use by these names:
    whether there is no value.
 
 ``ASTNode``
-   The values of a group of symbols. It has ``size ()``, ``empty ()``, ``[]``, and
-   ``begin ()`` and ``end ()`` for loops. Each value is a ``YYValue``.
+   The values of several symbols in parentheses with ``?`` or ``|``. It has
+   ``size ()``, ``empty ()``, ``[]``, and ``begin ()`` and ``end ()`` for loops.
+   Each value is a ``YYValue``.
 
 ``ASTListNode``
    The values of a list. It derives from ``ASTNode``, so a parameter of type
@@ -81,7 +82,13 @@ class can use by these names:
    * - ``(X Y)*``, ``(X Y)+``
      - One ``ASTListNode`` with all the values in order: ``X``, ``Y``, ``X``, ``Y``.
    * - ``(X Y)``
-     - An ``ASTNode`` with the two values.
+     - The same as ``X Y``: parentheses without an operator group nothing, so each
+       symbol has its own value.
+   * - ``(X Y)?``
+     - An ``ASTNode`` with the two values, or no value when they are missing. Take
+       it as a ``YYValue``.
+   * - ``(X Y | Z W)``
+     - An ``ASTNode`` with the values of the part that matched.
    * - ``X?``, ``(X | Y)``
      - The value of the symbol. Take it as a ``YYValue``, since it can be missing
        or have several types.

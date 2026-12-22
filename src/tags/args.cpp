@@ -279,91 +279,119 @@ namespace cookcc::tags
         return true;
     }
 
-    int
-    countRhsSymbols (const std::string& rhs)
+    namespace
     {
-        // items at the top level of each alternative; a group (...) is one item
-        int best = 0;
-        int count = 0;
-        int depth = 0;
-        for (std::size_t i = 0; i < rhs.size (); ++i)
+        bool
+        isSpace (char c)
         {
-            char c = rhs[i];
-            if (c == ' ' || c == '\t' || c == '\n' || c == '\r')
+            return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+        }
+
+        bool
+        isNameStart (char c)
+        {
+            return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+        }
+
+        /**
+         * Counts the symbols of alternatives, as countRhsSymbols () does.
+         *
+         * @param   rhs
+         *          the right hand side.
+         * @param   pos
+         *          where the alternatives start. It ends at the ')' after them, or at the end of
+         *          the text.
+         * @param   several
+         *          set to whether there is more than one alternative.
+         * @return  the number of symbols of the longest alternative, or -1 if the text cannot be
+         *          split into symbols.
+         */
+        int
+        countAlternatives (const std::string& rhs, std::size_t& pos, bool& several)
+        {
+            int best = 0;
+            int count = 0;
+            several = false;
+            while (pos < rhs.size ())
             {
-                continue;
-            }
-            if (c == '\'')
-            {
-                // a character literal: 'x' or '\x'
-                std::size_t j = i + 1;
-                if (j < rhs.size () && rhs[j] == '\\')
+                char c = rhs[pos];
+                if (c == ')')
                 {
-                    ++j;
+                    break;
                 }
-                ++j;
-                if (j >= rhs.size () || rhs[j] != '\'')
+                if (isSpace (c) || c == '?' || c == '*' || c == '+')
                 {
-                    return -1;
+                    ++pos;
+                    continue;
                 }
-                if (depth == 0)
-                {
-                    ++count;
-                }
-                i = j;
-                continue;
-            }
-            if (c == '(')
-            {
-                if (depth == 0)
-                {
-                    ++count;
-                }
-                ++depth;
-                continue;
-            }
-            if (c == ')')
-            {
-                if (--depth < 0)
-                {
-                    return -1;
-                }
-                continue;
-            }
-            if (c == '|')
-            {
-                if (depth == 0)
+                if (c == '|')
                 {
                     best = std::max (best, count);
                     count = 0;
+                    several = true;
+                    ++pos;
+                    continue;
                 }
-                continue;
-            }
-            if (c == '?' || c == '*' || c == '+')
-            {
-                continue;
-            }
-            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_')
-            {
-                while (i + 1 < rhs.size () &&
-                       ((rhs[i + 1] >= 'a' && rhs[i + 1] <= 'z') ||
-                        (rhs[i + 1] >= 'A' && rhs[i + 1] <= 'Z') ||
-                        (rhs[i + 1] >= '0' && rhs[i + 1] <= '9') || rhs[i + 1] == '_'))
+                if (c == '\'')
                 {
-                    ++i;
-                }
-                if (depth == 0)
-                {
+                    // a character literal: 'x' or '\x'
+                    std::size_t j = pos + 1;
+                    if (j < rhs.size () && rhs[j] == '\\')
+                    {
+                        ++j;
+                    }
+                    ++j;
+                    if (j >= rhs.size () || rhs[j] != '\'')
+                    {
+                        return -1;
+                    }
                     ++count;
+                    pos = j + 1;
+                    continue;
                 }
-                continue;
+                if (c == '(')
+                {
+                    ++pos;
+                    bool inner = false;
+                    int symbols = countAlternatives (rhs, pos, inner);
+                    if (symbols <= 0 || pos >= rhs.size ())
+                    {
+                        return -1;
+                    }
+                    ++pos;
+                    std::size_t next = pos;
+                    while (next < rhs.size () && isSpace (rhs[next]))
+                    {
+                        ++next;
+                    }
+                    bool hasOperator = next < rhs.size () &&
+                                       (rhs[next] == '?' || rhs[next] == '*' || rhs[next] == '+');
+                    // CookCC leaves out parentheses without an operator
+                    count += hasOperator || inner ? 1 : symbols;
+                    continue;
+                }
+                if (isNameStart (c))
+                {
+                    while (pos < rhs.size () &&
+                           (isNameStart (rhs[pos]) || (rhs[pos] >= '0' && rhs[pos] <= '9')))
+                    {
+                        ++pos;
+                    }
+                    ++count;
+                    continue;
+                }
+                return -1;
             }
-            return -1;
+            return std::max (best, count);
         }
-        if (depth != 0)
-        {
-            return -1;
-        }
-        return std::max (best, count);
+    }
+
+    int
+    countRhsSymbols (const std::string& rhs)
+    {
+        std::size_t pos = 0;
+        bool several = false;
+        int symbols = countAlternatives (rhs, pos, several);
+        return pos == rhs.size () ? symbols : -1;
     }
 }

@@ -7,7 +7,7 @@ parser table=compressed recovery=true parseerror=true ignore=false capture=false
   rule 2 r0 warning_conflict.hpp:12:15 add: expr -> expr '+' expr
   rule 3 r1 warning_conflict.hpp:15:15 number: expr -> NUMBER
   array ecs size=257 min=0 max=4
-  array reverse size=7 min=1 max=258
+  array reverse size=7 min=0 max=258
   array rules size=4 min=0 max=3
   array lhs size=4 min=0 max=6
   array base size=12 min=0 max=9
