@@ -66,10 +66,16 @@ Decided by the owner, 2026-12-17.
 - The end-of-buffer marker (`-eob`), as in CookCC: a `\0` after the last character read, so the
   scanning loop does not test for the end of the buffer. Whether it pays off in C++, and for which
   tables, is measured with the benchmark, together with `long_tokens`.
-- Gaps found while building 0.1: a `LONG_TOKENS` argument for `cookcc_generate`; a clear error when a
-  grammar includes its own output but has no `base`; local names in the generated code that can hide
-  a lexer state; Doxygen comments on the `__COOKCC__` placeholder; the golden tests on Windows CI; a
-  FetchContent example and a getting-started page in the guide.
+- Gaps found while building 0.1. Done in PR 22: a `LONG_TOKENS` argument for `cookcc_generate`; a
+  clear error when a grammar includes its own output but has no `base`; local names in the generated
+  code that can hide a lexer state; Doxygen comments on the `__COOKCC__` placeholder. Left: the
+  golden tests on Windows CI; a FetchContent example and a getting-started page in the guide.
+- The runtime fixes of CookCC 49cff66..7f7109b, checked against the C++ templates (not started;
+  owner said "not now", 2026-12-21). CookCC fixed in its Java runtime: error recovery that loops on
+  a rule such as `stmt : error` (60ed1f2); `yyLength ()` after `yyLess ()`, `yyLess (0)` and
+  `setBOL (false)` keeping the beginning of a line, and `yywrap` leaving pushed inputs one at a time
+  (60ed1f2); `setBOL ()` in `yyWrap ()` deciding `^` after an input switch (6975f2b); positions after
+  `yyPushInput` and reset (d8fdbae). Port CookCC's tests for each, fix what fails, in one PR.
 - Release work: a version in the tool (`--version`) and in the CMake package, a CHANGELOG, the
   CookCC version the tool needs, and a tag with release notes.
 
