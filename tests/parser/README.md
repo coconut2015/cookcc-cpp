@@ -14,6 +14,9 @@ A C++ enum cannot hold `'+'`, so operators with a precedence are named tokens he
 in an error message are in the order of their numbers, so two outputs differ from Java's in that
 order only: `tokenname/tokenname.output` and `conflict/nonassoc.output`.
 
+`error/recovery` is CookCC's `ErrorRecoveryTest`, a unit test in Java, with its grammars in one. Its
+output is what the Java test expects.
+
 `values/` is not from CookCC: `values` covers the types that values can have, and `nolexer` a class
 with its own `yyLex ()` in a nested namespace. Neither is `api/lookahead`, the errors of
 `yyPeekLookahead ()` and `yyPopLookahead ()`, nor `api/unknown`, a character that no rule uses,

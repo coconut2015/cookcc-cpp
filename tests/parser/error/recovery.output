@@ -1,0 +1,26 @@
+Aab: [ab] -> 0
+Ab: [error b] [bad] [error b] [bad] -> 0
+Abb: [error b] [bad] [error b] [bad] [error b] [bad] [error b] [bad] -> 0
+Aa: [error $] [bad] -> 0
+A: [error $] [bad] -> 0
+Bxy: [x] [prog] -> 0
+Bzy: [error z] [bad] [error z] [bad] [prog] -> 0
+B: [error $] [bad] [error $] -> 1
+Bxx: [error x] [bad] [error x] [bad] [error $] [bad] [error $] -> 1
+C12: [1] [2] [prog] -> 0
+Cx: [error x] [bad a] [error x] [bad b] [prog] -> 0
+Cyx: [error y] [bad a] [error y] [bad b] [prog] -> 0
+C: [error $] [bad a] [error $] -> 1
+D: [error $] [bad a] [error $] [bad b] [prog] -> 0
+Eaa.: [a] [a] [end] -> 0
+Eb.: [error b] [bad] [error b] [bad] [error b] [bad] [end] -> 0
+E: [error $] [bad] [error $] [bad] [error $] -> 1
+Fa;a;: [a] [a] -> 0
+Faa;: [error a] [bad] [a] -> 0
+F;a;: [error ;] [bad] [error ;] [bad] [a] -> 0
+Fa;b: [error b] [a] [bad] [error b] [bad] -> 0
+G[nm]: [nm] [list] -> 0
+G[n]: [error ]] [inner] [list] -> 0
+G[nx: [error x] [inner] [error x] [outer] -> 0
+G[nyzx: [error y] [inner] [error y] [outer] -> 0
+G[ny: [error y] [inner] [error y] -> 1

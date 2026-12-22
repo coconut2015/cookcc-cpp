@@ -2,6 +2,9 @@
 ## for label in c.labels
                 case {{ label.value }}: // {{ label.text }}
 ## endfor
+## if c.checkNewLine and c.action == "echo"
+                    yyCheckNewLine ();
+## endif
 ## if c.action == "eof"
                     return 0;
 ## else if c.action == "echo"
@@ -25,6 +28,9 @@
                     m_yyLength =
                         yyTrailSplit (yy_trail{{ c.value }}Head, yy_trail{{ c.value }}Tail);
                     m_yyMatchStart = m_yyTextStart + m_yyLength;
+##   endif
+##   if c.checkNewLine
+                    yyCheckNewLine ();
 ##   endif
 ##   if c.hasGroups
                     m_yyGroupCase = {{ c.value }};

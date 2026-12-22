@@ -206,4 +206,6 @@ in the action of ``<<EOF>>`` while ``yyInputStackSize ()`` is not 0.
 With the option ``yywrap = true``, the lexer calls your function
 ``bool yyWrap ()`` at the end of each input. Return ``false`` after you set
 another input with ``setInput ()`` or ``yyPopInput ()``, and ``true`` when there is
-no more.
+no more. The lexer reads ahead, so it can call ``yyWrap ()`` before the action of the
+last token. A ``setBOL ()`` call in ``yyWrap ()`` says whether ``^`` matches at the
+start of the new input.

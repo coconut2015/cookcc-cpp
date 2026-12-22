@@ -51,6 +51,11 @@ it prints:
 .. literalinclude:: ../../tests/docs/recover.output
    :language: text
 
+After a rule that ends with ``error``, the token that caused the error is still the
+next one. If it is an error again at the same place, the parser reports it and
+skips it. ``yyParseError ()`` is called each time; the default one prints the message
+once.
+
 Without a rule that has ``error``, the parser ends at the first one.
 
 These functions help in the action of a rule that ends with ``error``:

@@ -66,10 +66,6 @@ public:
      */
     void yyPopInput ()
     {
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            yySaveNewLine ();
-        }
         if (m_yyInputStack.empty ())
         {
             throw std::logic_error ("yyPopInput () without yyPushInput ()");
@@ -81,6 +77,10 @@ public:
         // the characters not yet matched go first, then those left over from the saved input
         std::size_t yyCurLen = m_yyBufferEnd - m_yyMatchStart;
         std::size_t yyTotal = yyCurLen + yySaved.leftOver.size ();
+## if lexer.wrapBOL
+        yyAddWrapBOLs (yyCutWrapBOLs (), 0);
+        yyAddWrapBOLs (yySaved.wrapBOLs, yyCurLen);
+## endif
         if (m_yyBuffer.size () < yyTotal)
         {
             std::vector<char> yyBuffer (std::max (yyTotal, m_yyBufferSize));
@@ -122,9 +122,9 @@ public:
     }
 
     /**
-     * The length of the current token as matched.
+     * The length of the current token.
      *
-     * @return  the number of chars, which yyLess () does not change.
+     * @return  the number of chars. After yyLess (), it is the number of chars kept.
      */
     std::size_t yyLength () const
     {
@@ -153,7 +153,16 @@ public:
             throw std::out_of_range ("yyLess () called with " + std::to_string (yyN) +
                                      ", more than the length of the token");
         }
+        [[maybe_unused]] bool yyShorter = yyN < m_yyMatchStart - m_yyTextStart;
         m_yyMatchStart = m_yyTextStart + yyN;
+        m_yyLength = yyN;
+        if constexpr (yy_bol || yy_lineMode)
+        {
+            if (yyShorter)
+            {
+                yyCheckNewLine ();
+            }
+        }
     }
 
     /**
@@ -208,7 +217,9 @@ public:
     }
 
     /**
-     * Says whether the next token starts at the beginning of a line.
+     * Says whether the next token starts at the beginning of a line. In an action, this decides,
+     * and not the end of the current token. In yyWrap (), it is for the first token after the
+     * switch.
      *
      * @param   yyBol
      *          true if it does.
@@ -216,6 +227,10 @@ public:
     void setBOL (bool yyBol)
     {
         m_yyIsNextBOL = yyBol;
+        m_yyBOLSet = true;
+## if lexer.wrapBOL
+        m_yyBOLCalled = true;
+## endif
     }
 
     /**
@@ -231,20 +246,19 @@ public:
     /** Drops the chars that were read but not matched yet. */
     void yyResetBuffer ()
     {
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            yySaveNewLine ();
-        }
         if constexpr (yy_lineMode)
         {
             for (std::size_t yyI = m_yyMatchStart; yyI < m_yyBufferEnd; ++yyI)
             {
                 if (m_yyBuffer[yyI] == '\n')
                 {
-                    ++m_yyDroppedLines;
+                    ++m_yyNewLines;
                 }
             }
         }
+## if lexer.wrapBOL
+        yyCutWrapBOLs ();
+## endif
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
     }
@@ -263,10 +277,9 @@ public:
         {
             throw std::logic_error ("cannot change the lexer buffer size at this moment");
         }
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            yySaveNewLine ();
-        }
+## if lexer.wrapBOL
+        yyCutWrapBOLs ();
+## endif
         m_yyBufferSize = std::max<std::size_t> (yyBufferSize, 1);
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
@@ -282,29 +295,50 @@ public:
      */
     int yyLex ()
     {
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            if (m_yyTokenUnchecked)
-            {
-                // the action of the last token returned
-                yyCheckNewLine ();
-            }
-        }
-
         for (;;)
         {
             int yyState = m_yyBaseState;
+            if constexpr (yy_lineMode)
+            {
+                // faster than a write for each token
+                if (m_yyNewLines > 0)
+                {
+                    m_yyLineNumber += m_yyNewLines;
+                    m_yyNewLines = 0;
+                }
+            }
+## if lexer.wrapBOL
+            if (!m_yyWrapBOLs.empty ())
+            {
+                // An input ends after a token that ends there, so yyWrap () decides. For a token
+                // that goes on after it, a setBOL () call in the action does.
+                YYWrapBOL yyWrapBOL;
+                if (yyReachWrapBOL (yyWrapBOL) && (!m_yyBOLSet || yyWrapBOL.place == yyPlace (0)))
+                {
+                    m_yyIsNextBOL = yyWrapBOL.bol;
+                }
+            }
+## endif
             if constexpr (yy_bol)
             {
                 m_yyBOL = m_yyIsNextBOL;
                 m_yyIsNextBOL = false;
+                // faster than a write for each token
+                if (m_yyBOLSet)
+                {
+                    m_yyBOLSet = false;
+                }
                 if (yy_bolStates && m_yyBOL)
                 {
                     yyState += yy_row;
                 }
             }
 
+## if lexer.wrapBOL
+            int yyStart = yyState;
+## else
             const int yyStart = yyState;
+## endif
             std::size_t yyBufferEnd = m_yyBufferEnd;
             std::size_t yyLookahead = m_yyMatchStart;
 ## if lexer.longTokens
@@ -350,6 +384,16 @@ public:
                     bool yyRefresh = yyRefreshBuffer ();
                     yyBufferEnd = m_yyBufferEnd;
                     yyLookahead = m_yyMatchStart + yyLookPos;
+## if lexer.wrapBOL
+                    YYWrapBOL yyWrapBOL;
+                    if (yyReachWrapBOL (yyWrapBOL))
+                    {
+                        // yyWrap () set it for this token, which has no chars yet
+                        m_yyBOL = yyWrapBOL.bol;
+                        yyStart = m_yyBaseState + (yy_bolStates && m_yyBOL ? yy_row : 0);
+                        yyState = yyStart;
+                    }
+## endif
 ## if lexer.longTokens
                     yyLimit = std::min<std::size_t> (yyBufferEnd, yyLookahead + yy_shortToken);
 ## endif
@@ -360,6 +404,14 @@ public:
                         if (yyToState != 0)
                         {
                             yyState = yyToState;
+                        }
+                        if constexpr (yy_bol)
+                        {
+                            if (yyLookPos == 0)
+                            {
+                                // the token is empty, so the next one is at the same place
+                                m_yyIsNextBOL = m_yyBOL;
+                            }
                         }
                         break;
                     }
@@ -382,10 +434,6 @@ public:
             {
                 m_yyGroupCase = 0;
             }
-            if constexpr (yy_bol || yy_lineMode)
-            {
-                m_yyTokenUnchecked = true;
-            }
 
             // the action; it is here, and not in a function of its own, because that is faster
             const int yyCase = yyAccept (yyState);
@@ -396,10 +444,6 @@ public:
 ## endfor
                 default:
                     throw std::logic_error ("internal error in the lexer of {{ class }}");
-            }
-            if constexpr (yy_bol || yy_lineMode)
-            {
-                yyCheckNewLine ();
             }
         }
     }
@@ -419,10 +463,12 @@ public:
         m_yyInputStack.clear ();
         m_yyIsNextBOL = true;
         m_yyBOL = true;
+        m_yyBOLSet = false;
+## if lexer.wrapBOL
+        m_yyWrapBOLs.clear ();
+## endif
         m_yyLineNumber = 1;
-        m_yyDroppedLines = 0;
-        m_yyTokenUnchecked = false;
-        m_yyNewLineSaved = false;
+        m_yyNewLines = 0;
         yyResetParser ();
     }
 
@@ -491,6 +537,20 @@ private:
         }
     };
 
+## if lexer.wrapBOL
+    /** A setBOL () call in yyWrap (). */
+    struct YYWrapBOL
+    {
+        /**
+         * The place in the buffer of the first char after the switch, which can come after chars
+         * that are still to be matched. It is negative once the chars before it are gone.
+         */
+        std::ptrdiff_t place = 0;
+        /** The value, for the token that starts there. */
+        bool bol = false;
+    };
+
+## endif
     /** An input that yyPushInput () saved. */
     struct YYSavedInput
     {
@@ -498,6 +558,10 @@ private:
         YYInput input;
         /** The chars of it that were read but not matched yet. */
         std::string leftOver;
+## if lexer.wrapBOL
+        /** The setBOL () calls in yyWrap () for places in leftOver, counted from its start. */
+        std::vector<YYWrapBOL> wrapBOLs;
+## endif
     };
 
     /**
@@ -513,14 +577,19 @@ private:
     /** Saves the current input and the chars that were not matched yet, for yyPopInput (). */
     void yyPushCurrentInput ()
     {
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            yySaveNewLine ();
-        }
         YYSavedInput yySaved;
         yySaved.input = m_yyInput;
         yySaved.leftOver.assign (m_yyBuffer.data () + m_yyMatchStart,
                                  m_yyBufferEnd - m_yyMatchStart);
+## if lexer.wrapBOL
+        yySaved.wrapBOLs = yyCutWrapBOLs ();
+        if (!m_yyWrapBOLs.empty () && m_yyWrapBOLs.back ().place == 0)
+        {
+            // the new input comes before the place that was just reached
+            yySaved.wrapBOLs.insert (yySaved.wrapBOLs.begin (), m_yyWrapBOLs.back ());
+            m_yyWrapBOLs.clear ();
+        }
+## endif
         m_yyInputStack.push_back (std::move (yySaved));
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
@@ -627,50 +696,155 @@ private:
     }
 
     /**
-     * Checks whether the last token ended with a newline.
-     *
-     * This is done after its action, since the action may put the newline back into the buffer. If
-     * the action returned, it is done at the start of the next yyLex () call.
+     * Checks whether the current token ends with a newline. It is called before the action, for the
+     * patterns that can match a newline or no text, and by yyLess ().
      */
     void yyCheckNewLine ()
     {
-        if (m_yyNewLineSaved || (m_yyMatchStart > 0 && m_yyBuffer[m_yyMatchStart - 1] == '\n'))
+        bool yyNewLine = m_yyLength > 0 && m_yyBuffer[m_yyMatchStart - 1] == '\n';
+        if constexpr (yy_bol)
         {
-            if constexpr (yy_bol)
+            if (!m_yyBOLSet)
             {
-                m_yyIsNextBOL = true;
-            }
-            if constexpr (yy_lineMode)
-            {
-                // if the token is empty, the '\n' is from the token before it
-                if (m_yyNewLineSaved || m_yyMatchStart != m_yyTextStart)
-                {
-                    ++m_yyLineNumber;
-                }
+                // after an empty token, the next one is at the same place
+                m_yyIsNextBOL = m_yyLength > 0 ? yyNewLine : m_yyBOL;
             }
         }
         if constexpr (yy_lineMode)
         {
-            m_yyLineNumber += m_yyDroppedLines;
-            m_yyDroppedLines = 0;
+            m_yyNewLines = yyNewLine ? 1 : 0;
         }
-        m_yyTokenUnchecked = false;
-        m_yyNewLineSaved = false;
+    }
+
+## if lexer.wrapBOL
+    /**
+     * Calls yyWrap (). A setBOL () call in it is for the first token after the switch, which may
+     * come after the token that is being matched and others.
+     *
+     * @return  what yyWrap () returns.
+     */
+    bool yyCallWrap ()
+    {
+        const bool yyNextBOL = m_yyIsNextBOL;
+        const bool yyBOLSet = m_yyBOLSet;
+        YYWrapBOL yyWrapBOL;
+        yyWrapBOL.place = yyPlace (m_yyBufferEnd - m_yyMatchStart);
+        // the place of an input that ended here before goes to this one, which ends later
+        bool yyFound = !m_yyWrapBOLs.empty () && m_yyWrapBOLs.back ().place == yyWrapBOL.place;
+        if (yyFound)
+        {
+            yyWrapBOL.bol = m_yyWrapBOLs.back ().bol;
+            m_yyWrapBOLs.pop_back ();
+        }
+        m_yyBOLCalled = false;
+        bool yyDone = self ().yyWrap ();
+        if (m_yyBOLCalled)
+        {
+            yyFound = true;
+            yyWrapBOL.bol = m_yyIsNextBOL;
+        }
+        if (yyFound)
+        {
+            // yyPopInput () may have brought back other places, which come after this one, or one
+            // at the same place, of an input that ends here too but later
+            auto yyNext = m_yyWrapBOLs.begin ();
+            while (yyNext != m_yyWrapBOLs.end () && yyNext->place < yyWrapBOL.place)
+            {
+                ++yyNext;
+            }
+            if (yyNext == m_yyWrapBOLs.end () || yyNext->place != yyWrapBOL.place)
+            {
+                m_yyWrapBOLs.insert (yyNext, yyWrapBOL);
+            }
+        }
+        m_yyIsNextBOL = yyNextBOL;
+        m_yyBOLSet = yyBOLSet;
+        return yyDone;
     }
 
     /**
-     * Remembers for yyCheckNewLine () that the last token ended with a newline. Called before the
-     * buffer is replaced.
+     * A place in the buffer, as YYWrapBOL has it.
+     *
+     * @param   yyDistance
+     *          the number of chars after the start of the next token.
+     * @return  the place.
      */
-    void yySaveNewLine ()
+    std::ptrdiff_t yyPlace (std::size_t yyDistance) const
     {
-        if (m_yyTokenUnchecked && m_yyMatchStart > 0 && m_yyMatchStart != m_yyTextStart &&
-            m_yyBuffer[m_yyMatchStart - 1] == '\n')
+        return static_cast<std::ptrdiff_t> (m_yyMatchStart + yyDistance);
+    }
+
+    /**
+     * Removes the setBOL () calls in yyWrap () for places that the lexer has reached.
+     *
+     * @param   yyLast
+     *          set to the last one of them.
+     * @return  false if there is none.
+     */
+    bool yyReachWrapBOL (YYWrapBOL& yyLast)
+    {
+        auto yyEnd = m_yyWrapBOLs.begin ();
+        while (yyEnd != m_yyWrapBOLs.end () && yyEnd->place <= yyPlace (0))
         {
-            m_yyNewLineSaved = true;
+            yyLast = *yyEnd;
+            ++yyEnd;
+        }
+        bool yyFound = yyEnd != m_yyWrapBOLs.begin ();
+        m_yyWrapBOLs.erase (m_yyWrapBOLs.begin (), yyEnd);
+        return yyFound;
+    }
+
+    /**
+     * Removes the setBOL () calls in yyWrap () for places not reached yet. Called before the chars
+     * in the buffer move to its start or go away. The last one that was reached stays, for the
+     * start of the next token.
+     *
+     * @return  the calls, with their places counted from the start of the next token.
+     */
+    std::vector<YYWrapBOL> yyCutWrapBOLs ()
+    {
+        std::vector<YYWrapBOL> yyRest;
+        if (!m_yyWrapBOLs.empty ())
+        {
+            YYWrapBOL yyLast;
+            bool yyReached = yyReachWrapBOL (yyLast);
+            yyRest.swap (m_yyWrapBOLs);
+            for (YYWrapBOL& yyWrapBOL : yyRest)
+            {
+                yyWrapBOL.place -= yyPlace (0);
+            }
+            if (yyReached)
+            {
+                yyLast.place -= yyPlace (0);
+                m_yyWrapBOLs.push_back (yyLast);
+            }
+        }
+        return yyRest;
+    }
+
+    /**
+     * Adds setBOL () calls in yyWrap (), after those that there are. One at the same place as the
+     * last of those replaces it.
+     *
+     * @param   yyWrapBOLs
+     *          the calls.
+     * @param   yyDistance
+     *          what to add to their places.
+     */
+    void yyAddWrapBOLs (const std::vector<YYWrapBOL>& yyWrapBOLs, std::size_t yyDistance)
+    {
+        for (YYWrapBOL yyWrapBOL : yyWrapBOLs)
+        {
+            yyWrapBOL.place += static_cast<std::ptrdiff_t> (yyDistance);
+            if (!m_yyWrapBOLs.empty () && m_yyWrapBOLs.back ().place == yyWrapBOL.place)
+            {
+                m_yyWrapBOLs.pop_back ();
+            }
+            m_yyWrapBOLs.push_back (yyWrapBOL);
         }
     }
 
+## endif
     /**
      * Reads more of the input into the buffer.
      *
@@ -686,6 +860,9 @@ private:
         std::size_t yyPending = m_yyBufferEnd - m_yyMatchStart;
         if (m_yyMatchStart > 0)
         {
+## if lexer.wrapBOL
+            yyAddWrapBOLs (yyCutWrapBOLs (), 0);
+## endif
             if (m_yyBufferEnd > m_yyMatchStart)
             {
                 std::memmove (m_yyBuffer.data (), m_yyBuffer.data () + m_yyMatchStart, yyPending);
@@ -712,13 +889,17 @@ private:
         else if constexpr (yy_yywrap)
         {
             // at the end of the input: if yyWrap () returns false, there is more
+## if lexer.wrapBOL
+            if (yyReadSize < 0 && !yyCallWrap ())
+## else
             if (yyReadSize < 0 && !self ().yyWrap ())
+## endif
             {
                 // yyWrap () may have restored characters into the buffer, such as the ones
-                // yyPopInput () brings back after an include. Then it is not the end yet even
-                // if the restored input itself is at its end.
-                bool yyRefresh = yyRefreshBuffer ();
-                return yyRefresh || (m_yyBufferEnd - m_yyMatchStart) > yyPending;
+                // yyPopInput () brings back after an include. Use them first: the restored input
+                // can be at its end too, and reading it now would call yyWrap () before they are
+                // matched.
+                return m_yyBufferEnd - m_yyMatchStart > yyPending || yyRefreshBuffer ();
             }
         }
         return yyReadSize >= 0;
@@ -876,11 +1057,18 @@ private:
     bool m_yyIsNextBOL = true;
     /** Whether the current token starts at the beginning of a line. */
     bool m_yyBOL = true;
+    /** Whether setBOL () was called since the current token was matched. */
+    bool m_yyBOLSet = false;
+## if lexer.wrapBOL
+    /** Whether setBOL () was called, so that a call in yyWrap () is noticed. */
+    bool m_yyBOLCalled = false;
+    /** The setBOL () calls in yyWrap (), in the order of their places. */
+    std::vector<YYWrapBOL> m_yyWrapBOLs;
+## endif
     /** The line number in line mode. */
     long m_yyLineNumber = 1;
-    /** The number of newlines dropped by yyResetBuffer (), counted after the current token. */
-    long m_yyDroppedLines = 0;
-    /** Whether yyCheckNewLine () is still to be called for the last token. */
-    bool m_yyTokenUnchecked = false;
-    /** Whether the last token ended with a newline in a buffer that is now gone. */
-    bool m_yyNewLineSaved = false;
+    /**
+     * The number of newlines at the end of the current token, or dropped after it by
+     * yyResetBuffer (). They are counted when the next token starts.
+     */
+    long m_yyNewLines = 0;

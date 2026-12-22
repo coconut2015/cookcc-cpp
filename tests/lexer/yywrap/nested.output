@@ -1,0 +1,8 @@
+'a1z' -> a@0 1@0 b@1 2@1 d@2 pop 3@1 pop c@1 pop c@0 z@0 EOF
+'a1z' -> a@0 1@0 b@1 2@1 d@2 pop 3@1 pop c@1 pop c@0 z@0 EOF
+'1' -> 1@0 b@1 2@1 d@2 pop 3@1 pop c@1 pop c@0 EOF
+'1' -> 1@0 b@1 2@1 d@2 pop 3@1 pop c@1 pop c@0 EOF
+'3' -> 3@0 pop EOF
+'3' -> 3@0 pop EOF
+'' -> EOF
+'' -> EOF
