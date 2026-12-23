@@ -37,6 +37,11 @@ its rules share a function. The output of `backup` comes from a separate longest
 regular expressions. That of `gaps` is from a lexer of cookcc-cpp ba470e4, which remembered the last
 match at each char, and was checked by hand.
 
+`bol/emptymatch`, `bol/wrapbol`, `bol/setbol` and `yywrap/nested` are CookCC's `LexerEmptyMatchTest`,
+`LexerWrapBOLTest` and `LexerStateTest`, which are unit tests in Java. Each runs many inputs from its own
+`testMain ()`, and those in `bol/` run each with several buffer sizes ([run_input.hpp](bol/run_input.hpp)).
+Their outputs are what the Java tests expect.
+
 `states/names` is not from CookCC either. Its lexer states are named `state`, `start` and `end`, which
 the generated code must not use for its own variables: `-Wshadow`, and `/W4` of MSVC, warn about that.
 Its output was checked by hand.

@@ -1,0 +1,18 @@
+xx\nx -> BOL:1:1 MID:1:1 NL:1:1 BOL:2:1
+\\nx\nx -> JOIN:1:2 MID:2:1 NL:2:1 BOL:3:1
+;xx -> NEXT:1:1 BOL:1:1 MID:1:1
+~\nx\nx -> JOIN:1:2 MID:2:1 NL:2:1 BOL:3:1
+1x -> SETLESS:1:1 BOL:1:1
+2x -> LESSSET:1:1 BOL:1:1
+3\nx -> ALL:1:2 MID:2:1
+4\nx -> NONL:1:1 NL:1:1 BOL:2:1
+567 -> DIGITS:1:1 CHAR:1:1 CHAR:1:1
+a -> LESS:1:0 BOL:1:1
+\na -> NL:1:1 LESS:2:0 BOL:2:1
+aa -> LESS:1:0 BOL:1:1 LESS:1:0 MID:1:1
+\\na -> JOIN:1:2 LESS:2:0 MID:2:1
+~\na -> JOIN:1:2 LESS:2:0 MID:2:1
+4\na -> NONL:1:1 NL:1:1 LESS:2:0 BOL:2:1
+setBOL (false) first -> MID:1:1 NL:1:1 BOL:2:1
+setBOL (true) between -> JOIN:1:2 BOL:2:1
+exception -> THROW:1:2 BOL:2:1 MID:2:1

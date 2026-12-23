@@ -1,0 +1,35 @@
+<mid one>#two\n -> BOL:#one NL MID:#two NL EOF
+<nl one>#two\n -> BOL:#one NL BOL:#two NL EOF
+<mid open>#two -> BOL:#one MID:#two EOF
+<nl open>#two -> BOL:#one BOL:#two EOF
+<mid empty>#two\n -> MID:#two NL EOF
+a<nl empty>#two\n -> WORD:a BOL:#two NL EOF
+<nl out>#main -> BOL:#in NL MID:#out NL BOL:#main EOF
+<plain one>#two\n -> MID:#one NL BOL:#two NL EOF
+<keep one>#two\n -> BOL:#one NL BOL:#two NL EOF
+<nl ab>cd#x -> WORD:abcd BOL:#x EOF
+<mid ab>cd#x -> WORD:abcd MID:#x EOF
+<nl left>#two -> NUM:1 MID:#in BOL:#two EOF
+<mid left>#two -> NUM:1 MID:#in MID:#two EOF
+<nl leftnl>#two -> NUM:1 MID:#in NL BOL:#two EOF
+<mid leftnl>#two -> NUM:1 MID:#in NL MID:#two EOF
+<nl less>#two -> LESS:% MID:#in BOL:#two EOF
+<mid less>#two -> LESS:% MID:#in MID:#two EOF
+<nl part>n;#two -> NUM:1#in; BOL:#two EOF
+<mid part>n;#two -> NUM:1#in; MID:#two EOF
+<nl twomid>#two -> NUM:1 BOL:#one NL MID:#in BOL:#two EOF
+<mid twomid>#two -> NUM:1 BOL:#one NL MID:#in MID:#two EOF
+<nl twonl>#two -> NUM:1 BOL:#one NL BOL:#in BOL:#two EOF
+<mid twonl>#two -> NUM:1 BOL:#one NL BOL:#in MID:#two EOF
+<nl endmid>#two -> NUM:1 BOL:#one NL BOL:#two EOF
+<mid endmid>#two -> NUM:1 BOL:#one NL MID:#two EOF
+<nl endnl>#two -> NUM:1 BOL:#one NL BOL:#two EOF
+<mid endnl>#two -> NUM:1 BOL:#one NL MID:#two EOF
+<nl set>#two -> SETBOL:@ BOL:#two EOF
+<mid set>#two -> SETBOL:@ MID:#two EOF
+<nl leftset>#two -> NUM:1 SETBOL:@ BOL:#two EOF
+<mid leftset>#two -> NUM:1 SETBOL:@ MID:#two EOF
+<nl across>b#two -> SETBOL:@ab BOL:#two EOF
+<mid across>b#two -> SETBOL:@ab BOL:#two EOF
+<nl reset>#two -> NUM:1 RESET:! EOF
+<mid reset>#two -> NUM:1 RESET:! EOF

@@ -323,10 +323,6 @@ public:
      */
     void yyPopInput ()
     {
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            yySaveNewLine ();
-        }
         if (m_yyInputStack.empty ())
         {
             throw std::logic_error ("yyPopInput () without yyPushInput ()");
@@ -379,9 +375,9 @@ public:
     }
 
     /**
-     * The length of the current token as matched.
+     * The length of the current token.
      *
-     * @return  the number of chars, which yyLess () does not change.
+     * @return  the number of chars. After yyLess (), it is the number of chars kept.
      */
     std::size_t yyLength () const
     {
@@ -410,7 +406,16 @@ public:
             throw std::out_of_range ("yyLess () called with " + std::to_string (yyN) +
                                      ", more than the length of the token");
         }
+        [[maybe_unused]] bool yyShorter = yyN < m_yyMatchStart - m_yyTextStart;
         m_yyMatchStart = m_yyTextStart + yyN;
+        m_yyLength = yyN;
+        if constexpr (yy_bol || yy_lineMode)
+        {
+            if (yyShorter)
+            {
+                yyCheckNewLine ();
+            }
+        }
     }
 
     /**
@@ -465,7 +470,9 @@ public:
     }
 
     /**
-     * Says whether the next token starts at the beginning of a line.
+     * Says whether the next token starts at the beginning of a line. In an action, this decides,
+     * and not the end of the current token. In yyWrap (), it is for the first token after the
+     * switch.
      *
      * @param   yyBol
      *          true if it does.
@@ -473,6 +480,7 @@ public:
     void setBOL (bool yyBol)
     {
         m_yyIsNextBOL = yyBol;
+        m_yyBOLSet = true;
     }
 
     /**
@@ -488,17 +496,13 @@ public:
     /** Drops the chars that were read but not matched yet. */
     void yyResetBuffer ()
     {
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            yySaveNewLine ();
-        }
         if constexpr (yy_lineMode)
         {
             for (std::size_t yyI = m_yyMatchStart; yyI < m_yyBufferEnd; ++yyI)
             {
                 if (m_yyBuffer[yyI] == '\n')
                 {
-                    ++m_yyDroppedLines;
+                    ++m_yyNewLines;
                 }
             }
         }
@@ -520,10 +524,6 @@ public:
         {
             throw std::logic_error ("cannot change the lexer buffer size at this moment");
         }
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            yySaveNewLine ();
-        }
         m_yyBufferSize = std::max<std::size_t> (yyBufferSize, 1);
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
@@ -539,22 +539,27 @@ public:
      */
     int yyLex ()
     {
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            if (m_yyTokenUnchecked)
-            {
-                // the action of the last token returned
-                yyCheckNewLine ();
-            }
-        }
-
         for (;;)
         {
             int yyState = m_yyBaseState;
+            if constexpr (yy_lineMode)
+            {
+                // faster than a write for each token
+                if (m_yyNewLines > 0)
+                {
+                    m_yyLineNumber += m_yyNewLines;
+                    m_yyNewLines = 0;
+                }
+            }
             if constexpr (yy_bol)
             {
                 m_yyBOL = m_yyIsNextBOL;
                 m_yyIsNextBOL = false;
+                // faster than a write for each token
+                if (m_yyBOLSet)
+                {
+                    m_yyBOLSet = false;
+                }
                 if (yy_bolStates && m_yyBOL)
                 {
                     yyState += yy_row;
@@ -608,6 +613,14 @@ public:
                         {
                             yyState = yyToState;
                         }
+                        if constexpr (yy_bol)
+                        {
+                            if (yyLookPos == 0)
+                            {
+                                // the token is empty, so the next one is at the same place
+                                m_yyIsNextBOL = m_yyBOL;
+                            }
+                        }
                         break;
                     }
                 }
@@ -628,10 +641,6 @@ public:
             if constexpr (yy_groups)
             {
                 m_yyGroupCase = 0;
-            }
-            if constexpr (yy_bol || yy_lineMode)
-            {
-                m_yyTokenUnchecked = true;
             }
 
             // the action; it is here, and not in a function of its own, because that is faster
@@ -682,10 +691,6 @@ public:
                 default:
                     throw std::logic_error ("internal error in the lexer of Calc");
             }
-            if constexpr (yy_bol || yy_lineMode)
-            {
-                yyCheckNewLine ();
-            }
         }
     }
 
@@ -704,10 +709,9 @@ public:
         m_yyInputStack.clear ();
         m_yyIsNextBOL = true;
         m_yyBOL = true;
+        m_yyBOLSet = false;
         m_yyLineNumber = 1;
-        m_yyDroppedLines = 0;
-        m_yyTokenUnchecked = false;
-        m_yyNewLineSaved = false;
+        m_yyNewLines = 0;
         yyResetParser ();
     }
 
@@ -798,10 +802,6 @@ private:
     /** Saves the current input and the chars that were not matched yet, for yyPopInput (). */
     void yyPushCurrentInput ()
     {
-        if constexpr (yy_bol || yy_lineMode)
-        {
-            yySaveNewLine ();
-        }
         YYSavedInput yySaved;
         yySaved.input = m_yyInput;
         yySaved.leftOver.assign (m_yyBuffer.data () + m_yyMatchStart,
@@ -910,47 +910,23 @@ private:
     }
 
     /**
-     * Checks whether the last token ended with a newline.
-     *
-     * This is done after its action, since the action may put the newline back into the buffer. If
-     * the action returned, it is done at the start of the next yyLex () call.
+     * Checks whether the current token ends with a newline. It is called before the action, for the
+     * patterns that can match a newline or no text, and by yyLess ().
      */
     void yyCheckNewLine ()
     {
-        if (m_yyNewLineSaved || (m_yyMatchStart > 0 && m_yyBuffer[m_yyMatchStart - 1] == '\n'))
+        bool yyNewLine = m_yyLength > 0 && m_yyBuffer[m_yyMatchStart - 1] == '\n';
+        if constexpr (yy_bol)
         {
-            if constexpr (yy_bol)
+            if (!m_yyBOLSet)
             {
-                m_yyIsNextBOL = true;
-            }
-            if constexpr (yy_lineMode)
-            {
-                // if the token is empty, the '\n' is from the token before it
-                if (m_yyNewLineSaved || m_yyMatchStart != m_yyTextStart)
-                {
-                    ++m_yyLineNumber;
-                }
+                // after an empty token, the next one is at the same place
+                m_yyIsNextBOL = m_yyLength > 0 ? yyNewLine : m_yyBOL;
             }
         }
         if constexpr (yy_lineMode)
         {
-            m_yyLineNumber += m_yyDroppedLines;
-            m_yyDroppedLines = 0;
-        }
-        m_yyTokenUnchecked = false;
-        m_yyNewLineSaved = false;
-    }
-
-    /**
-     * Remembers for yyCheckNewLine () that the last token ended with a newline. Called before the
-     * buffer is replaced.
-     */
-    void yySaveNewLine ()
-    {
-        if (m_yyTokenUnchecked && m_yyMatchStart > 0 && m_yyMatchStart != m_yyTextStart &&
-            m_yyBuffer[m_yyMatchStart - 1] == '\n')
-        {
-            m_yyNewLineSaved = true;
+            m_yyNewLines = yyNewLine ? 1 : 0;
         }
     }
 
@@ -998,10 +974,10 @@ private:
             if (yyReadSize < 0 && !self ().yyWrap ())
             {
                 // yyWrap () may have restored characters into the buffer, such as the ones
-                // yyPopInput () brings back after an include. Then it is not the end yet even
-                // if the restored input itself is at its end.
-                bool yyRefresh = yyRefreshBuffer ();
-                return yyRefresh || (m_yyBufferEnd - m_yyMatchStart) > yyPending;
+                // yyPopInput () brings back after an include. Use them first: the restored input
+                // can be at its end too, and reading it now would call yyWrap () before they are
+                // matched.
+                return m_yyBufferEnd - m_yyMatchStart > yyPending || yyRefreshBuffer ();
             }
         }
         return yyReadSize >= 0;
@@ -1159,14 +1135,15 @@ private:
     bool m_yyIsNextBOL = true;
     /** Whether the current token starts at the beginning of a line. */
     bool m_yyBOL = true;
+    /** Whether setBOL () was called since the current token was matched. */
+    bool m_yyBOLSet = false;
     /** The line number in line mode. */
     long m_yyLineNumber = 1;
-    /** The number of newlines dropped by yyResetBuffer (), counted after the current token. */
-    long m_yyDroppedLines = 0;
-    /** Whether yyCheckNewLine () is still to be called for the last token. */
-    bool m_yyTokenUnchecked = false;
-    /** Whether the last token ended with a newline in a buffer that is now gone. */
-    bool m_yyNewLineSaved = false;
+    /**
+     * The number of newlines at the end of the current token, or dropped after it by
+     * yyResetBuffer (). They are counted when the next token starts.
+     */
+    long m_yyNewLines = 0;
 
     /** Whether the parser can go on after a syntax error, with the error token. */
     static constexpr bool yy_recovery = true;
@@ -1410,6 +1387,13 @@ public:
 
             if (yyState > 0)
             {
+                if constexpr (yy_recovery)
+                {
+                    if (yyColumnIndex == 1 && m_yyLookaheadStack.size () > 1 && !yySkipFailed ())
+                    {
+                        return 1;
+                    }
+                }
                 // shift
                 m_yyLookaheadStack.back ().state = yyState;
                 m_yyStateStack.push_back (std::move (m_yyLookaheadStack.back ()));
@@ -1849,6 +1833,39 @@ private:
         yyValueRef ().template emplace<I> (std::move (yyNode));
     }
 
+    /**
+     * Skips the token that is an error, if the last recovery did not get past it. A rule such as
+     * "stmt : error" leaves the token, and the parser would repeat the same steps forever if it
+     * came back to the same place with it. Called before the error token is shifted.
+     *
+     * @return  false if the token is the end of the input, which cannot be skipped.
+     */
+    bool yySkipFailed ()
+    {
+        const YYSymbol& yyFailed = m_yyLookaheadStack[m_yyLookaheadStack.size () - 2];
+        const int yyState = m_yyStateStack.back ().state;
+        if (yyFailed.serial != m_yyFailedSerial || m_yyStateStack.size () < m_yyFailedSize)
+        {
+            m_yyFailedSerial = yyFailed.serial;
+            m_yyFailedSize = m_yyStateStack.size ();
+            m_yyFailedStates.assign (1, yyState);
+            return true;
+        }
+        if (std::find (m_yyFailedStates.begin (), m_yyFailedStates.end (), yyState) ==
+            m_yyFailedStates.end ())
+        {
+            // another rule can go on with this token
+            m_yyFailedStates.push_back (yyState);
+            return true;
+        }
+        if (yyFailed.token == 0)
+        {
+            return false;
+        }
+        m_yyLookaheadStack.erase (m_yyLookaheadStack.end () - 2);
+        return true;
+    }
+
     /** Makes the parser start over. */
     void yyResetParser ()
     {
@@ -1856,6 +1873,7 @@ private:
         m_yyStateStack.clear ();
         m_yyArgStart = 0;
         m_yyInError = false;
+        m_yyFailedSerial = 0;
         yyValueRef ().template emplace<0> ();
     }
 
@@ -1867,6 +1885,12 @@ private:
     std::size_t m_yyArgStart = 0;
     /** Whether the parser is recovering from an error. */
     bool m_yyInError = false;
+    /** The number of the token that the error token was last shifted for, or 0. */
+    unsigned long m_yyFailedSerial = 0;
+    /** The smallest number of states when that was done for this token. */
+    std::size_t m_yyFailedSize = 0;
+    /** The states that it was done in since then. */
+    std::vector<int> m_yyFailedStates;
     /** The number of tokens so far, which numbers them. */
     unsigned long m_yySerial = 0;
     /** The number of the token that the last error message was for. */

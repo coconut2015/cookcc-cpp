@@ -44,7 +44,7 @@ Lexer
    * - ``yyText ("name")``
      - The text of a named group. Exists when a pattern has one.
    * - ``yyLength ()``
-     - The length of the token as it was matched. ``yyLess ()`` does not change it.
+     - The length of the token. After ``yyLess (n)``, it is ``n``.
    * - ``yyLess (n)``
      - Keeps ``n`` characters of the token, and puts the rest back.
    * - ``yyValue ()``
@@ -59,7 +59,8 @@ Lexer
    * - ``yyPushLexerState (state)``, ``yyPopLexerState ()``
      - Switches to a state, and goes back.
    * - ``isBOL ()``, ``setBOL (bol)``
-     - Whether the token starts a line; whether the next one does.
+     - Whether the token starts a line; whether the next one does. In an action,
+       ``setBOL ()`` decides that, and not the end of the token.
    * - ``getLineNumber ()``
      - The line of the token, in line mode.
 

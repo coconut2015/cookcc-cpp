@@ -1,6 +1,6 @@
 word hello
 yyLess (6): out_of_range: yyLess () called with 6, more than the length of the token
-yyLess (2): he, length 5
+yyLess (2): he, length 2
 setBufferSize (1): logic_error: cannot change the lexer buffer size at this moment
 yyPopInput (): logic_error: yyPopInput () without yyPushInput ()
 yyPopLexerState (): logic_error: yyPopLexerState () without yyPushLexerState ()

@@ -52,6 +52,13 @@ public:
 
             if (yyState > 0)
             {
+                if constexpr (yy_recovery)
+                {
+                    if (yyColumnIndex == 1 && m_yyLookaheadStack.size () > 1 && !yySkipFailed ())
+                    {
+                        return 1;
+                    }
+                }
                 // shift
                 m_yyLookaheadStack.back ().state = yyState;
                 m_yyStateStack.push_back (std::move (m_yyLookaheadStack.back ()));
@@ -491,6 +498,39 @@ private:
         yyValueRef ().template emplace<I> (std::move (yyNode));
     }
 
+    /**
+     * Skips the token that is an error, if the last recovery did not get past it. A rule such as
+     * "stmt : error" leaves the token, and the parser would repeat the same steps forever if it
+     * came back to the same place with it. Called before the error token is shifted.
+     *
+     * @return  false if the token is the end of the input, which cannot be skipped.
+     */
+    bool yySkipFailed ()
+    {
+        const YYSymbol& yyFailed = m_yyLookaheadStack[m_yyLookaheadStack.size () - 2];
+        const int yyState = m_yyStateStack.back ().state;
+        if (yyFailed.serial != m_yyFailedSerial || m_yyStateStack.size () < m_yyFailedSize)
+        {
+            m_yyFailedSerial = yyFailed.serial;
+            m_yyFailedSize = m_yyStateStack.size ();
+            m_yyFailedStates.assign (1, yyState);
+            return true;
+        }
+        if (std::find (m_yyFailedStates.begin (), m_yyFailedStates.end (), yyState) ==
+            m_yyFailedStates.end ())
+        {
+            // another rule can go on with this token
+            m_yyFailedStates.push_back (yyState);
+            return true;
+        }
+        if (yyFailed.token == 0)
+        {
+            return false;
+        }
+        m_yyLookaheadStack.erase (m_yyLookaheadStack.end () - 2);
+        return true;
+    }
+
     /** Makes the parser start over. */
     void yyResetParser ()
     {
@@ -498,6 +538,7 @@ private:
         m_yyStateStack.clear ();
         m_yyArgStart = 0;
         m_yyInError = false;
+        m_yyFailedSerial = 0;
         yyValueRef ().template emplace<0> ();
     }
 
@@ -509,6 +550,12 @@ private:
     std::size_t m_yyArgStart = 0;
     /** Whether the parser is recovering from an error. */
     bool m_yyInError = false;
+    /** The number of the token that the error token was last shifted for, or 0. */
+    unsigned long m_yyFailedSerial = 0;
+    /** The smallest number of states when that was done for this token. */
+    std::size_t m_yyFailedSize = 0;
+    /** The states that it was done in since then. */
+    std::vector<int> m_yyFailedStates;
     /** The number of tokens so far, which numbers them. */
     unsigned long m_yySerial = 0;
     /** The number of the token that the last error message was for. */
