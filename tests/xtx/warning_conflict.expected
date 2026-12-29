@@ -10,10 +10,11 @@ parser table=compressed recovery=true parseerror=true ignore=false capture=false
   array reverse size=7 min=0 max=258
   array rules size=4 min=0 max=3
   array lhs size=4 min=0 max=6
-  array base size=12 min=0 max=9
-  array next size=11 min=-3 max=4
-  array check size=11 min=0 max=11
+  array base size=8 min=0 max=6
+  array next size=8 min=-3 max=4
+  array check size=8 min=0 max=7
   array default size=6 min=0 max=5
+  array gotodefault size=2 min=0 max=2
 --- stderr
 warning_conflict.hpp:12:15: warning: shift/reduce conflict on '+', resolved as a shift
 	shift:  expr : expr . '+' expr  (warning_conflict.hpp:12:15)

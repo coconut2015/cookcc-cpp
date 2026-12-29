@@ -17,7 +17,8 @@ To generate code:
 
 To compile the generated header:
 
-- A C++17 compiler. GCC, Clang, Apple Clang, MSVC and clang-cl are tested.
+- A C++17 compiler: GCC, Clang, Apple Clang, MSVC or clang-cl. The automatic tests run
+  with all of them but Apple Clang.
 - The header ``cookcc/ast.hpp``, which is installed with the tool, if the grammar has
   :ref:`lists or groups <values-operators>`.
 
@@ -72,6 +73,8 @@ JDK 8 or later and Maven:
    bash make.sh package --skip-tests
 
 The jar is ``dist/cookcc-1.0.0-SNAPSHOT.jar``. On Windows, use ``make.cmd``.
+A jar built before 26 December 2026 is too old for compressed parser tables, and the
+tool says so: build it again.
 See CookCC's :cookcc:`build instructions <reference/building>`.
 
 Put the path of the jar in the environment variable ``COOKCC_JAR``, and both the

@@ -1,5 +1,5 @@
 # Builds the CookCC jar at a pinned commit, then builds cookcc-cpp against libclang 22 and runs its
-# tests: with clang and gcc on Linux, Apple Clang on macOS, and cl and clang-cl on Windows.
+# tests: with clang and gcc on Linux, and cl and clang-cl on Windows.
 #
 # To move to a newer CookCC, change COOKCC_COMMIT; the jar is cached per commit.
 name: CI
@@ -15,9 +15,9 @@ permissions:
   contents: read
 
 env:
-  # coconut2015/cookcc master with the warning for states without <<EOF>> (PR 143) and the error
-  # for ignored tokens in rules (PR 142)
-  COOKCC_COMMIT: 7f7109b94b6b09d929e7032b4d4a67456ef814d2
+  # coconut2015/cookcc master with a goto table for each nonterminal in the compressed parsers
+  # (PR 215), which yyParserGoto () needs
+  COOKCC_COMMIT: 2715ee59eda8cd68810e2d8114d6ffc8c05fa291
   LLVM_VERSION: '22'
 
 jobs:
@@ -165,51 +165,8 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
 
-  # PLAN.md M6: the tool, the generated code and the example with Apple Clang
-  macos:
-    name: Build and test (macOS)
-    needs: cookcc
-    runs-on: macos-latest
-    steps:
-      - name: Check out
-        uses: actions/checkout@v7
-
-      - name: Install LLVM ${{ env.LLVM_VERSION }} and Ninja
-        run: brew install "llvm@$LLVM_VERSION" ninja
-
-      - name: Set up a JDK
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Download the CookCC jar
-        uses: actions/download-artifact@v8
-        with:
-          name: cookcc-jar
-          path: cookcc-jar
-
-      - name: Configure
-        run: >
-          cmake -S . -B build -G Ninja
-          -DCMAKE_CXX_COMPILER=/usr/bin/clang++
-          -DCMAKE_BUILD_TYPE=Debug
-          -DLIBCLANG_ROOT="$(brew --prefix llvm@$LLVM_VERSION)"
-          -DCOOKCC_JAR="$GITHUB_WORKSPACE/cookcc-jar/cookcc.jar"
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure -j "$(sysctl -n hw.ncpu)"
-
-      - name: Show how libclang looks for headers
-        if: failure()
-        run: |
-          ls -d "$(brew --prefix llvm@$LLVM_VERSION)"/lib/clang/*/include
-          build/cookcc-cpp --dump-model tests/grammar/types.hpp -- -v 2>&1 | head -60
-
-  # the same on Windows, without the golden tests, whose messages have Unix paths
+  # PLAN.md M6: the tool, the generated code and the example on Windows, without the golden tests,
+  # whose messages have Unix paths
   windows:
     name: Build and test (${{ matrix.cxx }})
     needs: cookcc

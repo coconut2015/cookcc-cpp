@@ -302,6 +302,30 @@ namespace cookcc::xtx
             return l;
         }
 
+        // Before cookcc PR 215, the compressed parser tables had a row of gotos for each state. Now
+        // they have one for each nonterminal, and the XTX version is the same. The generated code
+        // would read the old ones wrongly, so reject them. The size of gotodefault tells them
+        // apart: it was the number of states, and a parser has more states than nonterminals.
+        void
+        checkGotos (const Parser& p)
+        {
+            if (p.table != "compressed")
+            {
+                return;
+            }
+            const Array* base = p.array ("base");
+            const Array* gotoDefault = p.array ("gotodefault");
+            auto count = p.stats.find ("nonterminals");
+            if (!base || !gotoDefault || count == p.stats.end () ||
+                (long)gotoDefault->values.size () != count->second ||
+                (long)base->values.size () != p.baseAdd + count->second)
+            {
+                throw ReadError{
+                    "the compressed parser tables are not in the format of CookCC 1.0.0; "
+                    "use CookCC 1.0.0 or newer, or a new build of its master branch"};
+            }
+        }
+
         Parser
         parser (const Element& e)
         {
@@ -350,6 +374,7 @@ namespace cookcc::xtx
                     fail (c, "unexpected in <parser>");
                 }
             }
+            checkGotos (p);
             return p;
         }
 
