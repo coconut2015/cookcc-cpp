@@ -1,0 +1,22 @@
+symbols
+  returned 0
+  decl: 1:1@0-1:7@6 3:3@10-4:8@28
+  expr: 1:5@4-1:6@5 4:2@22-4:3@23 4:6@26-4:7@27 4:2@22-4:7@27
+  decl 1: 1:1@0-1:1@0 1:7@6-1:7@6
+  decl 2: 1:1@0-1:1@0 3:3@10-3:9@16
+errors
+  returned 0
+  line 3, column 4: syntax error: unexpected ')', expecting '(' or NAME
+  line 4, column 5: syntax error: unexpected ';', expecting '(' or NAME
+  error 1: 2:2@8-3:7@20 4:1@22-4:4@25
+  error: 2:2@8-3:8@21 4:1@22-4:6@27
+  decl: 1:1@0-1:7@6 4:6@27-4:12@33
+error at the start
+  returned 0
+  line 2, column 2: syntax error: unexpected ';', expecting PUBLIC, STATIC, NAME or end of input
+  error 1: 2:2@2-2:2@2
+  error: 2:2@2-2:3@3
+input name
+  returned 1
+  test.txt: line 1, column 9: syntax error: unexpected end of input, expecting '='
+random

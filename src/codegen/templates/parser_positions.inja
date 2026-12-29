@@ -1,0 +1,217 @@
+{# The positions of the symbols of a rule, for the option position. #}
+
+public:
+    /**
+     * The line that a symbol of the rule starts on, for the actions. A symbol that matched nothing
+     * is at the end of the symbol before it. The whole rule starts at its first symbol that
+     * matched something.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the line of its first char.
+     * @throws  std::out_of_range
+     *          if the rule has no such symbol.
+     */
+    std::size_t yyGetLine (int yyArgIndex) const { return yyGetStart (yyArgIndex).line; }
+
+    /**
+     * The column that a symbol of the rule starts at, for the actions.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the column of its first char.
+     * @throws  std::out_of_range
+     *          if the rule has no such symbol.
+     */
+    std::size_t yyGetColumn (int yyArgIndex) const { return yyGetStart (yyArgIndex).column; }
+
+    /**
+     * The number of chars before a symbol of the rule in its input, for the actions.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the offset of its first char.
+     * @throws  std::out_of_range
+     *          if the rule has no such symbol.
+     */
+    std::size_t yyGetOffset (int yyArgIndex) const { return yyGetStart (yyArgIndex).offset; }
+
+    /**
+     * The line right after the last char of a symbol of the rule, for the actions.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the line on which the symbol ends.
+     * @throws  std::out_of_range
+     *          if the rule has no such symbol.
+     */
+    std::size_t yyGetEndLine (int yyArgIndex) const { return yyGetEnd (yyArgIndex).line; }
+
+    /**
+     * The column right after the last char of a symbol of the rule, for the actions.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the column after the symbol.
+     * @throws  std::out_of_range
+     *          if the rule has no such symbol.
+     */
+    std::size_t yyGetEndColumn (int yyArgIndex) const { return yyGetEnd (yyArgIndex).column; }
+
+    /**
+     * The offset right after the last char of a symbol of the rule, for the actions.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the offset after the symbol.
+     * @throws  std::out_of_range
+     *          if the rule has no such symbol.
+     */
+    std::size_t yyGetEndOffset (int yyArgIndex) const { return yyGetEnd (yyArgIndex).offset; }
+
+    /**
+     * The name of the input that a symbol of the rule starts in, for the actions.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the name given to setInput () or yyPushInput (), or an empty string. It stays valid
+     *          until the action returns.
+     * @throws  std::out_of_range
+     *          if the rule has no such symbol.
+     */
+    const std::string& yyGetInputName (int yyArgIndex) const
+    {
+        return yyGetStart (yyArgIndex).inputName ();
+    }
+
+private:
+    /**
+     * A symbol of the rule.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1.
+     * @return  the symbol.
+     * @throws  std::out_of_range
+     *          if the rule has no such symbol.
+     */
+    const YYSymbol& yyGetSymbol (int yyArgIndex) const
+    {
+        const std::size_t yyCount = m_yyStateStack.size () > m_yyArgStart
+                                        ? m_yyStateStack.size () - m_yyArgStart - 1
+                                        : 0;
+        if (yyArgIndex < 1 || static_cast<std::size_t> (yyArgIndex) > yyCount)
+        {
+            throw std::out_of_range ("symbol " + std::to_string (yyArgIndex) + " of a rule with " +
+                                     std::to_string (yyCount));
+        }
+        return m_yyStateStack[m_yyArgStart + static_cast<std::size_t> (yyArgIndex)];
+    }
+
+    /**
+     * Where a symbol of the rule starts.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the position.
+     */
+    const YYPosition& yyGetStart (int yyArgIndex) const
+    {
+        return yyArgIndex == 0 ? m_yyRuleStart : yyGetSymbol (yyArgIndex).start;
+    }
+
+    /**
+     * Where a symbol of the rule ends.
+     *
+     * @param   yyArgIndex
+     *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
+     * @return  the position.
+     */
+    const YYPosition& yyGetEnd (int yyArgIndex) const
+    {
+        return yyArgIndex == 0 ? m_yyRuleEnd : yyGetSymbol (yyArgIndex).end;
+    }
+
+    /**
+     * Finds where the rule that is reduced starts and ends. If all its symbols are empty, it is the
+     * empty spot after the symbol before it.
+     */
+    void yyFindRule ()
+    {
+        m_yyRuleEnd = m_yyStateStack.back ().end;
+        for (std::size_t yyI = m_yyArgStart + 1; yyI < m_yyStateStack.size (); ++yyI)
+        {
+            if (!m_yyStateStack[yyI].isEmpty)
+            {
+                m_yyRuleStart = m_yyStateStack[yyI].start;
+                m_yyRuleEmpty = false;
+                return;
+            }
+        }
+        m_yyRuleStart = m_yyRuleEnd;
+        m_yyRuleEmpty = true;
+    }
+
+    /**
+     * Makes the error token cover the text of the symbol before it too.
+     *
+     * @param   yyError
+     *          the error token.
+     * @param   yySymbol
+     *          the symbol.
+     */
+    static void yyCoverBefore (YYSymbol& yyError, const YYSymbol& yySymbol)
+    {
+        if (!yySymbol.isEmpty)
+        {
+            yyError.start = yySymbol.start;
+            if (yyError.isEmpty)
+            {
+                yyError.end = yySymbol.end;
+                yyError.isEmpty = false;
+            }
+        }
+    }
+
+    /**
+     * Makes the error token cover the text of the symbol after it too.
+     *
+     * @param   yyError
+     *          the error token.
+     * @param   yySymbol
+     *          the symbol.
+     */
+    static void yyCoverAfter (YYSymbol& yyError, const YYSymbol& yySymbol)
+    {
+        if (!yySymbol.isEmpty)
+        {
+            yyError.end = yySymbol.end;
+            if (yyError.isEmpty)
+            {
+                yyError.start = yySymbol.start;
+                yyError.isEmpty = false;
+            }
+        }
+    }
+
+    /**
+     * Gives a node the position of the rule.
+     *
+     * @tparam  Node
+     *          the type of the node.
+     * @param   yyNode
+     *          the node.
+     */
+    template <class Node>
+    void yySetPosition (Node& yyNode) const
+    {
+        yyNode.setPosition (m_yyRuleStart.inputName (), m_yyRuleStart.line, m_yyRuleStart.column,
+                            m_yyRuleStart.offset, m_yyRuleEnd.line, m_yyRuleEnd.column,
+                            m_yyRuleEnd.offset);
+    }
+
+    /** Where the rule that is reduced starts. */
+    YYPosition m_yyRuleStart;
+    /** Where it ends. */
+    YYPosition m_yyRuleEnd;
+    /** Whether it matched nothing. */
+    bool m_yyRuleEmpty = true;

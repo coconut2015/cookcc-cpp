@@ -120,6 +120,10 @@ The arguments of ``[[cookcc::option (...)]]`` are always named:
      - ``true``
      - Makes the lexer faster for comments, strings and names from about 8 characters,
        but shorter tokens can be slower. See :doc:`long-tokens`.
+   * - ``position``
+     - ``false``
+     - Keeps the line, column and offset of tokens, symbols and nodes. See
+       :doc:`../guide/positions`.
    * - ``yywrap``
      - ``false``
      - Calls ``yyWrap ()`` at the end of each input.

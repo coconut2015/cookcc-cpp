@@ -106,6 +106,9 @@ private:
 ## endif
 
 ## include "lexer_runtime"
+## if lexer.position
+## include "lexer_positions"
+## endif
 ## if length (lexer.data) > 0
 
 ## for a in lexer.data

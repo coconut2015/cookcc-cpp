@@ -46,6 +46,12 @@ Their outputs are what the Java tests expect. `bol/readerror` and `bol/wraperror
 `yywrap/wrapstate` and `yywrap/wrapstatebol` are CookCC's `LexerWrapStateTest`, `begin ()` in `yyWrap ()`,
 with cases for exceptions that were worked out by hand ([run_wrap.hpp](yywrap/run_wrap.hpp)).
 
+`position/` has CookCC's `position` test (`position`, `poslines`, `reset`), and its unit test
+`LexerPositionTest` (`random`, and `randomline` in line mode): random inputs with includes, whose
+positions the test counts itself ([run_position.hpp](position/run_position.hpp)). The cases with
+exceptions and those of `yyResetBuffer ()` with two inputs are not from CookCC. Neither is the end of
+the token after `yyResetBuffer ()`, which moves in CookCC's Java lexers but not here.
+
 `states/names` is not from CookCC either. Its lexer states are named `state`, `start` and `end`, which
 the generated code must not use for its own variables: `-Wshadow`, and `/W4` of MSVC, warn about that.
 Its output was checked by hand.

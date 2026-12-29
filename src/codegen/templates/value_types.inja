@@ -145,5 +145,13 @@ struct {{ base }}<Derived>::YYSymbol
     YYValue value;
     /** The tokens of the capture list that came before the token. */
     std::vector<YYCaptured> captured;
+##   if positions
+    /** Where it starts. */
+    YYPosition start;
+    /** Where it ends. */
+    YYPosition end;
+    /** Whether it matched nothing. Then it starts and ends right after the symbol before it. */
+    bool isEmpty = true;
+##   endif
 };
 ## endif

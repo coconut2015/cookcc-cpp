@@ -302,6 +302,8 @@ namespace cookcc::model
         bool longTokens = true;
         /** call yyWrap () at the end of each input */
         bool yywrap = false;
+        /** keep the position of each token and symbol */
+        bool position = false;
         /** false: a syntax error ends the parse */
         bool recovery = true;
         /** the name of the generated base class; empty if not given */

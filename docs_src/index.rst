@@ -43,7 +43,7 @@ Status
 
 The documentation is for version |version|, which is in development. There is
 no release yet. These CookCC features are not available in C++ so far: Unicode
-lexers, positions of tokens and nodes, and debug output.
+lexers and debug output.
 
 cookcc-cpp is licensed under the `Apache License 2.0
 <https://www.apache.org/licenses/LICENSE-2.0>`__.
@@ -66,6 +66,7 @@ cookcc-cpp is licensed under the `Apache License 2.0
    guide/parser
    guide/values
    guide/error-recovery
+   guide/positions
 
 .. toctree::
    :maxdepth: 2

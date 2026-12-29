@@ -14,9 +14,11 @@ Input
    * - Member
      - Meaning
    * - ``setInput (std::istream&)``, ``setInput (std::string_view)``
-     - Sets the input. It has to stay alive while it is read.
+     - Sets the input. It has to stay alive while it is read. With the option
+       ``position``, a name for the input can follow.
    * - ``yyPushInput (...)``
-     - Reads from another input, and keeps the current one for later.
+     - Reads from another input, and keeps the current one for later. Takes the
+       same arguments.
    * - ``yyPopInput ()``
      - Goes back to the input before the last ``yyPushInput ()``.
    * - ``yyInputStackSize ()``
@@ -63,6 +65,13 @@ Lexer
        ``setBOL ()`` decides that, and not the end of the token.
    * - ``getLineNumber ()``
      - The line of the token, in line mode.
+   * - ``yyLine ()``, ``yyColumn ()``, ``yyOffset ()``
+     - Where the token starts, with the option ``position``. See
+       :doc:`../guide/positions`.
+   * - ``yyEndLine ()``, ``yyEndColumn ()``, ``yyEndOffset ()``
+     - The position right after the token, with that option.
+   * - ``yyInputName ()``
+     - The name of the input that the token starts in, with that option.
 
 Parser
 ------
@@ -92,6 +101,13 @@ Parser
      - Ends the recovery, so that the next error is reported.
    * - ``getCapturedTerminals (n)``
      - The captured tokens before symbol ``n`` of the rule.
+   * - ``yyGetLine (n)``, ``yyGetColumn (n)``, ``yyGetOffset (n)``
+     - Where symbol ``n`` of the rule starts, or the whole rule for ``0``, with the
+       option ``position``. See :ref:`positions-parser`.
+   * - ``yyGetEndLine (n)``, ``yyGetEndColumn (n)``, ``yyGetEndOffset (n)``
+     - The position right after that symbol, with that option.
+   * - ``yyGetInputName (n)``
+     - The name of the input that it starts in, with that option.
 
 Functions you can define
 ------------------------

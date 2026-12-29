@@ -190,6 +190,7 @@ namespace cookcc::model
              " base=" + (g.options.base.empty () ? "-" : g.options.base) +
              (g.options.recovery ? "" : " recovery=false") +
              (g.options.longTokens ? "" : " long_tokens=false") +
+             (g.options.position ? " position=true" : "") +
              " output=" + (g.options.output.text.empty () ? "-" : g.options.output.text) +
              " start=" + (g.options.start.empty () ? "-" : g.options.start) + "\n";
 

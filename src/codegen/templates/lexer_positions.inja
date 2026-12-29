@@ -1,0 +1,251 @@
+{# The position of the current token, for the option position. #}
+
+public:
+    /**
+     * The line that the current token starts on. Each input starts at line 1.
+     *
+     * @return  the line of its first char.
+     */
+    std::size_t yyLine () const { return m_yyStart.line; }
+
+    /**
+     * The column that the current token starts at. Each line starts at column 1, and each char, a
+     * tab too, is one column.
+     *
+     * @return  the column of its first char.
+     */
+    std::size_t yyColumn () const { return m_yyStart.column; }
+
+    /**
+     * The number of chars before the current token in its input.
+     *
+     * @return  the offset of its first char.
+     */
+    std::size_t yyOffset () const { return m_yyStart.offset; }
+
+    /**
+     * The line right after the last char of the current token.
+     *
+     * @return  the line on which the token ends.
+     */
+    std::size_t yyEndLine ()
+    {
+        yyFindEnd ();
+        return m_yyEnd.line;
+    }
+
+    /**
+     * The column right after the last char of the current token.
+     *
+     * @return  the column after the token.
+     */
+    std::size_t yyEndColumn ()
+    {
+        yyFindEnd ();
+        return m_yyEnd.column;
+    }
+
+    /**
+     * The offset right after the last char of the current token.
+     *
+     * @return  the offset after the token.
+     */
+    std::size_t yyEndOffset ()
+    {
+        yyFindEnd ();
+        return m_yyEnd.offset;
+    }
+
+    /**
+     * The name of the input that the current token starts in.
+     *
+     * @return  the name given to setInput () or yyPushInput (), or an empty string. It stays valid
+     *          until the next call to yyLex () or reset ().
+     */
+    const std::string& yyInputName () const { return m_yyStart.inputName (); }
+
+private:
+    /** Computes m_yyEnd from the text of the current token, which the action can still change. */
+    void yyFindEnd ()
+    {
+        if (m_yyTokenOpen)
+        {
+            m_yyEnd.set (m_yyStart);
+            yyAdvance (m_yyTextStart, m_yyMatchStart, m_yyTokenNewLine);
+        }
+    }
+
+    /** Starts the next token where the last one ended, or at an input that starts there. */
+    void yyStartToken ()
+    {
+        if (!m_yyNextInputs.empty ())
+        {
+            auto yyNext = m_yyNextInputs.begin ();
+            for (; yyNext != m_yyNextInputs.end () && yyNext->distance == 0; ++yyNext)
+            {
+                m_yyEnd.set (yyNext->start);
+            }
+            m_yyNextInputs.erase (m_yyNextInputs.begin (), yyNext);
+        }
+        m_yyStart.set (m_yyEnd);
+        m_yyTokenOpen = true;
+        m_yyTokenNewLine = false;
+    }
+
+    /** Computes m_yyEnd for the last time, before the next token and before the buffer changes. */
+    void yyEndToken ()
+    {
+        if (m_yyTokenOpen)
+        {
+            yyFindEnd ();
+            m_yyTokenOpen = false;
+            yyEnterInputs (m_yyMatchStart - m_yyTextStart);
+        }
+    }
+
+    /**
+     * Moves m_yyEnd over chars in the buffer.
+     *
+     * @param   yyBegin
+     *          the place of the first char.
+     * @param   yyLimit
+     *          the place after the last char.
+     * @param   yyNewLine
+     *          false if none of them is a newline.
+     */
+    void yyAdvance (std::size_t yyBegin, std::size_t yyLimit, bool yyNewLine)
+    {
+        std::size_t yyInputStart = yyBegin;
+        for (const YYNextInput& yyNext : m_yyNextInputs)
+        {
+            yyInputStart += yyNext.distance;
+            if (yyInputStart >= yyLimit)
+            {
+                break;
+            }
+            // the chars from here on are from another input
+            m_yyEnd.set (yyNext.start);
+            yyBegin = yyInputStart;
+        }
+        m_yyEnd.offset += yyLimit - yyBegin;
+        while (yyNewLine && yyBegin < yyLimit)
+        {
+            const char* yyChars = m_yyBuffer.data ();
+            const void* yyFound = std::memchr (yyChars + yyBegin, '\n', yyLimit - yyBegin);
+            if (!yyFound)
+            {
+                break;
+            }
+            ++m_yyEnd.line;
+            m_yyEnd.column = 1;
+            yyBegin = static_cast<std::size_t> (static_cast<const char*> (yyFound) - yyChars) + 1;
+        }
+        m_yyEnd.column += yyLimit - yyBegin;
+    }
+
+    /**
+     * Removes the inputs that start within the next chars, which yyAdvance () went over. One that
+     * starts right after them stays, for yyStartToken ().
+     *
+     * @param   yyCount
+     *          the number of chars.
+     */
+    void yyEnterInputs (std::size_t yyCount)
+    {
+        auto yyNext = m_yyNextInputs.begin ();
+        for (; yyNext != m_yyNextInputs.end () && yyNext->distance < yyCount; ++yyNext)
+        {
+            yyCount -= yyNext->distance;
+        }
+        if (yyNext != m_yyNextInputs.end ())
+        {
+            yyNext->distance -= yyCount;
+        }
+        m_yyNextInputs.erase (m_yyNextInputs.begin (), yyNext);
+    }
+
+    /**
+     * Starts at line 1 of a new input after the chars that are still in the buffer.
+     *
+     * @param   yyName
+     *          the name of the input, or an empty string.
+     */
+    void yyAddInput (std::string yyName)
+    {
+        yyEndToken ();
+        YYNextInput yyNext;
+        if (!yyName.empty ())
+        {
+            yyNext.start.name = std::make_shared<const std::string> (std::move (yyName));
+        }
+        yyAddInputs ({std::move (yyNext)});
+    }
+
+    /**
+     * Continues at other positions after the chars that are still in the buffer.
+     *
+     * @param   yyInputs
+     *          the inputs. The first one starts after those chars, and each of the others at its
+     *          distance from the one before it.
+     */
+    void yyAddInputs (std::vector<YYNextInput> yyInputs)
+    {
+        std::size_t yyDistance = m_yyBufferEnd - m_yyMatchStart;
+        for (const YYNextInput& yyNext : m_yyNextInputs)
+        {
+            yyDistance -= yyNext.distance;
+        }
+        yyInputs.front ().distance = yyDistance;
+        m_yyNextInputs.insert (m_yyNextInputs.end (), yyInputs.begin (), yyInputs.end ());
+    }
+
+    /**
+     * Counts the chars in the buffer that were not matched, which yyResetBuffer () drops. The next
+     * token starts after them, but the current one still ends before them.
+     */
+    void yySkipBuffer ()
+    {
+        yyEndToken ();
+        YYNextInput yyNext;
+        yyNext.start = m_yyEnd;
+        yyAdvance (m_yyMatchStart, m_yyBufferEnd, true);
+        std::swap (yyNext.start, m_yyEnd);
+        yyEnterInputs (m_yyBufferEnd - m_yyMatchStart);
+        m_yyNextInputs.insert (m_yyNextInputs.begin (), std::move (yyNext));
+    }
+
+## if positions
+    /**
+     * Where the next token starts, if it follows the current one directly.
+     *
+     * @return  the position.
+     */
+    YYPosition yyNextStart ()
+    {
+        yyFindEnd ();
+        YYPosition yyPosition = m_yyEnd;
+        for (const YYNextInput& yyNext : m_yyNextInputs)
+        {
+            if (yyNext.distance > 0)
+            {
+                break;
+            }
+            yyPosition = yyNext.start;
+        }
+        return yyPosition;
+    }
+
+## endif
+    /** Where the current token starts. */
+    YYPosition m_yyStart;
+    /**
+     * Where the current token ends, and the next one starts. It is out of date while m_yyTokenOpen
+     * is true.
+     */
+    YYPosition m_yyEnd;
+    /** The other inputs that chars in the buffer are from, and the one that is read next. */
+    std::vector<YYNextInput> m_yyNextInputs;
+    /** Whether the action can still change the length of the current token. */
+    bool m_yyTokenOpen = false;
+    /** Whether the pattern of the current token can match a newline. */
+    bool m_yyTokenNewLine = false;

@@ -18,6 +18,10 @@ public:
         if (m_yyStateStack.empty ())
         {
             m_yyStateStack.emplace_back (0, 0);
+## if positions
+            m_yyStateStack.back ().start = yyNextStart ();
+            m_yyStateStack.back ().end = m_yyStateStack.back ().start;
+## endif
         }
         std::vector<YYCaptured> yyCaptured;
         for (;;)
@@ -26,7 +30,7 @@ public:
             {
                 yyValueRef ().template emplace<0> ();
                 int yyToken = self ().yyLex ();
-                int yyColumnIndex = yyColumn (yyToken);
+                int yyColumnIndex = yyTokenColumn (yyToken);
                 if constexpr (yy_ignore)
                 {
                     if (yyColumnIndex == 3)
@@ -46,8 +50,14 @@ public:
                 m_yyLookaheadStack.back ().serial = ++m_yySerial;
                 m_yyLookaheadStack.back ().captured = std::move (yyCaptured);
                 yyCaptured.clear ();
+## if positions
+                yyFindEnd ();
+                m_yyLookaheadStack.back ().start = m_yyStart;
+                m_yyLookaheadStack.back ().end = m_yyEnd;
+                m_yyLookaheadStack.back ().isEmpty = false;
+## endif
             }
-            int yyColumnIndex = yyColumn (m_yyLookaheadStack.back ().token);
+            int yyColumnIndex = yyTokenColumn (m_yyLookaheadStack.back ().token);
             if constexpr (yy_recovery)
             {
                 if (m_yyLookaheadStack.back ().isError)
@@ -83,6 +93,9 @@ public:
                 {
                     if (!m_yyInError)
                     {
+## if positions
+                        const YYPosition yyErrorStart = m_yyLookaheadStack.back ().start;
+## endif
                         if (self ().yyParseError (m_yyLookaheadStack.back ().token))
                         {
                             return 1;
@@ -91,6 +104,11 @@ public:
                         m_yyLookaheadStack.emplace_back (1, 0);
                         m_yyLookaheadStack.back ().serial = ++m_yySerial;
                         m_yyLookaheadStack.back ().isError = true;
+## if positions
+                        // it covers nothing yet
+                        m_yyLookaheadStack.back ().start = yyErrorStart;
+                        m_yyLookaheadStack.back ().end = yyErrorStart;
+## endif
                         m_yyInError = true;
                     }
                     else if (yyColumnIndex == 1)
@@ -100,6 +118,9 @@ public:
                         {
                             return 1;
                         }
+## if positions
+                        yyCoverBefore (m_yyLookaheadStack.back (), m_yyStateStack.back ());
+## endif
                         m_yyStateStack.pop_back ();
                     }
                     else
@@ -109,6 +130,12 @@ public:
                         {
                             return 1;
                         }
+## if positions
+                        if (m_yyStateStack.back ().isError)
+                        {
+                            yyCoverAfter (m_yyStateStack.back (), m_yyLookaheadStack.back ());
+                        }
+## endif
                         m_yyLookaheadStack.pop_back ();
                     }
                     continue;
@@ -129,6 +156,9 @@ public:
             }
             yyState = yyParserGoto (m_yyStateStack[m_yyArgStart].state, yyRule);
             yyValueRef ().template emplace<0> ();
+## if positions
+            yyFindRule ();
+## endif
             int yyResult = 0;
             if (yyReduce (yyRule, yyResult))
             {
@@ -139,6 +169,11 @@ public:
                 m_yyStateStack.pop_back ();
             }
             m_yyStateStack.emplace_back (-yyRule, yyState, std::move (yyValueRef ()));
+## if positions
+            m_yyStateStack.back ().start = std::move (m_yyRuleStart);
+            m_yyStateStack.back ().end = std::move (m_yyRuleEnd);
+            m_yyStateStack.back ().isEmpty = m_yyRuleEmpty;
+## endif
         }
     }
 
@@ -240,8 +275,13 @@ public:
     }
 
     /**
+## if positions
+     * A message for a syntax error, such as "line 3, column 14: syntax error: unexpected ')',
+     * expecting NUMBER or '('". If the input has a name, it comes first. For yyParseError ().
+## else
      * A message for a syntax error, such as "syntax error: unexpected ')', expecting NUMBER or
      * '('". For yyParseError ().
+## endif
      *
      * @param   yyToken
      *          the token that caused the error.
@@ -249,7 +289,16 @@ public:
      */
     std::string yyGetErrorMessage (int yyToken)
     {
+## if positions
+        const YYPosition& yyPosition =
+            m_yyLookaheadStack.empty () ? m_yyStart : m_yyLookaheadStack.back ().start;
+        std::string yyMessage = yyPosition.name ? *yyPosition.name + ": " : std::string ();
+        yyMessage += "line " + std::to_string (yyPosition.line) + ", column " +
+                     std::to_string (yyPosition.column) + ": ";
+        yyMessage += "syntax error: unexpected ";
+## else
         std::string yyMessage = "syntax error: unexpected ";
+## endif
         if (yyToken < 0 || yyToken > yy_maxTerminal)
         {
             yyMessage += "token " + std::to_string (yyToken);
@@ -325,7 +374,7 @@ public:
      */
     static bool isUnhandledTerminal (int yyToken)
     {
-        return yyToken != 1 && yyColumn (yyToken) == 2;
+        return yyToken != 1 && yyTokenColumn (yyToken) == 2;
     }
 
     /**
@@ -375,7 +424,7 @@ private:
      *          the number of the token.
      * @return  the column; 2 for a token that no rule uses.
      */
-    static int yyColumn (int yyToken)
+    static int yyTokenColumn (int yyToken)
     {
         return yyToken >= 0 && yyToken <= yy_maxTerminal ? yy_parser_ecs[yyToken] : 2;
     }
@@ -501,6 +550,9 @@ private:
         {
             yyNode.add (std::move (yyArgValue (yyI)));
         }
+## if positions
+        yySetPosition (yyNode);
+## endif
         yyValueRef ().template emplace<I> (std::move (yyNode));
     }
 
@@ -524,6 +576,9 @@ private:
         {
             yyNode.add (std::move (yyArgValue (yyI)));
         }
+## if positions
+        yySetPosition (yyNode);
+## endif
         yyValueRef ().template emplace<I> (std::move (yyNode));
     }
 
@@ -561,6 +616,9 @@ private:
         {
             return false;
         }
+## if positions
+        yyCoverAfter (m_yyLookaheadStack.back (), yyFailed);
+## endif
         m_yyLookaheadStack.erase (m_yyLookaheadStack.end () - 2);
         return true;
     }

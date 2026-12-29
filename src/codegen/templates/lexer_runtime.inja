@@ -1,8 +1,51 @@
 {# The part of the generated lexer that does not depend on the grammar. It comes after the tables and
    the yy_ constants, so that if constexpr leaves out what a lexer does not use. This follows
-   CookCC's Java template (templates/java/class.ftl) without the end-of-buffer marker (-eob off)
-   and without positions. #}
+   CookCC's Java template (templates/java/class.ftl) without the end-of-buffer marker (-eob off). #}
 public:
+## if lexer.position
+    /** A place in an input. */
+    struct YYPosition
+    {
+        /** The line, from 1. */
+        std::size_t line = 1;
+        /** The column, from 1. */
+        std::size_t column = 1;
+        /** The number of chars before it. */
+        std::size_t offset = 0;
+        /** The name of the input, or null if it has none. */
+        std::shared_ptr<const std::string> name;
+
+        /**
+         * Copies another position.
+         *
+         * @param   yyPosition
+         *          the position.
+         */
+        void set (const YYPosition& yyPosition)
+        {
+            line = yyPosition.line;
+            column = yyPosition.column;
+            offset = yyPosition.offset;
+            if (name != yyPosition.name)
+            {
+                // it rarely changes, and copying a shared_ptr is slower
+                name = yyPosition.name;
+            }
+        }
+
+        /**
+         * The name of the input.
+         *
+         * @return  the name, or an empty string if it has none.
+         */
+        const std::string& inputName () const
+        {
+            static const std::string yyNone;
+            return name ? *name : yyNone;
+        }
+    };
+
+## endif
     /**
      * Reads from a stream, from now on.
      *
@@ -12,9 +55,21 @@ public:
      *
      * @param   is
      *          the stream. It must stay alive while the lexer reads it.
+## if lexer.position
+     * @param   yyName
+     *          the name that yyInputName () returns, such as a file name.
+## endif
      */
+## if lexer.position
+    void setInput (std::istream& is, std::string yyName = std::string ())
+    {
+## else
     void setInput (std::istream& is)
     {
+## endif
+## if lexer.position
+        yyAddInput (std::move (yyName));
+## endif
         m_yyInput = YYInput{};
         m_yyInput.stream = &is;
     }
@@ -24,9 +79,21 @@ public:
      *
      * @param   yyInputText
      *          the text. It is not copied, and must stay alive while the lexer reads it.
+## if lexer.position
+     * @param   yyName
+     *          the name that yyInputName () returns, such as a file name.
+## endif
      */
+## if lexer.position
+    void setInput (std::string_view yyInputText, std::string yyName = std::string ())
+    {
+## else
     void setInput (std::string_view yyInputText)
     {
+## endif
+## if lexer.position
+        yyAddInput (std::move (yyName));
+## endif
         m_yyInput = YYInput{};
         m_yyInput.data = yyInputText.data ();
         m_yyInput.size = yyInputText.size ();
@@ -38,11 +105,24 @@ public:
      *
      * @param   is
      *          the stream. It must stay alive while the lexer reads it.
+## if lexer.position
+     * @param   yyName
+     *          the name that yyInputName () returns, such as a file name.
+## endif
      */
+## if lexer.position
+    void yyPushInput (std::istream& is, std::string yyName = std::string ())
+    {
+## else
     void yyPushInput (std::istream& is)
     {
+## endif
         yyPushCurrentInput ();
+## if lexer.position
+        setInput (is, std::move (yyName));
+## else
         setInput (is);
+## endif
     }
 
     /**
@@ -51,11 +131,24 @@ public:
      *
      * @param   yyInputText
      *          the text. It is not copied, and must stay alive while the lexer reads it.
+## if lexer.position
+     * @param   yyName
+     *          the name that yyInputName () returns, such as a file name.
+## endif
      */
+## if lexer.position
+    void yyPushInput (std::string_view yyInputText, std::string yyName = std::string ())
+    {
+## else
     void yyPushInput (std::string_view yyInputText)
     {
+## endif
         yyPushCurrentInput ();
+## if lexer.position
+        setInput (yyInputText, std::move (yyName));
+## else
         setInput (yyInputText);
+## endif
     }
 
     /**
@@ -72,6 +165,10 @@ public:
         }
         YYSavedInput yySaved = std::move (m_yyInputStack.back ());
         m_yyInputStack.pop_back ();
+## if lexer.position
+        yyEndToken ();
+        yyAddInputs (std::move (yySaved.positions));
+## endif
         m_yyInput = yySaved.input;
 
         // the characters not yet matched go first, then those left over from the saved input
@@ -265,6 +362,9 @@ public:
 ## if lexer.wrapBOL
         yyCutWrapBOLs ();
 ## endif
+## if lexer.position
+        yySkipBuffer ();
+## endif
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
     }
@@ -286,6 +386,9 @@ public:
 ## if lexer.wrapBOL
         yyCutWrapBOLs ();
 ## endif
+## if lexer.position
+        yyEndToken ();
+## endif
         m_yyBufferSize = std::max<std::size_t> (yyBufferSize, 1);
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
@@ -303,6 +406,10 @@ public:
     {
         for (;;)
         {
+## if lexer.position
+            // here, since the action of the last token may have returned
+            yyEndToken ();
+## endif
             int yyState = m_yyBaseState;
 ## if lexer.yywrap
             if (m_yyRetryState >= 0)
@@ -462,6 +569,9 @@ public:
             m_yyTextStart = m_yyMatchStart;
             m_yyMatchStart += yyMatchedLength;
             m_yyLength = yyMatchedLength;
+## if lexer.position
+            yyStartToken ();
+## endif
             if constexpr (yy_bol)
             {
                 // after an empty token, <<EOF>>, the next one is at the same place
@@ -509,6 +619,14 @@ public:
 ## endif
         m_yyLineNumber = 1;
         m_yyNewLines = 0;
+## if lexer.position
+        // the buffer is empty, so the current input is the last one
+        m_yyStart = YYPosition{};
+        m_yyStart.name = m_yyNextInputs.empty () ? m_yyEnd.name : m_yyNextInputs.back ().start.name;
+        m_yyEnd = m_yyStart;
+        m_yyNextInputs.clear ();
+        m_yyTokenOpen = false;
+## endif
         yyResetParser ();
     }
 
@@ -582,6 +700,17 @@ private:
     };
 
 ## endif
+## if lexer.position
+    /** An input that starts after chars that are still in the buffer. */
+    struct YYNextInput
+    {
+        /** The position of its next char. */
+        YYPosition start;
+        /** The number of chars before it, after the input before it or the current token. */
+        std::size_t distance = 0;
+    };
+
+## endif
     /** An input that yyPushInput () saved. */
     struct YYSavedInput
     {
@@ -592,6 +721,10 @@ private:
 ## if lexer.wrapBOL
         /** The setBOL () calls in yyWrap () for places in leftOver, counted from its start. */
         std::vector<YYWrapBOL> wrapBOLs;
+## endif
+## if lexer.position
+        /** Its position, then those of the other inputs that chars in leftOver are from. */
+        std::vector<YYNextInput> positions;
 ## endif
     };
 
@@ -612,6 +745,14 @@ private:
         yySaved.input = m_yyInput;
         yySaved.leftOver.assign (m_yyBuffer.data () + m_yyMatchStart,
                                  m_yyBufferEnd - m_yyMatchStart);
+## if lexer.position
+        yyEndToken ();
+        yySaved.positions.push_back (YYNextInput{m_yyEnd, 0});
+        yySaved.positions.insert (yySaved.positions.end (), m_yyNextInputs.begin (),
+                                  m_yyNextInputs.end ());
+        // m_yyEnd is still the end of the current token; the next one starts in the new input
+        m_yyNextInputs.clear ();
+## endif
 ## if lexer.wrapBOL
         yySaved.wrapBOLs = yyCutWrapBOLs ();
         if (!m_yyWrapBOLs.empty () && m_yyWrapBOLs.back ().place == 0)

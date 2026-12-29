@@ -1354,7 +1354,7 @@ public:
             {
                 yyValueRef ().template emplace<0> ();
                 int yyToken = self ().yyLex ();
-                int yyColumnIndex = yyColumn (yyToken);
+                int yyColumnIndex = yyTokenColumn (yyToken);
                 if constexpr (yy_ignore)
                 {
                     if (yyColumnIndex == 3)
@@ -1375,7 +1375,7 @@ public:
                 m_yyLookaheadStack.back ().captured = std::move (yyCaptured);
                 yyCaptured.clear ();
             }
-            int yyColumnIndex = yyColumn (m_yyLookaheadStack.back ().token);
+            int yyColumnIndex = yyTokenColumn (m_yyLookaheadStack.back ().token);
             if constexpr (yy_recovery)
             {
                 if (m_yyLookaheadStack.back ().isError)
@@ -1653,7 +1653,7 @@ public:
      */
     static bool isUnhandledTerminal (int yyToken)
     {
-        return yyToken != 1 && yyColumn (yyToken) == 2;
+        return yyToken != 1 && yyTokenColumn (yyToken) == 2;
     }
 
     /**
@@ -1703,7 +1703,7 @@ private:
      *          the number of the token.
      * @return  the column; 2 for a token that no rule uses.
      */
-    static int yyColumn (int yyToken)
+    static int yyTokenColumn (int yyToken)
     {
         return yyToken >= 0 && yyToken <= yy_maxTerminal ? yy_parser_ecs[yyToken] : 2;
     }
