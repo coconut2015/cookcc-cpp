@@ -321,8 +321,9 @@ public:
 ## endif
             if constexpr (yy_bol)
             {
+                // m_yyIsNextBOL stays until the token is matched, for another yyLex () call after
+                // an exception from the input
                 m_yyBOL = m_yyIsNextBOL;
-                m_yyIsNextBOL = false;
                 // faster than a write for each token
                 if (m_yyBOLSet)
                 {
@@ -390,6 +391,7 @@ public:
                     {
                         // yyWrap () set it for this token, which has no chars yet
                         m_yyBOL = yyWrapBOL.bol;
+                        m_yyIsNextBOL = m_yyBOL;
                         yyStart = m_yyBaseState + (yy_bolStates && m_yyBOL ? yy_row : 0);
                         yyState = yyStart;
                     }
@@ -404,14 +406,6 @@ public:
                         if (yyToState != 0)
                         {
                             yyState = yyToState;
-                        }
-                        if constexpr (yy_bol)
-                        {
-                            if (yyLookPos == 0)
-                            {
-                                // the token is empty, so the next one is at the same place
-                                m_yyIsNextBOL = m_yyBOL;
-                            }
                         }
                         break;
                     }
@@ -430,6 +424,11 @@ public:
             m_yyTextStart = m_yyMatchStart;
             m_yyMatchStart += yyMatchedLength;
             m_yyLength = yyMatchedLength;
+            if constexpr (yy_bol)
+            {
+                // after an empty token, <<EOF>>, the next one is at the same place
+                m_yyIsNextBOL = yyMatchedLength == 0 && m_yyBOL;
+            }
             if constexpr (yy_groups)
             {
                 m_yyGroupCase = 0;
@@ -737,7 +736,35 @@ private:
             m_yyWrapBOLs.pop_back ();
         }
         m_yyBOLCalled = false;
-        bool yyDone = self ().yyWrap ();
+        bool yyDone = false;
+        try
+        {
+            yyDone = self ().yyWrap ();
+        }
+        catch (...)
+        {
+            // yyLex () can be called again
+            yyEndWrap (yyWrapBOL, yyFound);
+            m_yyIsNextBOL = yyNextBOL;
+            m_yyBOLSet = yyBOLSet;
+            throw;
+        }
+        yyEndWrap (yyWrapBOL, yyFound);
+        m_yyIsNextBOL = yyNextBOL;
+        m_yyBOLSet = yyBOLSet;
+        return yyDone;
+    }
+
+    /**
+     * Keeps the setBOL () call in yyWrap (), if there was one.
+     *
+     * @param   yyWrapBOL
+     *          the place where the input ended.
+     * @param   yyFound
+     *          whether yyWrapBOL has a value already, from an input that ended there before.
+     */
+    void yyEndWrap (YYWrapBOL yyWrapBOL, bool yyFound)
+    {
         if (m_yyBOLCalled)
         {
             yyFound = true;
@@ -757,9 +784,6 @@ private:
                 m_yyWrapBOLs.insert (yyNext, yyWrapBOL);
             }
         }
-        m_yyIsNextBOL = yyNextBOL;
-        m_yyBOLSet = yyBOLSet;
-        return yyDone;
     }
 
     /**

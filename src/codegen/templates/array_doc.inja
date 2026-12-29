@@ -16,7 +16,7 @@
 ## else if a.name == "yy_meta"
     /** The column to look in after yy_default leads to a template state. */
 ## else if a.name == "yy_parser_ecs"
-    /** The column of each token. */
+    /** The column of each token. From the lexer, 1 to 4 are tokens that no rule uses. */
 ## else if a.name == "yy_parser_next"
     /** The action or the next state: a state, minus a rule, or 0 for an error. */
 ## else if a.name == "yy_parser_base"

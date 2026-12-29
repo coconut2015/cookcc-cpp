@@ -56,6 +56,11 @@ next one. If it is an error again at the same place, the parser reports it and
 skips it. ``yyParseError ()`` is called each time; the default one prints the message
 once.
 
+A lexer can start the recovery itself: return 1, the number of the ``error`` token.
+The parser calls ``yyParseError ()`` for it, as for any other error. The parser also
+uses 2 to 4 itself. If a lexer returns one of these, such as the character
+``\x02``, it is a token that no rule uses.
+
 Without a rule that has ``error``, the parser ends at the first one.
 
 These functions help in the action of a rule that ends with ``error``:

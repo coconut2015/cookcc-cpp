@@ -1,0 +1,8 @@
+Ax;: [x] [prog] -> 0
+Ax;;: [error ;] [x] [bad] [prog] -> 0
+A{x;}};: [x] [block] [error }] [bad] [prog] -> 0
+A{x;;}: [error ;] [x] [bad] [block] [prog] -> 0
+A{;;}: [error ;] [bad] [error ;] [bad] [block] [prog] -> 0
+Ax;}: [x] [error }] -> 1
+A{;};: [error ;] [bad] [error ;] [block] [bad] [prog] -> 0
+Bdd: -> 0

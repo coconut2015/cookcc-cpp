@@ -40,7 +40,8 @@ match at each char, and was checked by hand.
 `bol/emptymatch`, `bol/wrapbol`, `bol/setbol` and `yywrap/nested` are CookCC's `LexerEmptyMatchTest`,
 `LexerWrapBOLTest` and `LexerStateTest`, which are unit tests in Java. Each runs many inputs from its own
 `testMain ()`, and those in `bol/` run each with several buffer sizes ([run_input.hpp](bol/run_input.hpp)).
-Their outputs are what the Java tests expect.
+Their outputs are what the Java tests expect. `bol/readerror` and `bol/wraperror` are its
+`LexerReadErrorTest`: an input or a `yyWrap ()` that throws once ([run_error.hpp](bol/run_error.hpp)).
 
 `states/names` is not from CookCC either. Its lexer states are named `state`, `start` and `end`, which
 the generated code must not use for its own variables: `-Wshadow`, and `/W4` of MSVC, warn about that.
