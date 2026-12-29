@@ -281,6 +281,10 @@ TEST_CASE ("xtx::read: compressed parser tables from before CookCC 1.0.0")
     CHECK (read ("compressed", base7 + goto2) == old);
     CHECK (read ("compressed", base6) == old);
     CHECK (read ("compressed", goto2) == old);
+    // no number of nonterminals
+    CHECK (xtxError ("<parser table=\"compressed\" recovery=\"true\" parseerror=\"true\" "
+                     "ignore=\"false\" capture=\"false\" baseadd=\"4\"><stats states=\"3\"/>" +
+                     base6 + goto2 + "</parser>") == old);
     // the ecs table has no such arrays
     CHECK (read ("ecs", "") == "");
 }
