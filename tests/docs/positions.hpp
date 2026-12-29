@@ -25,7 +25,7 @@ public:
     [[cookcc::lex (R"(\n)")]]
     int line () { return '\n'; }
 
-    [[cookcc::lex (R"([ \t]+)")]]
+    [[cookcc::lex (R"([ \t\r]+)")]]
     void space () {}
 
     // [other]
