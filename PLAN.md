@@ -70,12 +70,11 @@ Decided by the owner, 2026-12-17.
   clear error when a grammar includes its own output but has no `base`; local names in the generated
   code that can hide a lexer state; Doxygen comments on the `__COOKCC__` placeholder. Left: the
   golden tests on Windows CI; a FetchContent example and a getting-started page in the guide.
-- The runtime fixes of CookCC 49cff66..7f7109b, checked against the C++ templates (not started;
-  owner said "not now", 2026-12-21). CookCC fixed in its Java runtime: error recovery that loops on
-  a rule such as `stmt : error` (60ed1f2); `yyLength ()` after `yyLess ()`, `yyLess (0)` and
-  `setBOL (false)` keeping the beginning of a line, and `yywrap` leaving pushed inputs one at a time
-  (60ed1f2); `setBOL ()` in `yyWrap ()` deciding `^` after an input switch (6975f2b); positions after
-  `yyPushInput` and reset (d8fdbae). Port CookCC's tests for each, fix what fails, in one PR.
+- The runtime fixes of CookCC 49cff66..7f7109b, checked against the C++ templates. Done in PRs 27 and
+  28, 2026-12-29, but for positions after `yyPushInput` and reset (d8fdbae), which come with the
+  positions above. PR 28 also keeps token values 1 to 4 of a lexer apart from the parser's own.
+- The compressed goto tables of CookCC PR 215. Done in PR 29, 2026-12-29: the tool needs a CookCC with
+  them for `compressed` parser tables and rejects older tables with an error.
 - Release work: a version in the tool (`--version`) and in the CMake package, a CHANGELOG, the
   CookCC version the tool needs, and a tag with release notes.
 
@@ -323,7 +322,9 @@ Done 2026-12-18:
 
 Done when: the example builds on all three platforms in CI.
 
-Done 2026-12-18; CI builds the example on Linux, macOS and Windows:
+Done 2026-12-18; CI built the example on Linux, macOS and Windows. The macOS job was removed in PR 29
+(owner, 2026-12-29): the build and all tests run on the owner's Mac by hand instead, for each PR that
+changes code and before a release.
 
 - `cookcc_generate ()` in `cmake/CookCC.cmake`, for `find_package` after an install and for
   `add_subdirectory` and `FetchContent`.
