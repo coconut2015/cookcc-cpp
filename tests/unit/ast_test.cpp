@@ -16,6 +16,7 @@
 #include <doctest.h>
 
 #include <cookcc/ast.hpp>
+#include <ostream>
 #include <string>
 #include <utility>
 
