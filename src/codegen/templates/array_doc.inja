@@ -20,15 +20,15 @@
 ## else if a.name == "yy_parser_next"
     /** The action or the next state: a state, minus a rule, or 0 for an error. */
 ## else if a.name == "yy_parser_base"
-    /** Where the entries of each state start in yy_parser_next and yy_parser_check. */
+    /** Where the entries of each state, then of each nonterminal, start in yy_parser_next. */
 ## else if a.name == "yy_parser_check"
-    /** The state that each entry of yy_parser_next belongs to. */
+    /** The state or the nonterminal that each entry of yy_parser_next belongs to. */
 ## else if a.name == "yy_parser_default"
     /** The state to look in for the actions that a state does not have itself. */
 ## else if a.name == "yy_parser_meta"
     /** The column to look in after yy_parser_default leads to a template state. */
 ## else if a.name == "yy_parser_gotodefault"
-    /** The state to look in for the nonterminals that a state does not have itself. */
+    /** The state after each nonterminal if yy_parser_next has no entry for it. */
 ## else if a.name == "yy_parser_lhs"
     /** The column of the nonterminal that each rule makes. */
 ## else if a.name == "yy_parser_rules"

@@ -739,7 +739,6 @@ namespace cookcc::codegen
             data["usedTerminals"] = stat (parser.stats, "usedterminals");
             data["baseAdd"] = parser.baseAdd;
             data["hasDefault"] = parser.array ("default") != nullptr;
-            data["hasGotoDefault"] = parser.array ("gotodefault") != nullptr;
             data["hasMeta"] = parser.array ("meta") != nullptr;
             data["arrays"] = json::array ();
             for (const xtx::Array& a : parser.arrays)

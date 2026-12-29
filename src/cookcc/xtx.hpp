@@ -275,8 +275,8 @@ namespace cookcc::xtx
     };
 
     /**
-     * Reads an XTX document, and checks its version and that each array has size values between
-     * min and max.
+     * Reads an XTX document, and checks its version, that each array has size values between min
+     * and max, and that compressed parser tables have a row of gotos for each nonterminal.
      *
      * @param   text
      *          the document.

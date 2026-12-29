@@ -137,12 +137,14 @@ TEST_CASE ("xtx::read: a document")
 		</array>
 		<array name="next" size="6" min="-1" max="3" rows="2" columns="3">1 2 3 0 0 -1</array>
 	</lexer>
-	<parser table="compressed" recovery="true" parseerror="false" ignore="true" capture="false" baseadd="15">
-		<stats states="9" rules="7"/>
+	<parser table="compressed" recovery="true" parseerror="false" ignore="true" capture="false" baseadd="3">
+		<stats states="2" rules="2" nonterminals="1"/>
 		<symbol value="258" name="expr"/>
 		<rule value="2" id="r0" lhs="expr" symbol="258" length="3" symbols="258 43 258"/>
 		<rule value="3" internal="*" lhs="@1" symbol="259" length="0" symbols="" terms=""/>
 		<array name="rules" size="2" min="0" max="3">0 3</array>
+		<array name="base" size="4" min="0" max="2">0 1 0 2</array>
+		<array name="gotodefault" size="1" min="0" max="1">1</array>
 	</parser>
 </xtx>
 )";
@@ -190,7 +192,7 @@ TEST_CASE ("xtx::read: a document")
     const xtx::Parser& p = *doc.parser;
     CHECK (!p.parseError);
     CHECK (p.ignore);
-    CHECK (p.baseAdd == 15);
+    CHECK (p.baseAdd == 3);
     REQUIRE (p.rules.size () == 2);
     CHECK (p.rules[0].symbols == std::vector<long>{258, 43, 258});
     CHECK (p.rules[1].internal == "*");
@@ -246,6 +248,41 @@ TEST_CASE ("xtx::read: errors")
            "line 1: <rule>: length is 2 but symbols has 1");
     CHECK (xtxError ("<messages><note/></messages>") == "line 1: <note>: unexpected in <messages>");
     CHECK (xtxError ("<table/>") == "line 1: <table>: unexpected in <xtx>");
+}
+
+TEST_CASE ("xtx::read: compressed parser tables from before CookCC 1.0.0")
+{
+    // a parser with 3 states and 2 nonterminals
+    auto read = [] (const std::string& table, const std::string& arrays)
+    {
+        return xtxError (
+            "<parser table=\"" + table +
+            "\" recovery=\"true\" parseerror=\"true\" ignore=\"false\" "
+            "capture=\"false\" baseadd=\"4\"><stats states=\"3\" nonterminals=\"2\"/>" +
+            arrays + "</parser>");
+    };
+    const std::string base6 =
+        "<array name=\"base\" size=\"6\" min=\"0\" max=\"0\">0 0 0 0 0 0</array>";
+    const std::string base7 =
+        "<array name=\"base\" size=\"7\" min=\"0\" max=\"0\">0 0 0 0 0 0 0</array>";
+    const std::string goto2 =
+        "<array name=\"gotodefault\" size=\"2\" min=\"0\" max=\"0\">0 0</array>";
+    const std::string goto3 =
+        "<array name=\"gotodefault\" size=\"3\" min=\"0\" max=\"0\">0 0 0</array>";
+    const std::string old = "the compressed parser tables are not in the format of CookCC 1.0.0; "
+                            "use CookCC 1.0.0 or newer, or a new build of its master branch";
+
+    CHECK (read ("compressed", base6 + goto2) == "");
+    // the old tables: a goto default for each state, or none
+    CHECK (read ("compressed", base7 + goto3) == old);
+    CHECK (read ("compressed", base7) == old);
+    // one thing wrong at a time
+    CHECK (read ("compressed", base6 + goto3) == old);
+    CHECK (read ("compressed", base7 + goto2) == old);
+    CHECK (read ("compressed", base6) == old);
+    CHECK (read ("compressed", goto2) == old);
+    // the ecs table has no such arrays
+    CHECK (read ("ecs", "") == "");
 }
 
 TEST_CASE ("positionInString")

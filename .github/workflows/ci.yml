@@ -15,9 +15,9 @@ permissions:
   contents: read
 
 env:
-  # coconut2015/cookcc master with the warning for states without <<EOF>> (PR 143) and the error
-  # for ignored tokens in rules (PR 142)
-  COOKCC_COMMIT: 7f7109b94b6b09d929e7032b4d4a67456ef814d2
+  # coconut2015/cookcc master with a goto table for each nonterminal in the compressed parsers
+  # (PR 215), which yyParserGoto () needs
+  COOKCC_COMMIT: 2715ee59eda8cd68810e2d8114d6ffc8c05fa291
   LLVM_VERSION: '22'
 
 jobs:

@@ -1174,24 +1174,24 @@ private:
     static constexpr std::uint8_t yy_parser_lhs[] = {
         0, 11, 12, 13, 13, 14, 14, 14, 15, 15, 15, 15, 15, 15
     };
-    /** Where the entries of each state start in yy_parser_next and yy_parser_check. */
+    /** Where the entries of each state, then of each nonterminal, start in yy_parser_next. */
     static constexpr std::uint8_t yy_parser_base[] = {
         11, 0, 18, 1, 25, 56, 0, 32, 0, 0, 48, 39, 0, 0, 0, 0, 0, 41, 47, 0, 0, 1, 5, 12, 15, 19,
-        60, 66, 76, 66, 76, 76, 67, 76, 76, 76, 76, 76, 76, 68, 69, 70, 71, 76, 76, 76, 76, 76, 76
+        60, 0, 0, 0, 0, 62
     };
     /** The action or the next state: a state, minus a rule, or 0 for an error. */
     static constexpr std::int8_t yy_parser_next[] = {
         -1, 0, -8, 11, 9, -6, -6, 12, 13, 14, 15, -3, -3, -9, -3, -3, -12, -3, -2, 3, -13, 4, 5, 0,
         6, -5, -5, 0, -5, -5, 0, -5, -4, -4, 0, -4, -4, 0, -4, -7, -7, 0, -7, -7, -10, -7, -10, 0,
-        -10, -10, -11, 0, -11, 16, -11, -11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 7, 8, 10, 17,
-        18, 19, 20, 0, 0, 0, 0, 0
+        -10, -10, -11, 0, -11, 16, -11, -11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0,
+        17, 18, 19, 20
     };
-    /** The state that each entry of yy_parser_next belongs to. */
+    /** The state or the nonterminal that each entry of yy_parser_next belongs to. */
     static constexpr std::uint8_t yy_parser_check[] = {
-        1, 3, 21, 8, 3, 22, 22, 8, 8, 8, 8, 0, 0, 23, 0, 0, 24, 0, 2, 2, 25, 2, 2, 26, 2, 4, 4, 26,
-        4, 4, 26, 4, 7, 7, 26, 7, 7, 26, 7, 11, 11, 26, 11, 11, 17, 11, 17, 26, 17, 17, 18, 10, 18,
-        10, 18, 18, 5, 5, 26, 5, 26, 26, 26, 26, 26, 26, 26, 27, 27, 29, 29, 32, 39, 40, 41, 42, 48,
-        48, 48, 48, 48
+        1, 3, 21, 8, 3, 22, 22, 8, 8, 8, 8, 0, 0, 23, 0, 0, 24, 0, 2, 2, 25, 2, 2, 32, 2, 4, 4, 32,
+        4, 4, 32, 4, 7, 7, 32, 7, 7, 32, 7, 11, 11, 32, 11, 11, 17, 11, 17, 32, 17, 17, 18, 10, 18,
+        10, 18, 18, 5, 5, 32, 5, 26, 26, 26, 26, 26, 26, 26, 31, 32, 32, 32, 32, 32, 32, 31, 31, 31,
+        31
     };
     /** The state to look in for the actions that a state does not have itself. */
     static constexpr std::uint8_t yy_parser_default[] = {
@@ -1201,6 +1201,10 @@ private:
     /** The column to look in after yy_parser_default leads to a template state. */
     static constexpr std::uint8_t yy_parser_meta[] = {
         0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 1
+    };
+    /** The state after each nonterminal if yy_parser_next has no entry for it. */
+    static constexpr std::uint8_t yy_parser_gotodefault[] = {
+        0, 1, 2, 7, 8
     };
     /** The names of the named tokens and the nonterminals, which are numbered from 256. */
     static constexpr const char* yy_symbolNames[] = {
@@ -1269,10 +1273,10 @@ private:
      */
     static int yyParserGoto (int yyState, int yyRule)
     {
-        int yyColumnIndex = yy_parser_lhs[yyRule] - 11;
-        yyState += 27;
-        int yyI = yyColumnIndex + yy_parser_base[yyState];
-        return yy_parser_check[yyI] == yyState ? yy_parser_next[yyI] : 0;
+        int yyN = yy_parser_lhs[yyRule] - 11;
+        int yyRow = 27 + yyN;
+        int yyI = yy_parser_base[yyRow] + yyState;
+        return yy_parser_check[yyI] == yyRow ? yy_parser_next[yyI] : yy_parser_gotodefault[yyN];
     }
 
     /**

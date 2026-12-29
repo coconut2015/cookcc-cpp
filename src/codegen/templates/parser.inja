@@ -112,18 +112,10 @@ private:
 ## if parser.table == "ecs"
         return yy_parser_next[yyState * yy_parser_nextColumns + yy_parser_lhs[yyRule]];
 ## else
-        int yyColumnIndex = yy_parser_lhs[yyRule] - {{ parser.usedTerminals }};
-        yyState += {{ parser.baseAdd }};
-##   if parser.hasGotoDefault
-        while (yy_parser_check[yyColumnIndex + yy_parser_base[yyState]] != yyState)
-        {
-            yyState = yy_parser_gotodefault[yyState - {{ parser.baseAdd }}];
-        }
-        return yy_parser_next[yyColumnIndex + yy_parser_base[yyState]];
-##   else
-        int yyI = yyColumnIndex + yy_parser_base[yyState];
-        return yy_parser_check[yyI] == yyState ? yy_parser_next[yyI] : 0;
-##   endif
+        int yyN = yy_parser_lhs[yyRule] - {{ parser.usedTerminals }};
+        int yyRow = {{ parser.baseAdd }} + yyN;
+        int yyI = yy_parser_base[yyRow] + yyState;
+        return yy_parser_check[yyI] == yyRow ? yy_parser_next[yyI] : yy_parser_gotodefault[yyN];
 ## endif
     }
 

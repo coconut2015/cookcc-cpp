@@ -72,6 +72,8 @@ JDK 8 or later and Maven:
    bash make.sh package --skip-tests
 
 The jar is ``dist/cookcc-1.0.0-SNAPSHOT.jar``. On Windows, use ``make.cmd``.
+A jar built before 26 December 2026 is too old for compressed parser tables, and the
+tool says so: build it again.
 See CookCC's :cookcc:`build instructions <reference/building>`.
 
 Put the path of the jar in the environment variable ``COOKCC_JAR``, and both the
