@@ -294,13 +294,14 @@ TEST_CASE ("xtx::read: compressed parser tables from before CookCC 1.0.0")
                          "ignore=\"false\" capture=\"false\" baseadd=\"4\">" +
                          states +
                          "<array name=\"base\" size=\"7\" min=\"0\" max=\"0\">0 0 0 0 0 0 0</array>"
-                         "<array name=\"gotodefault\" size=\"3\" min=\"0\" max=\"6\">" +
+                         "<array name=\"gotodefault\" size=\"3\" min=\"-1\" max=\"6\">" +
                          defaults + "</array></parser>");
     };
     const std::string states3 = "<stats states=\"3\" nonterminals=\"3\"/>";
     CHECK (same (states3, "0 1 2") == "");
     CHECK (same (states3, "0 1 3") == old);
     CHECK (same (states3, "6 0 0") == old);
+    CHECK (same (states3, "0 -1 0") == old);
     CHECK (same ("<stats states=\"2\" nonterminals=\"3\"/>", "6 4 6") == old);
     // no number of states
     CHECK (same ("<stats nonterminals=\"3\"/>", "0 0 0") == old);
