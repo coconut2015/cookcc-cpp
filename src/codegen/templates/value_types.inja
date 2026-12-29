@@ -139,6 +139,8 @@ struct {{ base }}<Derived>::YYSymbol
     int state;
     /** The number of the token in the input, to tell tokens apart; 0 for a nonterminal. */
     unsigned long serial = 0;
+    /** Whether it is the error token of the parser, and not a token of the input. */
+    bool isError = false;
     /** Its value. */
     YYValue value;
     /** The tokens of the capture list that came before the token. */

@@ -50,7 +50,7 @@ public:
             int yyColumnIndex = yyColumn (m_yyLookaheadStack.back ().token);
             if constexpr (yy_recovery)
             {
-                if (m_yyLookaheadStack.size () > 1)
+                if (m_yyLookaheadStack.back ().isError)
                 {
                     // the error token, which comes before the token that caused the error
                     yyColumnIndex = 1;
@@ -90,6 +90,7 @@ public:
                         // the error token comes before the lookahead
                         m_yyLookaheadStack.emplace_back (1, 0);
                         m_yyLookaheadStack.back ().serial = ++m_yySerial;
+                        m_yyLookaheadStack.back ().isError = true;
                         m_yyInError = true;
                     }
                     else if (yyColumnIndex == 1)
@@ -344,7 +345,9 @@ public:
     }
 
     /**
-     * Drops the next token. For the actions of rules with the error token.
+     * Drops the next token. For the actions of rules with the error token, and yyParseError (). The
+     * end of the input stays, since the lexer would only return it again and the error recovery
+     * would never end.
      *
      * @throws  std::logic_error
      *          if it was dropped already.
@@ -355,7 +358,10 @@ public:
         {
             throw std::logic_error ("yyPopLookahead () without a lookahead token");
         }
-        m_yyLookaheadStack.pop_back ();
+        if (m_yyLookaheadStack.back ().token != 0)
+        {
+            m_yyLookaheadStack.pop_back ();
+        }
     }
 
     /** Ends the recovery from an error, so that the next error is reported. */
@@ -530,6 +536,11 @@ private:
      */
     bool yySkipFailed ()
     {
+        if (m_yyLookaheadStack.size () < 2)
+        {
+            // yyParseError () dropped the token
+            return true;
+        }
         const YYSymbol& yyFailed = m_yyLookaheadStack[m_yyLookaheadStack.size () - 2];
         const int yyState = m_yyStateStack.back ().state;
         if (yyFailed.serial != m_yyFailedSerial || m_yyStateStack.size () < m_yyFailedSize)

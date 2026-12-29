@@ -70,7 +70,8 @@ These functions help in the action of a rule that ends with ``error``:
    the error, unless the parser had to skip some.
 
 ``yyPopLookahead ()``
-   Drops that token. Call it at most once.
+   Drops that token. Call it at most once. ``yyParseError ()`` can call it too. The
+   end of the input is never dropped.
 
 Turning recovery off
 --------------------

@@ -175,6 +175,9 @@ public:
     void begin (int yyBaseState)
     {
         m_yyBaseState = yyBaseState;
+## if lexer.yywrap
+        m_yyRetryState = -1;
+## endif
     }
 
     /**
@@ -246,6 +249,9 @@ public:
     /** Drops the chars that were read but not matched yet. */
     void yyResetBuffer ()
     {
+## if lexer.yywrap
+        m_yyRetryState = -1;
+## endif
         if constexpr (yy_lineMode)
         {
             for (std::size_t yyI = m_yyMatchStart; yyI < m_yyBufferEnd; ++yyI)
@@ -298,6 +304,15 @@ public:
         for (;;)
         {
             int yyState = m_yyBaseState;
+## if lexer.yywrap
+            if (m_yyRetryState >= 0)
+            {
+                // an exception interrupted this token after yyWrap () set the state of the next one
+                yyState = m_yyRetryState;
+                m_yyRetryState = -1;
+            }
+            int yyTokenState = yyState;
+## endif
             if constexpr (yy_lineMode)
             {
                 // faster than a write for each token
@@ -335,7 +350,7 @@ public:
                 }
             }
 
-## if lexer.wrapBOL
+## if lexer.yywrap
             int yyStart = yyState;
 ## else
             const int yyStart = yyState;
@@ -382,16 +397,39 @@ public:
                 else
                 {
                     std::size_t yyLookPos = yyLookahead - m_yyMatchStart;
+## if lexer.yywrap
+                    bool yyRefresh = false;
+                    try
+                    {
+                        yyRefresh = yyRefreshBuffer ();
+                    }
+                    catch (...)
+                    {
+                        // yyLex () can be called again
+                        if (yyLookPos > 0 && m_yyBufferEnd > m_yyMatchStart)
+                        {
+                            m_yyRetryState = yyTokenState;
+                        }
+                        throw;
+                    }
+## else
                     bool yyRefresh = yyRefreshBuffer ();
+## endif
                     yyBufferEnd = m_yyBufferEnd;
                     yyLookahead = m_yyMatchStart + yyLookPos;
-## if lexer.wrapBOL
-                    YYWrapBOL yyWrapBOL;
-                    if (yyReachWrapBOL (yyWrapBOL))
+## if lexer.yywrap
+                    if (yyLookPos == 0)
                     {
-                        // yyWrap () set it for this token, which has no chars yet
-                        m_yyBOL = yyWrapBOL.bol;
-                        m_yyIsNextBOL = m_yyBOL;
+                        // the token has no chars yet, so it starts as yyWrap () set it
+##   if lexer.wrapBOL
+                        YYWrapBOL yyWrapBOL;
+                        if (yyReachWrapBOL (yyWrapBOL))
+                        {
+                            m_yyBOL = yyWrapBOL.bol;
+                            m_yyIsNextBOL = m_yyBOL;
+                        }
+##   endif
+                        yyTokenState = m_yyBaseState;
                         yyStart = m_yyBaseState + (yy_bolStates && m_yyBOL ? yy_row : 0);
                         yyState = yyStart;
                     }
@@ -455,6 +493,9 @@ public:
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
         m_yyBaseState = 0;
+## if lexer.yywrap
+        m_yyRetryState = -1;
+## endif
         m_yyTextStart = 0;
         m_yyLength = 0;
         m_yyGroupCase = 0;
@@ -486,7 +527,8 @@ private:
 
         /**
          * Reads what is available, at least one char unless the input is at its end. Like Java's
-         * InputStream.read, it does not wait for more than one char.
+         * InputStream.read, it does not wait for more than one char. It takes the chars out
+         * of the stream last, so that none is lost if waiting for them throws an exception.
          *
          * @param   yyBuffer
          *          where the chars go.
@@ -503,27 +545,17 @@ private:
                 {
                     return -1;
                 }
-                std::streamsize yyAvail = yySb->in_avail ();
-                if (yyAvail > 0)
-                {
-                    return static_cast<long> (yySb->sgetn (
-                        yyBuffer, std::min (yyAvail, static_cast<std::streamsize> (yyN))));
-                }
-                auto yyC = yySb->sbumpc ();
-                if (std::char_traits<char>::eq_int_type (yyC, std::char_traits<char>::eof ()))
+                // this waits for a char, and fills the stream's buffer, but takes nothing out of it
+                if (std::char_traits<char>::eq_int_type (yySb->sgetc (),
+                                                         std::char_traits<char>::eof ()))
                 {
                     stream->setstate (std::ios_base::eofbit);
                     return -1;
                 }
-                yyBuffer[0] = std::char_traits<char>::to_char_type (yyC);
-                // reading the char may have filled the stream's buffer: take the rest of it
-                std::streamsize yyMore = yyN > 1 ? yySb->in_avail () : 0;
-                if (yyMore > 0)
-                {
-                    yyMore = yySb->sgetn (
-                        yyBuffer + 1, std::min (yyMore, static_cast<std::streamsize> (yyN - 1)));
-                }
-                return 1 + static_cast<long> (std::max<std::streamsize> (yyMore, 0));
+                // the chars in the stream's buffer, or the one char if it has none
+                std::streamsize yyAvail = std::max<std::streamsize> (yySb->in_avail (), 1);
+                return static_cast<long> (
+                    yySb->sgetn (yyBuffer, std::min (yyAvail, static_cast<std::streamsize> (yyN))));
             }
             if (pos >= size)
             {
@@ -590,6 +622,9 @@ private:
         }
 ## endif
         m_yyInputStack.push_back (std::move (yySaved));
+## if lexer.yywrap
+        m_yyRetryState = -1;
+## endif
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
     }
@@ -1065,6 +1100,10 @@ private:
 
     /** The current lexer state. */
     int m_yyBaseState = 0;
+## if lexer.yywrap
+    /** The lexer state of a token that an exception from the input interrupted, or -1. */
+    int m_yyRetryState = -1;
+## endif
 
     /** Where the current token starts in the buffer. */
     std::size_t m_yyTextStart = 0;

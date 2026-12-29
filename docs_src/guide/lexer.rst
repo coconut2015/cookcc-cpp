@@ -210,6 +210,13 @@ no more. The lexer reads ahead, so it can call ``yyWrap ()`` before the action o
 last token. A ``setBOL ()`` call in ``yyWrap ()`` says whether ``^`` matches at the
 start of the new input.
 
+If ``yyWrap ()`` calls ``begin ()``, the first token of the new input is matched in the
+new state, or ``<<EOF>>`` if there is no new input. The token that the lexer is reading
+at that time keeps its state, also if it goes on in the new input. Its action runs
+after ``yyWrap ()``, so a ``begin ()`` call there replaces the state. If the token leaves
+some of the old text, as with ``yyLess ()``, that text is matched in the new state.
+
 If reading the input or ``yyWrap ()`` throws an exception, you can call ``yyLex ()`` again.
-It goes on at the token that it was reading, and ``^`` matches as if nothing had
-happened.
+It goes on at the token that it was reading, in the same state, and ``^`` matches as if
+nothing had happened. If you call ``begin ()`` before that, the token is matched in the
+state you set.

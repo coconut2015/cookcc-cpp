@@ -1,0 +1,13 @@
+Axy: [x] [prog] -> 0
+Azy: [error z] [bad] [prog] -> 0
+Azzy: [error z] [bad] [error z] [bad] [prog] -> 0
+Az: [error z] [bad] [error $] [bad] [error $] -> 1
+A: [error $] [bad] [error $] -> 1
+Ax: [error $] [bad] [error $] -> 1
+Ba;a: [a] [error $] [bad 0] -> 0
+Ba;;a;: [error ;] [a] [bad 59] [a] -> 0
+Cxy: [x] [prog] -> 0
+Czy: [error z] [bad] [prog] -> 0
+Czzy: [error z] [bad] [error z] [bad] [prog] -> 0
+Cz: [error z] [bad] [error $] [bad] [error $] -> 1
+C: [error $] [bad] [error $] -> 1

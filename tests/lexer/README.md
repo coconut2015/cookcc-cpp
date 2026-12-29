@@ -42,6 +42,9 @@ match at each char, and was checked by hand.
 `testMain ()`, and those in `bol/` run each with several buffer sizes ([run_input.hpp](bol/run_input.hpp)).
 Their outputs are what the Java tests expect. `bol/readerror` and `bol/wraperror` are its
 `LexerReadErrorTest`: an input or a `yyWrap ()` that throws once ([run_error.hpp](bol/run_error.hpp)).
+`bol/readavail` is not from CookCC: it has stream buffers that throw in other places.
+`yywrap/wrapstate` and `yywrap/wrapstatebol` are CookCC's `LexerWrapStateTest`, `begin ()` in `yyWrap ()`,
+with cases for exceptions that were worked out by hand ([run_wrap.hpp](yywrap/run_wrap.hpp)).
 
 `states/names` is not from CookCC either. Its lexer states are named `state`, `start` and `end`, which
 the generated code must not use for its own variables: `-Wshadow`, and `/W4` of MSVC, warn about that.
