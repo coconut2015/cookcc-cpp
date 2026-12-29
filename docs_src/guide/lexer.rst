@@ -209,3 +209,7 @@ another input with ``setInput ()`` or ``yyPopInput ()``, and ``true`` when there
 no more. The lexer reads ahead, so it can call ``yyWrap ()`` before the action of the
 last token. A ``setBOL ()`` call in ``yyWrap ()`` says whether ``^`` matches at the
 start of the new input.
+
+If reading the input or ``yyWrap ()`` throws an exception, you can call ``yyLex ()`` again.
+It goes on at the token that it was reading, and ``^`` matches as if nothing had
+happened.

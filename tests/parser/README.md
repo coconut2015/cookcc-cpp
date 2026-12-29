@@ -15,7 +15,9 @@ in an error message are in the order of their numbers, so two outputs differ fro
 order only: `tokenname/tokenname.output` and `conflict/nonassoc.output`.
 
 `error/recovery` is CookCC's `ErrorRecoveryTest`, a unit test in Java, with its grammars in one. Its
-output is what the Java test expects.
+output is what the Java test expects. `errormode`, `reserved`, `lexererror` and `norecovery` are
+later cases of the same test: a rule reduced before the error token, and the token values 1 to 4 from the
+lexer.
 
 `values/` is not from CookCC: `values` covers the types that values can have, and `nolexer` a class
 with its own `yyLex ()` in a nested namespace. Neither is `api/lookahead`, the errors of

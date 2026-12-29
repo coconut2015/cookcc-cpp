@@ -225,6 +225,25 @@ namespace cookcc::codegen
         }
 
         /**
+         * The columns of the tokens from the lexer. CookCC gives the values 1 to 4 to the error
+         * token, the unknown tokens and those of the ignore and capture lists. A lexer that returns
+         * each char can return them too, and then no rule uses them.
+         *
+         * @param   ecs
+         *          the array "ecs" of the parser.
+         * @return  the same with the column 2, of unknown tokens, for 1 to 4.
+         */
+        xtx::Array
+        inputColumns (xtx::Array ecs)
+        {
+            for (std::size_t i = 1; i <= 4 && i < ecs.values.size (); ++i)
+            {
+                ecs.values[i] = 2;
+            }
+            return ecs;
+        }
+
+        /**
          * Finds the data of the templates: the text in the generated code that depends on the
          * grammar. The code itself is in the templates.
          */
@@ -725,7 +744,11 @@ namespace cookcc::codegen
             data["arrays"] = json::array ();
             for (const xtx::Array& a : parser.arrays)
             {
-                if (a.name != "reverse")
+                if (a.name == "ecs")
+                {
+                    data["arrays"].push_back (array (inputColumns (a), "yy_parser_"));
+                }
+                else if (a.name != "reverse")
                 {
                     data["arrays"].push_back (array (a, "yy_parser_"));
                 }

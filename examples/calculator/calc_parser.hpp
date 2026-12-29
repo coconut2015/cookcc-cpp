@@ -553,8 +553,9 @@ public:
             }
             if constexpr (yy_bol)
             {
+                // m_yyIsNextBOL stays until the token is matched, for another yyLex () call after
+                // an exception from the input
                 m_yyBOL = m_yyIsNextBOL;
-                m_yyIsNextBOL = false;
                 // faster than a write for each token
                 if (m_yyBOLSet)
                 {
@@ -613,14 +614,6 @@ public:
                         {
                             yyState = yyToState;
                         }
-                        if constexpr (yy_bol)
-                        {
-                            if (yyLookPos == 0)
-                            {
-                                // the token is empty, so the next one is at the same place
-                                m_yyIsNextBOL = m_yyBOL;
-                            }
-                        }
                         break;
                     }
                 }
@@ -638,6 +631,11 @@ public:
             m_yyTextStart = m_yyMatchStart;
             m_yyMatchStart += yyMatchedLength;
             m_yyLength = yyMatchedLength;
+            if constexpr (yy_bol)
+            {
+                // after an empty token, <<EOF>>, the next one is at the same place
+                m_yyIsNextBOL = yyMatchedLength == 0 && m_yyBOL;
+            }
             if constexpr (yy_groups)
             {
                 m_yyGroupCase = 0;
@@ -1156,9 +1154,9 @@ private:
     /** The number of states of the parser. */
     static constexpr int yy_parserStates = 21;
 
-    /** The column of each token. */
+    /** The column of each token. From the lexer, 1 to 4 are tokens that no rule uses. */
     static constexpr std::uint8_t yy_parser_ecs[] = {
-        0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+        0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
         2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
         2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
         2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
@@ -1383,13 +1381,21 @@ public:
                 yyCaptured.clear ();
             }
             int yyColumnIndex = yyColumn (m_yyLookaheadStack.back ().token);
+            if constexpr (yy_recovery)
+            {
+                if (m_yyLookaheadStack.size () > 1)
+                {
+                    // the error token, which comes before the token that caused the error
+                    yyColumnIndex = 1;
+                }
+            }
             int yyState = yyParserAction (m_yyStateStack.back ().state, yyColumnIndex);
 
             if (yyState > 0)
             {
                 if constexpr (yy_recovery)
                 {
-                    if (yyColumnIndex == 1 && m_yyLookaheadStack.size () > 1 && !yySkipFailed ())
+                    if (yyColumnIndex == 1 && !yySkipFailed ())
                     {
                         return 1;
                     }
@@ -1442,7 +1448,11 @@ public:
             }
 
             // reduce
-            m_yyInError = false;
+            if (yyColumnIndex != 1)
+            {
+                // before the error token, the recovery is not over yet
+                m_yyInError = false;
+            }
             int yyRule = -yyState;
             m_yyArgStart = m_yyStateStack.size () - yy_parser_rules[yyRule] - 1;
             if (yyRule == 1)
@@ -1572,8 +1582,15 @@ public:
     std::string yyGetErrorMessage (int yyToken)
     {
         std::string yyMessage = "syntax error: unexpected ";
-        yyMessage += yyToken < 0 || yyToken > yy_maxTerminal ? "token " + std::to_string (yyToken)
-                                                             : self ().yyGetTokenName (yyToken);
+        if (yyToken < 0 || yyToken > yy_maxTerminal)
+        {
+            yyMessage += "token " + std::to_string (yyToken);
+        }
+        else
+        {
+            // 1 is a char from the lexer here, and not the error token
+            yyMessage += yyToken == 1 ? "'\\x1'" : self ().yyGetTokenName (yyToken);
+        }
         std::vector<int> yyTokens = yyGetExpectedTokens ();
         // the end of the input goes last
         if (!yyTokens.empty () && yyTokens[0] == 0)
@@ -1635,9 +1652,13 @@ public:
      *
      * @param   yyToken
      *          the number of the token.
-     * @return  true if none does.
+     * @return  true if none does. It is false for 1, the error token, which the lexer can return to
+     *          start the error recovery.
      */
-    static bool isUnhandledTerminal (int yyToken) { return yyColumn (yyToken) == 2; }
+    static bool isUnhandledTerminal (int yyToken)
+    {
+        return yyToken != 1 && yyColumn (yyToken) == 2;
+    }
 
     /**
      * The next token. For the actions of rules with the error token.
@@ -1675,7 +1696,7 @@ public:
 
 private:
     /**
-     * The column of a token in the parser tables.
+     * The column of a token of the input in the parser tables.
      *
      * @param   yyToken
      *          the number of the token.

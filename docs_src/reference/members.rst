@@ -85,7 +85,7 @@ Parser
    * - ``getSymbolName (symbol)``
      - The name of a symbol as the grammar writes it.
    * - ``isUnhandledTerminal (token)``
-     - Whether no rule uses the token.
+     - Whether no rule uses the token. ``false`` for 1, the ``error`` token.
    * - ``yyPeekLookahead ()``, ``yyPopLookahead ()``
      - The next token, after an error; drops it.
    * - ``yyClearError ()``

@@ -48,13 +48,21 @@ public:
                 yyCaptured.clear ();
             }
             int yyColumnIndex = yyColumn (m_yyLookaheadStack.back ().token);
+            if constexpr (yy_recovery)
+            {
+                if (m_yyLookaheadStack.size () > 1)
+                {
+                    // the error token, which comes before the token that caused the error
+                    yyColumnIndex = 1;
+                }
+            }
             int yyState = yyParserAction (m_yyStateStack.back ().state, yyColumnIndex);
 
             if (yyState > 0)
             {
                 if constexpr (yy_recovery)
                 {
-                    if (yyColumnIndex == 1 && m_yyLookaheadStack.size () > 1 && !yySkipFailed ())
+                    if (yyColumnIndex == 1 && !yySkipFailed ())
                     {
                         return 1;
                     }
@@ -107,7 +115,11 @@ public:
             }
 
             // reduce
-            m_yyInError = false;
+            if (yyColumnIndex != 1)
+            {
+                // before the error token, the recovery is not over yet
+                m_yyInError = false;
+            }
             int yyRule = -yyState;
             m_yyArgStart = m_yyStateStack.size () - yy_parser_rules[yyRule] - 1;
             if (yyRule == 1)
@@ -237,8 +249,15 @@ public:
     std::string yyGetErrorMessage (int yyToken)
     {
         std::string yyMessage = "syntax error: unexpected ";
-        yyMessage += yyToken < 0 || yyToken > yy_maxTerminal ? "token " + std::to_string (yyToken)
-                                                             : self ().yyGetTokenName (yyToken);
+        if (yyToken < 0 || yyToken > yy_maxTerminal)
+        {
+            yyMessage += "token " + std::to_string (yyToken);
+        }
+        else
+        {
+            // 1 is a char from the lexer here, and not the error token
+            yyMessage += yyToken == 1 ? "'\\x1'" : self ().yyGetTokenName (yyToken);
+        }
         std::vector<int> yyTokens = yyGetExpectedTokens ();
         // the end of the input goes last
         if (!yyTokens.empty () && yyTokens[0] == 0)
@@ -300,9 +319,13 @@ public:
      *
      * @param   yyToken
      *          the number of the token.
-     * @return  true if none does.
+     * @return  true if none does. It is false for 1, the error token, which the lexer can return to
+     *          start the error recovery.
      */
-    static bool isUnhandledTerminal (int yyToken) { return yyColumn (yyToken) == 2; }
+    static bool isUnhandledTerminal (int yyToken)
+    {
+        return yyToken != 1 && yyColumn (yyToken) == 2;
+    }
 
     /**
      * The next token. For the actions of rules with the error token.
@@ -340,7 +363,7 @@ public:
 
 private:
     /**
-     * The column of a token in the parser tables.
+     * The column of a token of the input in the parser tables.
      *
      * @param   yyToken
      *          the number of the token.

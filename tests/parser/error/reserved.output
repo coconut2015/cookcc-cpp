@@ -1,0 +1,37 @@
+Aab;: [ok] -> 0
+A a # b ;: [ok] -> 0
+A1;: [error 1] [bad] -> 0
+A11;: [error 1] [bad] -> 0
+Aab1;: [error 1] [bad] -> 0
+Aa1;: [error 1] [bad] -> 0
+Aab;1: [error 1] -> 1
+A1: [error 1] -> 1
+A2;: [error 2] [bad] -> 0
+A22;: [error 2] [bad] -> 0
+Aab2;: [error 2] [bad] -> 0
+Aa2;: [error 2] [bad] -> 0
+Aab;2: [error 2] -> 1
+A2: [error 2] -> 1
+A3;: [error 3] [bad] -> 0
+A33;: [error 3] [bad] -> 0
+Aab3;: [error 3] [bad] -> 0
+Aa3;: [error 3] [bad] -> 0
+Aab;3: [error 3] -> 1
+A3: [error 3] -> 1
+A4;: [error 4] [bad] -> 0
+A44;: [error 4] [bad] -> 0
+Aab4;: [error 4] [bad] -> 0
+Aa4;: [error 4] [bad] -> 0
+Aab;4: [error 4] -> 1
+A4: [error 4] -> 1
+A5;: [error 5] [bad] -> 0
+A55;: [error 5] [bad] -> 0
+Aab5;: [error 5] [bad] -> 0
+Aa5;: [error 5] [bad] -> 0
+Aab;5: [error 5] -> 1
+A5: [error 5] -> 1
+By;c: [first] [prog] -> 0
+Bb;c: [error b] [bad] [prog] -> 0
+Bb;1;c: [error b] [bad] [error 1] [bad] [prog] -> 0
+By;1;c: [error 1] [first] [bad] [prog] -> 0
+Bb;x;c: [error b] [bad] [error x] [bad] [prog] -> 0
