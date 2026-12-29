@@ -17,7 +17,8 @@ To generate code:
 
 To compile the generated header:
 
-- A C++17 compiler. GCC, Clang, Apple Clang, MSVC and clang-cl are tested.
+- A C++17 compiler: GCC, Clang, Apple Clang, MSVC or clang-cl. The automatic tests run
+  with all of them but Apple Clang.
 - The header ``cookcc/ast.hpp``, which is installed with the tool, if the grammar has
   :ref:`lists or groups <values-operators>`.
 
