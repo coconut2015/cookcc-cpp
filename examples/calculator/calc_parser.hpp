@@ -728,7 +728,8 @@ private:
 
         /**
          * Reads what is available, at least one char unless the input is at its end. Like Java's
-         * InputStream.read, it does not wait for more than one char.
+         * InputStream.read, it does not wait for more than one char. It takes the chars out
+         * of the stream last, so that none is lost if waiting for them throws an exception.
          *
          * @param   yyBuffer
          *          where the chars go.
@@ -745,27 +746,17 @@ private:
                 {
                     return -1;
                 }
-                std::streamsize yyAvail = yySb->in_avail ();
-                if (yyAvail > 0)
-                {
-                    return static_cast<long> (yySb->sgetn (
-                        yyBuffer, std::min (yyAvail, static_cast<std::streamsize> (yyN))));
-                }
-                auto yyC = yySb->sbumpc ();
-                if (std::char_traits<char>::eq_int_type (yyC, std::char_traits<char>::eof ()))
+                // this waits for a char, and fills the stream's buffer, but takes nothing out of it
+                if (std::char_traits<char>::eq_int_type (yySb->sgetc (),
+                                                         std::char_traits<char>::eof ()))
                 {
                     stream->setstate (std::ios_base::eofbit);
                     return -1;
                 }
-                yyBuffer[0] = std::char_traits<char>::to_char_type (yyC);
-                // reading the char may have filled the stream's buffer: take the rest of it
-                std::streamsize yyMore = yyN > 1 ? yySb->in_avail () : 0;
-                if (yyMore > 0)
-                {
-                    yyMore = yySb->sgetn (
-                        yyBuffer + 1, std::min (yyMore, static_cast<std::streamsize> (yyN - 1)));
-                }
-                return 1 + static_cast<long> (std::max<std::streamsize> (yyMore, 0));
+                // the chars in the stream's buffer, or the one char if it has none
+                std::streamsize yyAvail = std::max<std::streamsize> (yySb->in_avail (), 1);
+                return static_cast<long> (
+                    yySb->sgetn (yyBuffer, std::min (yyAvail, static_cast<std::streamsize> (yyN))));
             }
             if (pos >= size)
             {
@@ -1387,7 +1378,7 @@ public:
             int yyColumnIndex = yyColumn (m_yyLookaheadStack.back ().token);
             if constexpr (yy_recovery)
             {
-                if (m_yyLookaheadStack.size () > 1)
+                if (m_yyLookaheadStack.back ().isError)
                 {
                     // the error token, which comes before the token that caused the error
                     yyColumnIndex = 1;
@@ -1427,6 +1418,7 @@ public:
                         // the error token comes before the lookahead
                         m_yyLookaheadStack.emplace_back (1, 0);
                         m_yyLookaheadStack.back ().serial = ++m_yySerial;
+                        m_yyLookaheadStack.back ().isError = true;
                         m_yyInError = true;
                     }
                     else if (yyColumnIndex == 1)
@@ -1681,7 +1673,9 @@ public:
     }
 
     /**
-     * Drops the next token. For the actions of rules with the error token.
+     * Drops the next token. For the actions of rules with the error token, and yyParseError (). The
+     * end of the input stays, since the lexer would only return it again and the error recovery
+     * would never end.
      *
      * @throws  std::logic_error
      *          if it was dropped already.
@@ -1692,7 +1686,10 @@ public:
         {
             throw std::logic_error ("yyPopLookahead () without a lookahead token");
         }
-        m_yyLookaheadStack.pop_back ();
+        if (m_yyLookaheadStack.back ().token != 0)
+        {
+            m_yyLookaheadStack.pop_back ();
+        }
     }
 
     /** Ends the recovery from an error, so that the next error is reported. */
@@ -1867,6 +1864,11 @@ private:
      */
     bool yySkipFailed ()
     {
+        if (m_yyLookaheadStack.size () < 2)
+        {
+            // yyParseError () dropped the token
+            return true;
+        }
         const YYSymbol& yyFailed = m_yyLookaheadStack[m_yyLookaheadStack.size () - 2];
         const int yyState = m_yyStateStack.back ().state;
         if (yyFailed.serial != m_yyFailedSerial || m_yyStateStack.size () < m_yyFailedSize)
@@ -2058,6 +2060,8 @@ struct CalcParser<Derived>::YYSymbol
     int state;
     /** The number of the token in the input, to tell tokens apart; 0 for a nonterminal. */
     unsigned long serial = 0;
+    /** Whether it is the error token of the parser, and not a token of the input. */
+    bool isError = false;
     /** Its value. */
     YYValue value;
     /** The tokens of the capture list that came before the token. */

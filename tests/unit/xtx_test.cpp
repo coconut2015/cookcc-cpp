@@ -285,6 +285,25 @@ TEST_CASE ("xtx::read: compressed parser tables from before CookCC 1.0.0")
     CHECK (xtxError ("<parser table=\"compressed\" recovery=\"true\" parseerror=\"true\" "
                      "ignore=\"false\" capture=\"false\" baseadd=\"4\"><stats states=\"3\"/>" +
                      base6 + goto2 + "</parser>") == old);
+    // Nonterminals that no rule uses can make the sizes the same: 3 nonterminals here, for 3 states
+    // or for 2 and the end mark of the old tables. Their defaults are rows, which come after the
+    // states, and never states.
+    auto same = [] (const std::string& states, const std::string& defaults)
+    {
+        return xtxError ("<parser table=\"compressed\" recovery=\"true\" parseerror=\"true\" "
+                         "ignore=\"false\" capture=\"false\" baseadd=\"4\">" +
+                         states +
+                         "<array name=\"base\" size=\"7\" min=\"0\" max=\"0\">0 0 0 0 0 0 0</array>"
+                         "<array name=\"gotodefault\" size=\"3\" min=\"0\" max=\"6\">" +
+                         defaults + "</array></parser>");
+    };
+    const std::string states3 = "<stats states=\"3\" nonterminals=\"3\"/>";
+    CHECK (same (states3, "0 1 2") == "");
+    CHECK (same (states3, "0 1 3") == old);
+    CHECK (same (states3, "6 0 0") == old);
+    CHECK (same ("<stats states=\"2\" nonterminals=\"3\"/>", "6 4 6") == old);
+    // no number of states
+    CHECK (same ("<stats nonterminals=\"3\"/>", "0 0 0") == old);
     // the ecs table has no such arrays
     CHECK (read ("ecs", "") == "");
 }

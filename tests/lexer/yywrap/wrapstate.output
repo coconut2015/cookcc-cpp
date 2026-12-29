@@ -1,0 +1,19 @@
+begin '' -> S:a S:a S:
+begin '\n' -> I:\n S:a S:a S:
+begin '1' -> I:1 S:a S:a S:
+begin '11' -> I:1 I:1 S:a S:a S:
+begin 'a' -> I:a S:a S:a S:
+across '12' -> I:123 S:a S:
+across2 '1' -> I:123 S:a S:
+end '' -> S:
+end '1' -> I:1 S:
+end '1\n' -> I:1 I:\n S:
+pop '' -> I:1 S:a S:
+poptext '1' -> retry S:1 S:
+readfail0 '12' -> retry I:123 S:a S:
+readfail1 '12' -> retry I:123 S:a S:
+throw '12' -> retry I:123 S:a S:
+throwbegin '1' -> retry S:1 S:a S:
+drop '1' -> retry S:a S:
+push '1' -> retry S:a S:1 S:
+reset '1' -> retry I:a I:

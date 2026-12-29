@@ -17,6 +17,7 @@
 
 #include "cookcc/xml.hpp"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdlib>
 
@@ -304,8 +305,9 @@ namespace cookcc::xtx
 
         // Before cookcc PR 215, the compressed parser tables had a row of gotos for each state. Now
         // they have one for each nonterminal, and the XTX version is the same. The generated code
-        // would read the old ones wrongly, so reject them. The size of gotodefault tells them
-        // apart: it was the number of states, and a parser has more states than nonterminals.
+        // would read the old ones wrongly, so reject them. The values of gotodefault tell them
+        // apart: they are states now, and were rows of gotos, whose numbers come after the states.
+        // The sizes alone do not, since nonterminals that no rule uses can make them the same.
         void
         checkGotos (const Parser& p)
         {
@@ -316,9 +318,12 @@ namespace cookcc::xtx
             const Array* base = p.array ("base");
             const Array* gotoDefault = p.array ("gotodefault");
             auto count = p.stats.find ("nonterminals");
-            if (!base || !gotoDefault || count == p.stats.end () ||
+            auto states = p.stats.find ("states");
+            if (!base || !gotoDefault || count == p.stats.end () || states == p.stats.end () ||
                 (long)gotoDefault->values.size () != count->second ||
-                (long)base->values.size () != p.baseAdd + count->second)
+                (long)base->values.size () != p.baseAdd + count->second ||
+                std::any_of (gotoDefault->values.begin (), gotoDefault->values.end (),
+                             [&] (long state) { return state < 0 || state >= states->second; }))
             {
                 throw ReadError{
                     "the compressed parser tables are not in the format of CookCC 1.0.0; "

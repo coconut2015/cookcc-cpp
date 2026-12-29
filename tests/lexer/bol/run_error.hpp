@@ -55,6 +55,15 @@ protected:
         return traits_type::to_int_type (m_char);
     }
 
+    /**
+     * @return  the number of chars that underflow () has still to give.
+     */
+    std::streamsize
+    remaining () const
+    {
+        return static_cast<std::streamsize> (m_text.size () - m_pos);
+    }
+
 private:
     std::string m_text;
     std::size_t m_pos = 0;
@@ -79,17 +88,14 @@ printText (const std::string& text)
  *          the grammar class. It has a member "std::string out".
  * @param   lexer
  *          the lexer.
- * @param   text
+ * @param   buffer
  *          the input.
- * @param   failAt
- *          where the input fails once, or -1.
  * @return  what the lexer added to its out member, and the number of exceptions.
  */
 template <class Lexer>
 std::string
-runError (Lexer& lexer, const std::string& text, int failAt)
+runError (Lexer& lexer, std::streambuf& buffer)
 {
-    FailingBuffer buffer (text, failAt);
     std::istream stream (&buffer);
     lexer.setInput (stream);
     int errors = 0;
@@ -107,4 +113,25 @@ runError (Lexer& lexer, const std::string& text, int failAt)
             ++errors;
         }
     }
+}
+
+/**
+ * Runs a lexer over a text that fails once.
+ *
+ * @tparam  Lexer
+ *          the grammar class. It has a member "std::string out".
+ * @param   lexer
+ *          the lexer.
+ * @param   text
+ *          the input.
+ * @param   failAt
+ *          where the input fails once, or -1.
+ * @return  what the lexer added to its out member, and the number of exceptions.
+ */
+template <class Lexer>
+std::string
+runError (Lexer& lexer, const std::string& text, int failAt)
+{
+    FailingBuffer buffer (text, failAt);
+    return runError (lexer, buffer);
 }
