@@ -60,7 +60,10 @@ Decided by the owner, 2026-12-17.
 
 1.0 has all of 0.1 and these (owner, 2026-12-20):
 
-- Positions: the `position` option, with line and column of tokens and nodes, as in CookCC.
+- Positions: the `position` option, with line and column of tokens and nodes, as in CookCC. Done in
+  PR 31, 2026-12-29. One difference: `yyResetBuffer ()` does not move the end of the current token,
+  as CookCC's documentation says but its Java template does not do. In a small test with very short
+  tokens and almost no work in the actions, the option takes more than half of the speed.
 - Unicode input (D9). How the input is read (UTF-8 bytes or decoded code points) is to be settled
   first, with the benchmark in `tests/benchmark/` to check what it costs.
 - The end-of-buffer marker (`-eob`), as in CookCC: a `\0` after the last character read, so the
@@ -71,8 +74,10 @@ Decided by the owner, 2026-12-17.
   code that can hide a lexer state; Doxygen comments on the `__COOKCC__` placeholder. Left: the
   golden tests on Windows CI; a FetchContent example and a getting-started page in the guide.
 - The runtime fixes of CookCC 49cff66..7f7109b, checked against the C++ templates. Done in PRs 27 and
-  28, 2026-12-29, but for positions after `yyPushInput` and reset (d8fdbae), which come with the
-  positions above. PR 28 also keeps token values 1 to 4 of a lexer apart from the parser's own.
+  28, 2026-12-29, and those for positions after `yyPushInput` and reset (d8fdbae) in PR 31. PR 28 also
+  keeps token values 1 to 4 of a lexer apart from the parser's own.
+- Five more bugs, found by a review of PRs 28 and 29: two in error recovery, lost input, `begin ()` in
+  `yyWrap ()`, and the check for old tables. Done in PR 30, 2026-12-29, with CookCC PRs 242 and 243.
 - The compressed goto tables of CookCC PR 215. Done in PR 29, 2026-12-29: the tool needs a CookCC with
   them for `compressed` parser tables and rejects older tables with an error.
 - Release work: a version in the tool (`--version`) and in the CMake package, a CHANGELOG, the
@@ -306,7 +311,7 @@ Done 2026-12-18:
   for now, so an action that takes one is an error.
 - Character tokens cannot have a precedence, since the token enum holds names only, as in Java's
   annotations. The ported grammars use named tokens for such operators.
-- Not ported from CookCC's tests: `position` (1.0, section 3), `debug` (no debug output in 0.1),
+- Not ported from CookCC's tests: `position` (came in PR 31), `debug` (no debug output in 0.1),
   `api/api` (it prints the state stack with Java's `getStateString ()`), and two of the four
   `conflict` grammars, which only test the tables.
 - The pre-multiplied table layout of M4 was done after M6.
