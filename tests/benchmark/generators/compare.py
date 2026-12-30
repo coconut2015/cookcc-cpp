@@ -268,7 +268,7 @@ def measure (args, cxx, all_lexers, programs, inputs, empty):
                               % (all_lexers[n][0], label, mode))
 
     version = version_of (cxx)
-    print ('\n## %s\n\nMB/s\n' % version)
+    print ('\n## %s\n\nms for one pass\n' % version)
     print ('| Lexer | ' + ' | '.join ('%s, %s' % (mode, label) for mode, label, _ in columns)
            + ' | KB |')
     print ('|---' * (len (columns) + 2) + '|')
@@ -284,8 +284,7 @@ def measure (args, cxx, all_lexers, programs, inputs, empty):
                 cells.append ('')
                 continue
             saved[-1]['microseconds'][mode + ', ' + label] = runs
-            # bytes in a microsecond are MB in a second
-            cells.append ('%.0f' % (path.stat ().st_size / min (runs)))
+            cells.append ('%.1f' % (min (runs) / 1000))
             noise.append (statistics.median (runs) / min (runs) - 1)
         print ('| %s | %s | %.0f |' % (lexer[0], ' | '.join (cells), size / 1024))
     print ('\nThe median run was %.1f%% slower than the fastest on average, %.1f%% at most.'

@@ -23,7 +23,8 @@ Lexer
      - One column for each character. Much larger than ``ecs``, and little faster without
        ``long_tokens``.
 
-For an SQL lexer with 218 keywords, compiled with clang 22 and ``-O2``:
+The time of an SQL lexer with 218 keywords for 34 MB of text, compiled with clang 22 and
+``-O2``, and without ``long_tokens``. Less is better:
 
 .. list-table::
    :header-rows: 1
@@ -34,16 +35,16 @@ For an SQL lexer with 218 keywords, compiled with clang 22 and ``-O2``:
      - SQL
      - Code and tables
    * - ``compressed``
-     - 215 MB/s
-     - 201 MB/s
+     - 155.9 ms
+     - 167.3 ms
      - 16 KB
    * - ``ecs``
-     - 328 MB/s
-     - 284 MB/s
+     - 102.2 ms
+     - 118.0 ms
      - 85 KB
    * - ``full``
-     - 340 MB/s
-     - 296 MB/s
+     - 98.7 ms
+     - 113.5 ms
      - 913 KB
 
 If the speed of the lexer matters, use ``ecs``. :doc:`performance` has more numbers,

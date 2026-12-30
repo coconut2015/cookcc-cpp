@@ -26,6 +26,9 @@ In short, for clang, gcc and MSVC on an Intel computer (for a Mac, see `On a Mac
   faster. On ordinary text, re2c is the fastest with clang and one of the fastest with
   MSVC, but not with gcc. It writes code instead of tables, as RE/flex ``--fast`` does.
 
+The times on this page are in ms, and less is better. A lexer that is *10% faster* reads
+10% more text in the same time.
+
 Compared with flex
 ------------------
 
@@ -46,9 +49,12 @@ table, without ``long_tokens``:
 All lexers
 ----------
 
-MB/s for text in memory, and more is better. flexc++ only reads streams, so its
-numbers are for a file. flex++ is another name for the C++ class of flex. Each table of
-cookcc-cpp is there with and without ``long_tokens``.
+The time in ms for one of the texts above, 34 MB in memory. The lexers are in
+the order of their times with clang. flex++ is another name for the C++ class of flex.
+Each table of cookcc-cpp is there with and without ``long_tokens``.
+
+flexc++ is not in the charts, as its bars would be too long. It only reads streams, and
+from a file it takes 2260 to 4250 ms for ordinary text, and 390 to 650 ms for long tokens.
 
 Ordinary text:
 
@@ -76,72 +82,73 @@ Real files
 ----------
 
 Files in the language of the lexer, with a token for each comment, string and run of
-spaces. MB/s for text in memory, with clang, and actions with code of their own:
+spaces. The time in ms for text in memory, with clang, and actions with code of their
+own. The files differ in size, so compare only the lexers in a column:
 
 .. list-table::
    :header-rows: 1
    :widths: 44 14 14 14 14
 
    * - Lexer
-     - C
-     - C++
-     - Java
-     - JSON
+     - C, 7.2 MB
+     - C++, 16.8 MB
+     - Java, 16.8 MB
+     - JSON, 2.4 MB
    * - **cookcc-cpp** ``full``
-     - 579
-     - 471
-     - 576
-     - 857
+     - 12.4
+     - 35.6
+     - 29.1
+     - 2.8
    * - **cookcc-cpp** ``ecs``
-     - 555
-     - 453
-     - 562
-     - 816
+     - 12.9
+     - 37.0
+     - 29.8
+     - 3.0
    * - **cookcc-cpp** ``compressed``
-     - 304
-     - 274
-     - 305
-     - 361
+     - 23.6
+     - 61.3
+     - 54.9
+     - 6.7
    * - **cookcc-cpp** ``full``, ``long_tokens``
-     - 768
-     - 531
-     - 793
-     - 788
+     - 9.3
+     - 31.6
+     - 21.2
+     - 3.1
    * - **cookcc-cpp** ``ecs``, ``long_tokens``
-     - 763
-     - 544
-     - 792
-     - 956
+     - 9.4
+     - 30.8
+     - 21.2
+     - 2.5
    * - **cookcc-cpp** ``compressed``, ``long_tokens``
-     - 466
-     - 348
-     - 485
-     - 464
+     - 15.4
+     - 48.2
+     - 34.6
+     - 5.2
    * - flex ``-Cf``
-     - 540
-     - 456
-     - 545
-     - 789
+     - 13.3
+     - 36.8
+     - 30.8
+     - 3.1
    * - flex ``-Cfe``
-     - 454
-     - 391
-     - 451
-     - 674
+     - 15.8
+     - 42.9
+     - 37.2
+     - 3.6
    * - flex ``-Cem``
-     - 248
-     - 234
-     - 253
-     - 360
+     - 28.9
+     - 71.7
+     - 66.4
+     - 6.7
    * - RE/flex ``--fast``
-     - 428
-     - 304
-     - 441
-     - 420
+     - 16.7
+     - 55.2
+     - 38.0
+     - 5.7
    * - re2c
-     - 969
-     - 713
-     - 1037
-     - 1790
+     - 7.4
+     - 23.5
+     - 16.2
+     - 1.3
 
 - The C files are headers of the Linux kernel, the C++ files headers of libstdc++ and LLVM,
   and the Java files sources of the JDK. The JSON files are data of iso-codes and of the
@@ -236,7 +243,8 @@ On a Mac
 --------
 
 The same lexers on an Apple M6, compiled with Apple clang. RE/flex was left out. These
-speeds are from another computer, so do not compare them with those above.
+times are from another computer, so do not compare them with those above. flexc++ takes
+about 5000 ms for ordinary text, and 450 ms for long tokens.
 
 cookcc-cpp compared with flex, as above:
 
@@ -265,67 +273,67 @@ fast as re2c. re2c is the fastest on all texts. With ``long_tokens``, the large 
 are 11 to 17% slower on ordinary text, and then slower than the fastest tables of flex.
 
 Real files, as above but from the Mac: C and C++ headers of its SDK, Java sources of a
-JDK, and JSON files of macOS. MB/s for text in memory:
+JDK, and JSON files of macOS. The time in ms for text in memory:
 
 .. list-table::
    :header-rows: 1
    :widths: 44 14 14 14 14
 
    * - Lexer
-     - C
-     - C++
-     - Java
-     - JSON
+     - C, 16.8 MB
+     - C++, 12.2 MB
+     - Java, 16.8 MB
+     - JSON, 16.2 MB
    * - **cookcc-cpp** ``full``
-     - 644
-     - 566
-     - 609
-     - 1004
+     - 26.1
+     - 21.6
+     - 27.5
+     - 16.1
    * - **cookcc-cpp** ``ecs``
-     - 698
-     - 583
-     - 666
-     - 1128
+     - 24.0
+     - 21.0
+     - 25.2
+     - 14.4
    * - **cookcc-cpp** ``compressed``
-     - 321
-     - 319
-     - 324
-     - 637
+     - 52.3
+     - 38.3
+     - 51.8
+     - 25.4
    * - **cookcc-cpp** ``full``, ``long_tokens``
-     - 962
-     - 640
-     - 947
-     - 1622
+     - 17.4
+     - 19.1
+     - 17.7
+     - 10.0
    * - **cookcc-cpp** ``ecs``, ``long_tokens``
-     - 927
-     - 625
-     - 902
-     - 1586
+     - 18.1
+     - 19.6
+     - 18.6
+     - 10.2
    * - **cookcc-cpp** ``compressed``, ``long_tokens``
-     - 546
-     - 402
-     - 549
-     - 680
+     - 30.7
+     - 30.4
+     - 30.6
+     - 23.9
    * - flex ``-Cf``
-     - 582
-     - 502
-     - 555
-     - 727
+     - 28.8
+     - 24.3
+     - 30.2
+     - 22.3
    * - flex ``-Cfe``
-     - 513
-     - 448
-     - 491
-     - 640
+     - 32.7
+     - 27.2
+     - 34.2
+     - 25.3
    * - flex ``-Cem``
-     - 290
-     - 273
-     - 286
-     - 349
+     - 57.8
+     - 44.7
+     - 58.6
+     - 46.5
    * - re2c
-     - 1495
-     - 1086
-     - 1436
-     - 2076
+     - 11.2
+     - 11.2
+     - 11.7
+     - 7.8
 
 Here ``long_tokens`` makes every table faster on all files. Without it, ``ecs`` is 3 to 12%
 faster than ``full``, and with it ``full`` is 2 to 5% faster. With it, ``ecs`` is at least
