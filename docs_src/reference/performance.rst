@@ -85,6 +85,11 @@ Files in the language of the lexer, with a token for each comment, string and ru
 spaces. The time in ms for text in memory, with clang, and actions with code of their
 own. The files differ in size, so compare only the lexers in a column:
 
+.. raw:: html
+   :file: performance/real-files.svg
+
+The most important ones as a table:
+
 .. list-table::
    :header-rows: 1
    :widths: 44 14 14 14 14
@@ -171,7 +176,10 @@ Size
 ----
 
 KB that the SQL lexer adds to the program, code and tables, with the parts of RE/flex's
-library that it uses:
+library that it uses. Less is better:
+
+.. raw:: html
+   :file: performance/size.svg
 
 .. list-table::
    :header-rows: 1
@@ -274,6 +282,9 @@ are 11 to 17% slower on ordinary text, and then slower than the fastest tables o
 
 Real files, as above but from the Mac: C and C++ headers of its SDK, Java sources of a
 JDK, and JSON files of macOS. The time in ms for text in memory:
+
+.. raw:: html
+   :file: performance/mac/real-files.svg
 
 .. list-table::
    :header-rows: 1

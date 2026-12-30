@@ -156,14 +156,11 @@ generators/compare.py --generated lexers-distinct --only cookcc --size 2 --cxx c
 
 ### Charts
 
-`--json` saves the time of the fastest pass of each run. `generators/charts.py` draws the charts of the performance page
-from those files:
+`--json` saves the time of the fastest pass of each run. `generators/charts.py` draws all charts of the user
+guide from the files in [results](results):
 
 ```sh
-generators/charts.py ../../docs_src/reference/performance results/wsl-distinct.json \
-    results/wsl-plain.json results/windows-distinct.json results/windows-plain.json
-generators/charts.py ../../docs_src/reference/performance/mac results/mac-distinct.json \
-    results/mac-plain.json
+generators/charts.py
 ```
 
 ### Results, 2026-12-20

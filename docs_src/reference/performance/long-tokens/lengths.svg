@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 228" role="img" aria-label="How much faster or slower long_tokens is for tokens of each length" style="width: 100%; max-width: 760px; height: auto; margin-bottom: 24px" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">
+<text x="80.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">full</text>
+<text x="312.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">ecs</text>
+<text x="544.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">compressed</text>
+<text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">4 chars</text>
+<rect x="80.0" y="30.0" width="7.1" height="14" fill="#ec4647"><title>4 chars, full: -17% to -2%</title></rect>
+<text x="94.1" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">-17% to -2%</text>
+<rect x="316.6" y="30.0" width="3.0" height="14" fill="#ec4647"><title>4 chars, ecs: -7% to -1%</title></rect>
+<text x="326.1" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">-7% to -1%</text>
+<rect x="545.4" y="30.0" width="6.7" height="14" fill="#ec4647"><title>4 chars, compressed: -14% to 0%</title></rect>
+<text x="558.1" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">-14% to 0%</text>
+<text x="0.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">6 chars</text>
+<rect x="82.9" y="54.0" width="5.2" height="14" fill="#ec4647"><title>6 chars, full: -11% to +11%</title></rect>
+<rect x="88.1" y="54.0" width="5.2" height="14" fill="#257de0"><title>6 chars, full: -11% to +11%</title></rect>
+<text x="99.3" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">-11% to +11%</text>
+<rect x="317.1" y="54.0" width="3.0" height="14" fill="#ec4647"><title>6 chars, ecs: -6% to +19%</title></rect>
+<rect x="320.1" y="54.0" width="9.1" height="14" fill="#257de0"><title>6 chars, ecs: -6% to +19%</title></rect>
+<text x="335.2" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">-6% to +19%</text>
+<rect x="549.1" y="54.0" width="3.0" height="14" fill="#ec4647"><title>6 chars, compressed: -1% to +12%</title></rect>
+<rect x="552.1" y="54.0" width="5.7" height="14" fill="#257de0"><title>6 chars, compressed: -1% to +12%</title></rect>
+<text x="563.8" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">-1% to +12%</text>
+<text x="0.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">8 chars</text>
+<rect x="90.0" y="78.0" width="8.6" height="14" fill="#257de0"><title>8 chars, full: +4% to +22%</title></rect>
+<text x="104.6" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+4% to +22%</text>
+<rect x="324.9" y="78.0" width="10.0" height="14" fill="#257de0"><title>8 chars, ecs: +10% to +31%</title></rect>
+<text x="340.9" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+10% to +31%</text>
+<rect x="561.2" y="78.0" width="6.2" height="14" fill="#257de0"><title>8 chars, compressed: +19% to +32%</title></rect>
+<text x="573.4" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+19% to +32%</text>
+<text x="0.0" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">12 chars</text>
+<rect x="99.5" y="102.0" width="8.1" height="14" fill="#257de0"><title>12 chars, full: +24% to +41%</title></rect>
+<text x="113.6" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+24% to +41%</text>
+<rect x="332.5" y="102.0" width="8.6" height="14" fill="#257de0"><title>12 chars, ecs: +26% to +44%</title></rect>
+<text x="347.1" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+26% to +44%</text>
+<rect x="572.6" y="102.0" width="9.5" height="14" fill="#257de0"><title>12 chars, compressed: +43% to +63%</title></rect>
+<text x="588.1" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+43% to +63%</text>
+<text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">16 chars</text>
+<rect x="108.6" y="126.0" width="7.1" height="14" fill="#257de0"><title>16 chars, full: +43% to +58%</title></rect>
+<text x="121.7" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">+43% to +58%</text>
+<rect x="340.1" y="126.0" width="8.6" height="14" fill="#257de0"><title>16 chars, ecs: +42% to +60%</title></rect>
+<text x="354.7" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">+42% to +60%</text>
+<rect x="581.2" y="126.0" width="10.0" height="14" fill="#257de0"><title>16 chars, compressed: +61% to +82%</title></rect>
+<text x="597.2" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">+61% to +82%</text>
+<text x="0.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">24 chars</text>
+<rect x="125.8" y="150.0" width="8.1" height="14" fill="#257de0"><title>24 chars, full: +79% to +96%</title></rect>
+<text x="139.9" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+79% to +96%</text>
+<rect x="357.8" y="150.0" width="5.2" height="14" fill="#257de0"><title>24 chars, ecs: +79% to +90%</title></rect>
+<text x="369.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+79% to +90%</text>
+<rect x="594.0" y="150.0" width="21.0" height="14" fill="#257de0"><title>24 chars, compressed: +88% to +132%</title></rect>
+<text x="621.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+88% to +132%</text>
+<text x="0.0" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">32 chars</text>
+<rect x="142.4" y="174.0" width="9.1" height="14" fill="#257de0"><title>32 chars, full: +114% to +133%</title></rect>
+<text x="157.5" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+114% to +133%</text>
+<rect x="366.3" y="174.0" width="5.2" height="14" fill="#257de0"><title>32 chars, ecs: +97% to +108%</title></rect>
+<text x="377.6" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+97% to +108%</text>
+<rect x="604.1" y="174.0" width="23.4" height="14" fill="#257de0"><title>32 chars, compressed: +109% to +158%</title></rect>
+<text x="633.4" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+109% to +158%</text>
+<text x="0.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">64 chars</text>
+<rect x="186.3" y="198.0" width="5.7" height="14" fill="#257de0"><title>64 chars, full: +206% to +218%</title></rect>
+<text x="198.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+206% to +218%</text>
+<rect x="397.3" y="198.0" width="5.2" height="14" fill="#257de0"><title>64 chars, ecs: +162% to +173%</title></rect>
+<text x="408.6" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+162% to +173%</text>
+<rect x="625.0" y="198.0" width="24.8" height="14" fill="#257de0"><title>64 chars, compressed: +153% to +205%</title></rect>
+<text x="655.8" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+153% to +205%</text>
+<path d="M88.1 24V222.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M320.1 24V222.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M552.1 24V222.0" stroke="#c2c2c2" stroke-width="1"/>
+</svg>

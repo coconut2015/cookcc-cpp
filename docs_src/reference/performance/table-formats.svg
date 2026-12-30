@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 108" role="img" aria-label="The time in ms and the size in KB of each table format" style="width: 100%; max-width: 760px; height: auto; margin-bottom: 24px" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">
+<text x="110.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">Source code and prose, ms</text>
+<text x="332.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">SQL, ms</text>
+<text x="554.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">Code and tables, KB</text>
+<text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">compressed</text>
+<path d="M110.0 30.0h158.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-158.0z" fill="#257de0"><title>compressed, Source code and prose, ms: 155.9</title></path>
+<text x="278.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">155.9</text>
+<path d="M332.0 30.0h158.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-158.0z" fill="#257de0"><title>compressed, SQL, ms: 167.3</title></path>
+<text x="500.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">167.3</text>
+<path d="M554.0 30.0h0.0a2.9 2.9 0 0 1 2.9 2.9v8.2a2.9 2.9 0 0 1 -2.9 2.9h-0.0z" fill="#257de0"><title>compressed, Code and tables, KB: 16</title></path>
+<text x="562.9" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">16</text>
+<text x="0.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">ecs</text>
+<path d="M110.0 54.0h102.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-102.3z" fill="#257de0"><title>ecs, Source code and prose, ms: 102.2</title></path>
+<text x="222.3" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">102.2</text>
+<path d="M332.0 54.0h110.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-110.3z" fill="#257de0"><title>ecs, SQL, ms: 118.0</title></path>
+<text x="452.3" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">118.0</text>
+<path d="M554.0 54.0h11.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-11.1z" fill="#257de0"><title>ecs, Code and tables, KB: 85</title></path>
+<text x="575.1" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">85</text>
+<text x="0.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">full</text>
+<path d="M110.0 78.0h98.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-98.5z" fill="#257de0"><title>full, Source code and prose, ms: 98.7</title></path>
+<text x="218.5" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">98.7</text>
+<path d="M332.0 78.0h105.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-105.9z" fill="#257de0"><title>full, SQL, ms: 113.5</title></path>
+<text x="447.9" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">113.5</text>
+<path d="M554.0 78.0h158.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-158.0z" fill="#257de0"><title>full, Code and tables, KB: 913</title></path>
+<text x="722.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">913</text>
+<path d="M110.0 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M332.0 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M554.0 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
+</svg>

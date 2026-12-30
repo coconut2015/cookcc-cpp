@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-label="Real files: how much faster or slower long_tokens is on the Mac" style="width: 100%; max-width: 760px; height: auto; margin-bottom: 24px" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">
+<text x="110.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">Apple clang</text>
+<text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="bold">C</text>
+<text x="12.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">full</text>
+<path d="M110.0 54.0h428.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-428.9z" fill="#257de0"><title>full, Apple clang: +50%</title></path>
+<text x="548.9" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+50%</text>
+<text x="12.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">ecs</text>
+<path d="M110.0 78.0h281.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-281.7z" fill="#257de0"><title>ecs, Apple clang: +33%</title></path>
+<text x="401.7" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+33%</text>
+<text x="12.0" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">compressed</text>
+<path d="M110.0 102.0h602.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-602.0z" fill="#257de0"><title>compressed, Apple clang: +70%</title></path>
+<text x="722.0" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+70%</text>
+<text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="bold">C++</text>
+<text x="12.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">full</text>
+<path d="M110.0 150.0h108.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-108.5z" fill="#257de0"><title>full, Apple clang: +13%</title></path>
+<text x="228.5" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+13%</text>
+<text x="12.0" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">ecs</text>
+<path d="M110.0 174.0h56.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-56.6z" fill="#257de0"><title>ecs, Apple clang: +7%</title></path>
+<text x="176.6" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+7%</text>
+<text x="12.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">compressed</text>
+<path d="M110.0 198.0h221.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-221.1z" fill="#257de0"><title>compressed, Apple clang: +26%</title></path>
+<text x="341.1" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+26%</text>
+<text x="0.0" y="234.0" fill="#191919" text-anchor="start" font-weight="bold">Java</text>
+<text x="12.0" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">full</text>
+<path d="M110.0 246.0h472.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-472.1z" fill="#257de0"><title>full, Apple clang: +55%</title></path>
+<text x="592.1" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+55%</text>
+<text x="12.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">ecs</text>
+<path d="M110.0 270.0h299.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-299.0z" fill="#257de0"><title>ecs, Apple clang: +35%</title></path>
+<text x="419.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+35%</text>
+<text x="12.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">compressed</text>
+<path d="M110.0 294.0h602.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-602.0z" fill="#257de0"><title>compressed, Apple clang: +70%</title></path>
+<text x="722.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+70%</text>
+<text x="0.0" y="330.0" fill="#191919" text-anchor="start" font-weight="bold">JSON</text>
+<text x="12.0" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">full</text>
+<path d="M110.0 342.0h524.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-524.1z" fill="#257de0"><title>full, Apple clang: +61%</title></path>
+<text x="644.1" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">+61%</text>
+<text x="12.0" y="378.0" fill="#191919" text-anchor="start" font-weight="normal">ecs</text>
+<path d="M110.0 366.0h350.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-350.9z" fill="#257de0"><title>ecs, Apple clang: +41%</title></path>
+<text x="470.9" y="378.0" fill="#191919" text-anchor="start" font-weight="normal">+41%</text>
+<text x="12.0" y="402.0" fill="#191919" text-anchor="start" font-weight="normal">compressed</text>
+<path d="M110.0 390.0h56.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-56.6z" fill="#257de0"><title>compressed, Apple clang: +7%</title></path>
+<text x="176.6" y="402.0" fill="#191919" text-anchor="start" font-weight="normal">+7%</text>
+<path d="M110.0 24V414.0" stroke="#c2c2c2" stroke-width="1"/>
+</svg>
