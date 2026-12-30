@@ -53,7 +53,10 @@ How long is long?
 The option pays off from about 8 characters, and at about 32 the lexer is twice as fast.
 Tokens of 4 characters are slower. This is the change of the speed for texts of names or
 strings, each followed by a space, on an Intel computer. Each range is from the smallest
-to the largest change with clang, gcc and MSVC:
+to the largest change with clang, gcc and MSVC. Blue is faster, and red slower:
+
+.. raw:: html
+   :file: performance/long-tokens/lengths.svg
 
 .. list-table::
    :header-rows: 1
@@ -141,8 +144,13 @@ was then 17%, with ``ecs`` on the Mac.
 Real files
 ^^^^^^^^^^
 
-Each comment, string and run of spaces is one token. The change of the speed, from the
-smallest to the largest with clang, gcc and MSVC on the Intel computer:
+Each comment, string and run of spaces is one token. The change of the speed on the Intel
+computer:
+
+.. raw:: html
+   :file: performance/long-tokens/real-files.svg
+
+From the smallest to the largest change with the three compilers:
 
 .. list-table::
    :header-rows: 1
@@ -171,6 +179,9 @@ smallest to the largest with clang, gcc and MSVC on the Intel computer:
 
 The same on the Mac, with C and C++ headers of its SDK, Java sources of a JDK, and JSON
 files of macOS:
+
+.. raw:: html
+   :file: performance/long-tokens/mac-real-files.svg
 
 .. list-table::
    :header-rows: 1
@@ -205,7 +216,19 @@ Short and long tokens
 
 The same SQL lexer on two texts. *Long tokens* is SQL with long comments, strings and
 names. *Ordinary text* is Python, Markdown and Java files, which the SQL lexer splits into
-words, also inside comments:
+words, also inside comments.
+
+How many times as fast the lexer is on long tokens:
+
+.. raw:: html
+   :file: performance/long-tokens/long.svg
+
+The change of the speed on ordinary text:
+
+.. raw:: html
+   :file: performance/long-tokens/text.svg
+
+Both as a table:
 
 .. list-table::
    :header-rows: 1

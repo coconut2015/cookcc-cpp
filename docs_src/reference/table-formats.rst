@@ -26,6 +26,9 @@ Lexer
 The time of an SQL lexer with 218 keywords for 34 MB of text, compiled with clang 22 and
 ``-O2``, and without ``long_tokens``. Less is better:
 
+.. raw:: html
+   :file: performance/table-formats.svg
+
 .. list-table::
    :header-rows: 1
    :widths: 25 25 25 25
