@@ -161,3 +161,6 @@ private:
     }
 
 ## include "parser_runtime"
+## if positions
+## include "parser_positions"
+## endif

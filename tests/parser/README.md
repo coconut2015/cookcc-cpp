@@ -19,6 +19,10 @@ output is what the Java test expects. `errormode`, `reserved`, `lexererror` and 
 later cases of the same test: a rule reduced before the error token, and the token values 1 to 4 from the
 lexer.
 
+`position/` has CookCC's position tests: `nodepos` is `tests/java/parser/position`, `sums` is
+`tests/javaap/position/Sums.java`, and `symbols` its `ParserPositionTest`. `spots` is not from CookCC:
+it has error tokens, empty symbols and symbols in two inputs, and its output was worked out by hand.
+
 `values/` is not from CookCC: `values` covers the types that values can have, and `nolexer` a class
 with its own `yyLex ()` in a nested namespace. Neither is `api/lookahead`, the errors of
 `yyPeekLookahead ()` and `yyPopLookahead ()`, nor `api/unknown`, a character that no rule uses,

@@ -364,6 +364,7 @@ namespace cookcc::codegen
             data["hasLexer"] = hasLexer;
             data["hasParser"] = hasParser;
             data["hasNodes"] = m_values.hasNodes ();
+            data["positions"] = hasLexer && hasParser && m_xtx.lexer->position;
             data["hasValue"] = hasParser || !m_values.alternatives ().empty ();
             data["hasTokenEnum"] = !m_g.tokenEnum.empty ();
             data["tokenEnum"] = m_g.tokenEnum;
@@ -423,9 +424,9 @@ namespace cookcc::codegen
         json
         HeaderWriter::lexer (const xtx::Lexer& lexer)
         {
-            if (lexer.unicode || lexer.eob || lexer.position)
+            if (lexer.unicode || lexer.eob)
             {
-                m_diags.error (m_g.pos, "CookCC wrote a lexer with unicode, eob or position, which "
+                m_diags.error (m_g.pos, "CookCC wrote a lexer with unicode or eob, which "
                                         "cookcc-cpp does not generate yet");
                 return {};
             }
@@ -454,6 +455,7 @@ namespace cookcc::codegen
             data["lineMode"] = lexer.lineMode;
             data["yywrap"] = lexer.yywrap;
             data["wrapBOL"] = lexer.bol && lexer.yywrap;
+            data["position"] = lexer.position;
             data["longTokens"] = m_g.options.longTokens;
             data["hasGroups"] = groups;
             data["trailSplits"] = trailSplits;
@@ -543,14 +545,19 @@ namespace cookcc::codegen
         {
             // The rules whose code differs only in the token share it, which then comes from a
             // table. The processor cannot predict a jump to a case for each of many keywords.
-            std::map<std::tuple<std::size_t, model::LexAction, bool>, std::vector<const xtx::Case*>>
-                same;
+            using Key = std::tuple<std::size_t, model::LexAction, bool, bool>;
+            auto keyOf = [&] (const xtx::Case& c) -> Key
+            {
+                const model::Lex* lex = lexOf (c);
+                return {lex->method, lex->action, checksNewLine (lexer, c),
+                        lexer.position && c.newline};
+            };
+            std::map<Key, std::vector<const xtx::Case*>> same;
             for (const xtx::Case& c : lexer.cases)
             {
                 if (sharesCode (c))
                 {
-                    const model::Lex* lex = lexOf (c);
-                    same[{lex->method, lex->action, checksNewLine (lexer, c)}].push_back (&c);
+                    same[keyOf (c)].push_back (&c);
                 }
             }
             json r = json::array ();
@@ -561,9 +568,7 @@ namespace cookcc::codegen
                     r.push_back (lexerCase (lexer, c));
                     continue;
                 }
-                const model::Lex* lex = lexOf (c);
-                const std::vector<const xtx::Case*>& cases =
-                    same[{lex->method, lex->action, checksNewLine (lexer, c)}];
+                const std::vector<const xtx::Case*>& cases = same[keyOf (c)];
                 if (cases[0] == &c)
                 {
                     r.push_back (lexerCase (lexer, c));
@@ -585,8 +590,8 @@ namespace cookcc::codegen
         }
 
         /**
-         * Whether the code of a case depends on nothing but its method, its token and
-         * checksNewLine ().
+         * Whether the code of a case depends on nothing but its method, its token and whether it
+         * can match a newline.
          */
         bool
         HeaderWriter::sharesCode (const xtx::Case& c) const
@@ -660,6 +665,7 @@ namespace cookcc::codegen
             json data;
             data["value"] = c.value;
             data["checkNewLine"] = checksNewLine (lexer, c);
+            data["newLine"] = lexer.position && c.newline;
             if (!c.internal.empty ())
             {
                 data["labels"] = json::array ();

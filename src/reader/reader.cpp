@@ -1064,6 +1064,10 @@ namespace cookcc::reader
                 {
                     m_values.boolean (v, name, g.options.yywrap);
                 }
+                else if (name == "position")
+                {
+                    m_values.boolean (v, name, g.options.position);
+                }
                 else if (name == "recovery")
                 {
                     m_values.boolean (v, name, g.options.recovery);
@@ -1080,8 +1084,7 @@ namespace cookcc::reader
                 {
                     m_values.string (v, name, g.options.output);
                 }
-                else if (name == "unicode" || name == "position" || name == "token_class" ||
-                         name == "rt")
+                else if (name == "unicode" || name == "token_class" || name == "rt")
                 {
                     m_diags.error (arg.namePos,
                                    "option '" + name + "' is not supported yet in cookcc-cpp");
@@ -1091,8 +1094,8 @@ namespace cookcc::reader
                     m_diags.error (arg.namePos,
                                    "unknown option '" + name +
                                        "'; the options are base, bol, lexer_table, line_mode, "
-                                       "long_tokens, output, parser_table, recovery, start, "
-                                       "warn_backup and yywrap");
+                                       "long_tokens, output, parser_table, position, recovery, "
+                                       "start, warn_backup and yywrap");
                 }
             }
         }

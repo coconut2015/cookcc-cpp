@@ -13,6 +13,9 @@ By default the message goes to the standard error:
 
    syntax error: unexpected ADD, expecting '\n', '(', a number or end of input
 
+With the option ``position``, the message starts with the place of the unexpected
+token, such as ``line 3, column 14:``; see :doc:`positions`.
+
 The expected tokens are left out when there are more than five.
 ``[[cookcc::token_name]]`` gives a token the name that the message shows:
 

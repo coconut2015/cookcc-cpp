@@ -193,8 +193,9 @@ Lines
   from 1.
 - ``isBOL ()`` tells whether the current token starts a line. It needs a pattern
   with ``^``, or the option ``bol = true``.
-- Without line mode, count lines in the action that matches ``\n``, as in the
-  first example.
+- For the line and column of each token, use the option ``position = true``; see
+  :doc:`positions`. The first example counts the lines itself, in the action that
+  matches ``\n``.
 
 More than one input
 -------------------

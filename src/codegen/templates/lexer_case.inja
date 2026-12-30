@@ -5,6 +5,9 @@
 ## if c.checkNewLine and c.action == "echo"
                     yyCheckNewLine ();
 ## endif
+## if c.newLine and c.action == "echo"
+                    m_yyTokenNewLine = true;
+## endif
 ## if c.action == "eof"
                     return 0;
 ## else if c.action == "echo"
@@ -31,6 +34,9 @@
 ##   endif
 ##   if c.checkNewLine
                     yyCheckNewLine ();
+##   endif
+##   if c.newLine
+                    m_yyTokenNewLine = true;
 ##   endif
 ##   if c.hasGroups
                     m_yyGroupCase = {{ c.value }};

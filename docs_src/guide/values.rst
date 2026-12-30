@@ -106,6 +106,9 @@ The input ``a: 1 2 3; : 4 5;`` prints:
 .. literalinclude:: ../../tests/docs/lists.output
    :language: text
 
+With the option ``position``, a node also has the place of its text; see
+:ref:`positions-nodes`.
+
 The node classes have the names of CookCC's Java classes. They are in the header
 ``cookcc/ast.hpp``, which comes with cookcc-cpp, and the generated header includes it
 if the grammar has lists or groups. ``cookcc_generate ()`` adds its directory to the

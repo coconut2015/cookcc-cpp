@@ -18,10 +18,12 @@ target_include_directories (doctest SYSTEM INTERFACE "${PROJECT_SOURCE_DIR}/thir
 # unit tests (doctest), all in one executable
 add_executable (unit_tests
     unit/main.cpp
+    unit/ast_test.cpp
     unit/include_test.cpp
     unit/libclang_test.cpp
     unit/tags_test.cpp
     unit/xtx_test.cpp)
+target_include_directories (unit_tests PRIVATE "${PROJECT_SOURCE_DIR}/include")
 target_link_libraries (unit_tests PRIVATE cookcc_core doctest cookcc_warnings)
 add_test (NAME unit COMMAND unit_tests)
 
@@ -112,7 +114,12 @@ if (COOKCC_JAR)
         "pushinput pushinput PushInput test.input"
         "pushinput linemode LineModePush linemode.input"
         "pushinput popinput PopInput popinput.input"
-        "pushinput pushfirst PushFirst pushfirst.input")
+        "pushinput pushfirst PushFirst pushfirst.input"
+        "position position Position position.input"
+        "position poslines PosLines poslines.input"
+        "position reset Reset reset.input"
+        "position random RandomPos none"
+        "position randomline RandomLine none")
     foreach (entry ${lexer_tests})
         separate_arguments (entry)
         list (GET entry 0 dir)
@@ -221,9 +228,14 @@ if (COOKCC_JAR)
         "values nolexer outer::inner::NoLexer none"
         "values nodes Nodes nodes.input"
         "names names Names names.input"
+        "position nodepos NodePos nodepos.input"
+        "position sums Sums sums.input"
+        "position symbols Symbols none"
+        "position spots Spots none"
         # the examples of the user guide, docs_src/
         "../docs lists Lists lists.input"
-        "../docs recover Recover recover.input")
+        "../docs recover Recover recover.input"
+        "../docs positions Positions positions.input")
     foreach (class Concat1 Concat2 List1 List2 List3 Optional1 Optional2 Optional3 OptionalList1
                    OptionalList2 Or1 Or2 Or3 Or4 Or5 Order1)
         string (TOLOWER ${class} name)
