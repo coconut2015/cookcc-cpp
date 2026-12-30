@@ -490,7 +490,7 @@ Points worth noting:
 
 ## 9. Text input and Unicode
 
-### Java decodes; C++ probably should not
+### Java decodes; C++ does not
 
 The Java lexer has two modes: bytes, or Java `char`s (UTF-16) with `unicode="true"`. For UTF-8 input,
 CookCC decided to decode to UTF-16 first and match `char`s (cookcc PR 118), because a Java benchmark
@@ -519,12 +519,48 @@ converts back. Other C++ lexer generators (re2c, RE/flex) match UTF-8 bytes for 
 CookCC computes the DFA, so this is a CookCC option exported through XTX, not something the tool can
 add on its own. The Java generator would not use it.
 
-### Measure first
+### Decided: match UTF-8 bytes
 
-Before asking CookCC for a UTF-8 byte DFA, repeat the Java benchmark in C++: the same SQL grammar and
-corpora (ASCII, Latin, Cyrillic, Chinese, emoji), UTF-8 bytes against decoding to UTF-16 and to
-UTF-32, with and without reading the token text, on GCC and Clang with `-O2`. The byte tables can be
-built by hand for the benchmark. If bytes win, as expected, the CookCC option goes in an issue there.
+Decided on 2026-12-30, after the Java benchmark was repeated in C++ with prototypes. The lexer
+matches UTF-8 bytes directly in its tables. It does not decode the input.
+
+The times are in ms (less is better) for 32 MB of generated SQL, where the program reads the text of
+every token. The tables are `ecs`, and a name may have any character outside ASCII. "In the loop"
+decodes each character in the scanning loop and looks up its class. The last two decode the input in
+blocks first, and convert the token text back to UTF-8.
+
+| Computer | Input | UTF-8 bytes | In the loop | UTF-16 | UTF-32 |
+|---|---|---|---|---|---|
+| WSL, Clang 22 | ASCII | **59** | 82 | 77 | 83 |
+| | Latin | **80** | 101 | 128 | 139 |
+| | Cyrillic | **67** | 68 | 91 | 96 |
+| | Chinese | **55** | 70 | 66 | 76 |
+| | Emoji | **60** | 79 | 83 | 87 |
+| WSL, GCC 15 | ASCII | **59** | 80 | 76 | 80 |
+| | Latin | **82** | 96 | 134 | 141 |
+| | Cyrillic | 72 | **63** | 100 | 104 |
+| | Chinese | **59** | 64 | 67 | 76 |
+| | Emoji | **62** | 75 | 84 | 84 |
+| Mac (M6), Apple Clang 21 | ASCII | **51** | 63 | 68 | 70 |
+| | Latin | **71** | 79 | 104 | 108 |
+| | Cyrillic | 57 | **56** | 71 | 76 |
+| | Chinese | **53** | 62 | 62 | 67 |
+| | Emoji | **54** | 67 | 73 | 75 |
+
+- Bytes are the fastest except for mostly Cyrillic text, where decoding in the loop is up to 12%
+  faster.
+- When the program reads no token text, UTF-16 comes close to bytes (54 ms against 52 ms for ASCII
+  with Clang on WSL), but is still slower.
+- With `ecs` tables, the program is about as large as with decoding in the loop: 115 KB against
+  103 KB with Clang on WSL.
+- The cost is in exact Unicode classes. When a name may have only Unicode letters and digits, the
+  byte DFA has 1,687 states, and the program is 947 KB against 135 KB with decoding in the loop. It
+  is also up to 16% slower than the byte DFA above with Clang on WSL, but about the same with GCC
+  and on the Mac. `compressed` tables cannot hold that DFA: CookCC reports that it has 32,809
+  entries, and the limit is 32,767. A wide class, such as any character outside ASCII, with the
+  exact check in the action avoids this.
+
+The next step is an issue in CookCC for the option that builds the byte DFA.
 
 ### Byte order mark
 
@@ -588,7 +624,8 @@ the class names it, relative to the grammar file, and the build writes it there.
    token scan.
 4. Keep the `.xcc` written for all spellings identical, so adding a spelling is a front-end change
    only.
-5. Run the UTF-8 benchmark (section 9) before deciding what CookCC must add for Unicode.
+5. For Unicode, match UTF-8 bytes (section 9, decided on 2026-12-30). CookCC must add an option that
+   builds the byte DFA.
 6. Add C++26 annotations once upstream Clang ships P3394 and libclang exposes annotations (decided);
    the "user's compiler dumps the grammar" route is a possible way to get there earlier.
 

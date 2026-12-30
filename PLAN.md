@@ -64,8 +64,11 @@ Decided by the owner, 2026-12-17.
   PR 31, 2026-12-29. One difference: `yyResetBuffer ()` does not move the end of the current token,
   as CookCC's documentation says but its Java template does not do. In a small test with very short
   tokens and almost no work in the actions, the option takes more than half of the speed.
-- Unicode input (D9). How the input is read (UTF-8 bytes or decoded code points) is to be settled
-  first, with the benchmark in `tests/benchmark/` to check what it costs.
+- Unicode input (D9). Decided on 2026-12-30, after a benchmark: the lexer matches UTF-8 bytes in its
+  tables and does not decode the input. [DESIGN.md](DESIGN.md) section 9 has the numbers. It needs a
+  new CookCC option that turns characters, `.`, `[^a]` and classes into byte sequences, so that
+  comes first. Still open: whether lengths and columns count bytes or characters, and what to do
+  with UTF-16 input (questions 9 and 10 there).
 - The end-of-buffer marker (`-eob`), as in CookCC: a `\0` after the last character read, so the
   scanning loop does not test for the end of the buffer. Whether it pays off in C++, and for which
   tables, is measured with the benchmark, together with `long_tokens`.
@@ -191,8 +194,8 @@ Done 2026-12-18:
   `.xcc` line. "(line N)" in CookCC's text (conflicts) becomes the C++ place.
 - Control characters in a pattern (from `"\t"` in an ordinary string) are written as pattern
   escapes, since CookCC refuses a real new line in a character class; offsets are mapped back
-  through them. Characters outside ASCII in a pattern are an error until the UTF-8 question of
-  DESIGN.md section 9 is settled.
+  through them. Characters outside ASCII in a pattern are an error until CookCC can build tables
+  that match UTF-8 bytes (DESIGN.md section 9).
 - CookCC runs as `java -jar` through `/bin/sh`, so this part is POSIX only; Windows comes with M6.
 - The tests that run CookCC need the jar: `-DCOOKCC_JAR=<jar>`, or `COOKCC_JAR` in the environment
   when configuring. Without it they are left out with a warning.
