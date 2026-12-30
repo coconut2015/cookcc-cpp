@@ -27,11 +27,12 @@ import pathlib
 import sys
 from html import escape
 
-# the lexers of the page, and the kinds of table that cookcc-cpp and flex both have
+# the lexers of the page, and the kinds of table that cookcc-cpp and flex both have. flexc++ is left
+# out: it takes so long that the bars of the others would be too short to compare
 SHOWN = ['cookcc-cpp full', 'cookcc-cpp ecs', 'cookcc-cpp compressed',
          'cookcc-cpp full long_tokens', 'cookcc-cpp ecs long_tokens',
          'cookcc-cpp compressed long_tokens', 'flex -Cf', 'flex -CF', 'flex -Cfe', 'flex -Cem',
-         'flex C++ -Cfe', 'flexc++', 'RE/flex', 'RE/flex --fast', 're2c']
+         'flex C++ -Cfe', 'RE/flex', 'RE/flex --fast', 're2c']
 PAIRS = [('cookcc-cpp full', 'flex -Cf'), ('cookcc-cpp ecs', 'flex -Cfe'),
          ('cookcc-cpp compressed', 'flex -Cem')]
 
@@ -46,11 +47,10 @@ def compiler_name (compiler):
                                          ('Microsoft', 'MSVC'), ('', 'gcc')) if word in version)
 
 
-def speed (compiler, lexer, text):
-    """MB/s of the fastest run, in memory if the lexer can read that."""
+def time (compiler, lexer, text):
+    """The ms of the fastest run, for text in memory."""
     times = next (x for x in compiler['lexers'] if x['lexer'] == lexer)['microseconds']
-    runs = times.get ('memory, ' + text) or times['file, ' + text]
-    return compiler['inputs'][text]['bytes'] / min (runs)
+    return min (times['memory, ' + text]) / 1000
 
 
 def text (x, y, words, color=INK, anchor='start', weight='normal'):
@@ -144,10 +144,10 @@ def main ():
               ('return-only', 'Ordinary text, actions that only return a token', plain, 'corpus'),
               ('long', 'Long tokens', distinct, 'long')]
     for name, title, results, label in inputs:
-        order = sorted (shown, key=lambda lexer: -speed (results[0], lexer, label))
-        save (name, title + ': the speed of each lexer in MB/s', [(lexer, '') for lexer in order],
-              [(compiler_name (c) + ', MB/s', [speed (c, lexer, label) for lexer in order])
-               for c in results], lambda v: '%.0f' % v, names=265)
+        order = sorted (shown, key=lambda lexer: time (results[0], lexer, label))
+        save (name, title + ': the time of each lexer in ms', [(lexer, '') for lexer in order],
+              [(compiler_name (c) + ', ms', [time (c, lexer, label) for lexer in order])
+               for c in results], lambda v: '%.1f' % v, names=265)
 
     rows = [('%s / %s' % (a.split ()[1], b.split ()[1]), title.replace (
                  ', actions that only return a token', ', return only'), results, label, a, b)
@@ -155,7 +155,7 @@ def main ():
     save ('flex-gap', 'How much faster or slower cookcc-cpp is than flex with the same kind of table',
           [row[:2] for row in rows],
           [(compiler_name (distinct[n]),
-            [round (100 * (speed (results[n], a, label) / speed (results[n], b, label) - 1))
+            [round (100 * (time (results[n], b, label) / time (results[n], a, label) - 1))
              for _, _, results, label, a, b in rows]) for n in range (len (distinct))],
           lambda v: '%+d%%' % v if v else '0%', diverging=True)
 
