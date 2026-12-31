@@ -18,7 +18,8 @@ namespace calc
     namespace inner
     {
         class [[cookcc::option (lexer_table = full, start = list, line_mode = true, position = true,
-                                parser_table = ecs, warn_backup = true, long_tokens = false)]]
+                                parser_table = ecs, warn_backup = true, long_tokens = false,
+                                utf8 = true)]]
         Types
         {
         public:

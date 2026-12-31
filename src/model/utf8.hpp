@@ -32,31 +32,5 @@ namespace cookcc
      * @return  the number of bytes, or 0 if the bytes there are not a character: cut off, longer
      *          than needed, half of a surrogate pair, or above U+10FFFF.
      */
-    inline std::size_t
-    decodeUtf8 (std::string_view text, std::size_t at, unsigned long& cp)
-    {
-        unsigned char lead = (unsigned char)text[at];
-        if (lead < 0x80)
-        {
-            cp = lead;
-            return 1;
-        }
-        std::size_t length = lead >= 0xf0 ? 4 : lead >= 0xe0 ? 3 : 2;
-        if (lead < 0xc2 || lead > 0xf4 || text.size () - at < length)
-        {
-            return 0;
-        }
-        cp = lead & (0x7fu >> length);
-        for (std::size_t i = 1; i < length; ++i)
-        {
-            unsigned char c = (unsigned char)text[at + i];
-            if ((c & 0xc0) != 0x80)
-            {
-                return 0;
-            }
-            cp = cp << 6 | (c & 0x3fu);
-        }
-        bool tooLong = (length == 3 && cp < 0x800) || (length == 4 && cp < 0x10000);
-        return tooLong || (cp >= 0xd800 && cp <= 0xdfff) || cp > 0x10ffff ? 0 : length;
-    }
+    std::size_t decodeUtf8 (std::string_view text, std::size_t at, unsigned long& cp);
 }

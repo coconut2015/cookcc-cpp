@@ -200,6 +200,22 @@ TEST_CASE ("xtx::read: a document")
     CHECK (p.array ("rules")->values.size () == 2);
 }
 
+TEST_CASE ("xtx::read: utf8 is there only for UTF-8 lexers")
+{
+    const std::string start = "<xtx version=\"1\"><lexer table=\"ecs\" unicode=\"false\" ";
+    const std::string end = "eob=\"false\" backup=\"false\" bol=\"false\" bolstates=\"false\" "
+                            "linemode=\"false\" yywrap=\"false\" position=\"false\"/></xtx>";
+    xtx::Document doc;
+    REQUIRE (xtx::read (start + end, doc) == "");
+    CHECK (!doc.lexer->utf8);
+    REQUIRE (xtx::read (start + "utf8=\"true\" " + end, doc) == "");
+    CHECK (doc.lexer->utf8);
+    REQUIRE (xtx::read (start + "utf8=\"false\" " + end, doc) == "");
+    CHECK (!doc.lexer->utf8);
+    CHECK (xtx::read (start + "utf8=\"yes\" " + end, doc) ==
+           "line 1: <lexer>: attribute utf8 is not true or false: 'yes'");
+}
+
 TEST_CASE ("xtx::read: errors")
 {
     CHECK (xtxError ("", "2") ==
