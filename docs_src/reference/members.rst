@@ -26,7 +26,8 @@ Input
    * - ``setBufferSize (n)``
      - The size of the buffer, 4096 by default. It grows for longer tokens.
    * - ``yyResetBuffer ()``
-     - Drops what was read but not matched yet.
+     - Drops what was read but not matched yet. With ``utf8 = true``, a character that was
+       only read in part stays in the input.
    * - ``reset ()``
      - Starts over. The input stays.
 

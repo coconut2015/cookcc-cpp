@@ -44,6 +44,31 @@ public:
         yyResetBuffer ();
     }
 
+    // what the buffer has of a character stays with the old input, not in front of the new one
+    [[cookcc::lex ("#")]]
+    void replace ()
+    {
+        token ();
+        yyResetBuffer ();
+        setInput (std::string_view ("\xC3\xA9z"), "new");
+    }
+
+    // the new input is there first, so the buffer has nothing of it
+    [[cookcc::lex ("%")]]
+    void replaceFirst ()
+    {
+        token ();
+        setInput (std::string_view ("\xC3\xA9z"), "new");
+        yyResetBuffer ();
+    }
+
+    [[cookcc::lex ("~")]]
+    void startOver ()
+    {
+        token ();
+        reset ();
+    }
+
     [[cookcc::lex (R"(.|\n)")]]
     void other () { token (); }
 
@@ -186,6 +211,43 @@ private:
         check ("dropped bytes", scan ("!\x80\x80x", 3, true), "in 1:1@0-1:2@1\n"
                                                               "in 1:4@3-1:5@4\n"
                                                               "in 1:5@4-1:5@4\n");
+
+        // the buffer ends in the middle of a character, which is one column all the same; the "!" has
+        // one byte of the buffer, and what follows it is dropped
+        for (bool memory : {false, true})
+        {
+            for (std::size_t size : {1, 2, 3, 4, 5, 6})
+            {
+                const std::string what = " with buffer " + std::to_string (size) +
+                                         (memory ? " from memory" : "");
+                const std::string x = "in 1:3@5-1:4@6\nin 1:4@6-1:4@6\n";
+                check ("cut 4 bytes" + what, scan ("!\xF0\x9F\x98\x80x", size, memory),
+                       "in 1:1@0-1:2@1\n" + (size < 5   ? "in 1:2@1-1:3@5\n" + x
+                                             : size < 6 ? x
+                                                        : "in 1:4@6-1:4@6\n"));
+                // the first "!" drops the second one too, since the lexer looks at least one byte
+                // ahead, and all of the character from a buffer of 4 bytes on
+                check ("cut after a dropped byte" + what, scan ("!!\xC3\xA9\n", size, memory),
+                       "in 1:1@0-1:2@1\n" +
+                           std::string (size < 4    ? "in 1:3@2-1:4@4\nin 1:4@4-2:1@5\n"
+                                        : size == 4 ? "in 1:4@4-2:1@5\n"
+                                                    : "") +
+                           "in 2:1@5-2:1@5\n");
+                // the bytes of the old input are gone with it
+                const std::string fresh = "new 1:1@0-1:2@2\nnew 1:2@2-1:3@3\nnew 1:3@3-1:3@3\n";
+                check ("new input" + what, scan ("#\xE4\xB8\xAD", size, memory),
+                       "in 1:1@0-1:2@1\n" + fresh);
+                check ("new input first" + what, scan ("%\xE4\xB8\xAD", size, memory),
+                       "in 1:1@0-1:2@1\n" + fresh);
+                // reset () starts at the character, or after it
+                check ("reset ()" + what, scan ("~\xE4\xB8\xADx", size, memory),
+                       "in 1:1@0-1:2@1\n" +
+                           std::string (size < 4    ? "in 1:1@0-1:2@3\nin 1:2@3-1:3@4\n"
+                                                      "in 1:3@4-1:3@4\n"
+                                        : size == 4 ? "in 1:1@0-1:2@1\nin 1:2@1-1:2@1\n"
+                                                    : "in 1:1@0-1:1@0\n"));
+            }
+        }
 
         // an included input has its own mark; "zb" goes on after it
         checkScan (mark + "a@b", "in 1:1@3-1:2@4\nin 1:2@4-1:3@5\ninner 1:1@3-1:2@5\n"

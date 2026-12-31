@@ -189,32 +189,8 @@ private:
      */
     std::size_t yyCharLength (std::size_t yyPos, std::size_t yyLimit) const
     {
-        const char* const yyChars = m_yyBuffer.data () + yyPos;
-        const unsigned char yyFirst = static_cast<unsigned char> (yyChars[0]);
-        if (yyFirst < 0xC2 || yyFirst > 0xF4)
-        {
-            return 1;
-        }
-        const std::size_t yyBytes = yyFirst < 0xE0 ? 2 : yyFirst < 0xF0 ? 3 : 4;
-        if (yyLimit - yyPos < yyBytes)
-        {
-            return 1;
-        }
-        // the second byte excludes forms that are too long, surrogates, and what is above U+10FFFF
-        const unsigned char yySecond = static_cast<unsigned char> (yyChars[1]);
-        if (yySecond < (yyFirst == 0xE0 ? 0xA0 : yyFirst == 0xF0 ? 0x90 : 0x80) ||
-            yySecond > (yyFirst == 0xED ? 0x9F : yyFirst == 0xF4 ? 0x8F : 0xBF))
-        {
-            return 1;
-        }
-        for (std::size_t yyI = 2; yyI < yyBytes; ++yyI)
-        {
-            if (!yyIsInside (yyChars[yyI]))
-            {
-                return 1;
-            }
-        }
-        return yyBytes;
+        const std::size_t yyCount = yyBytes (m_yyBuffer[yyPos]);
+        return yyCount <= yyLimit - yyPos && yyIsPart (yyPos, yyCount) ? yyCount : 1;
     }
 
 ## endif
