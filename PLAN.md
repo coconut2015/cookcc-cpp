@@ -64,13 +64,15 @@ Decided by the owner, 2026-12-17.
   PR 31, 2026-12-29. In a small test with very short tokens and almost no work in the actions, the
   option takes more than half of the speed.
 - Unicode input (D9). Decided on 2026-12-30, after a benchmark: the lexer matches UTF-8 bytes in its
-  tables and does not decode the input. [DESIGN.md](DESIGN.md) section 9 has the numbers. It needs a
-  new CookCC option that turns characters, `.`, `[^a]` and classes into byte sequences, so that
-  comes first. Still open: whether lengths and columns count bytes or characters, and what to do
-  with UTF-16 input (questions 9 and 10 there).
+  tables and does not decode the input. [DESIGN.md](DESIGN.md) section 9 has the numbers. CookCC
+  builds these tables since its PR 266. The option here is `utf8 = true`, in PR 35. Lengths and
+  offsets count bytes, columns count characters, and UTF-16 input is left to the user (owner,
+  2026-12-30; questions 9 and 10 there). The speed of the final lexers is not measured yet.
 - An unrolled scanning loop in `yyLex ()`, which tests for the end of the buffer once for every 4
   characters. It takes the place of CookCC's end-of-buffer marker (`-eob`), a `\0` after the last
-  character read, which does not pay off in C++ (owner, 2026-12-30). Measured on 2026-12-30 with
+  character read, which does not pay off in C++ (owner, 2026-12-30). Done in PR 34, 2026-12-31. The
+  final version, with `long_tokens` on, on files of 7 to 34 MB: clang 3 to 13% faster, gcc 10% faster
+  to 1% slower, MSVC 8% faster to 1% slower. It was not timed on a Mac. Measured on 2026-12-30 with
   prototypes, for SQL, C, C++, Java and JSON text of 2.4 to 34 MB, all three tables, and
   `long_tokens` on, on WSL (clang, gcc) and a Mac (Apple M6, Apple clang):
   - The marker alone is slower in most cases: from 3% faster to 18% slower on WSL. On the Mac it
