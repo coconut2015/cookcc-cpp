@@ -1,0 +1,19 @@
+{# One char of the DFA lookup in yyLex (). It leaves the loop around it if the token ends. It is not a
+   function, because compilers make slower code for that. #}
+                    {
+                        const char yyCh = yyChars[yyLookahead];
+                        const int yyToState = yyNext (yyState, static_cast<unsigned char> (yyCh));
+                        if (yyToState == 0)
+                        {
+                            break;
+                        }
+                        yyState = yyToState;
+                        ++yyLookahead;
+                        if constexpr (yy_lineMode)
+                        {
+                            if (yyCh == '\n')
+                            {
+                                break;
+                            }
+                        }
+                    }

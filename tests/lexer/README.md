@@ -45,19 +45,24 @@ Their outputs are what the Java tests expect. `bol/readerror` and `bol/wraperror
 `bol/readavail` is not from CookCC: it has stream buffers that throw in other places.
 `yywrap/wrapstate` and `yywrap/wrapstatebol` are CookCC's `LexerWrapStateTest`, `begin ()` in `yyWrap ()`,
 with cases for exceptions that were worked out by hand ([run_wrap.hpp](yywrap/run_wrap.hpp)).
+`yywrap/wrapinside` is not from CookCC: `yyWrap ()` changes the input in the middle of a token. Its output
+was worked out by hand.
 
 `position/` has CookCC's `position` test (`position`, `poslines`, `reset`), and its unit test
 `LexerPositionTest` (`random`, and `randomline` in line mode): random inputs with includes, whose
 positions the test counts itself ([run_position.hpp](position/run_position.hpp)). The cases with
 exceptions and those of `yyResetBuffer ()` with two inputs are not from CookCC. Neither is the end of
-the token after `yyResetBuffer ()`, which moves in CookCC's Java lexers but not here.
+the token after `yyResetBuffer ()`, which moved in CookCC's Java lexers until cookcc 9b12bcd0.
 
 `states/names` is not from CookCC either. Its lexer states are named `state`, `start` and `end`, which
 the generated code must not use for its own variables: `-Wshadow`, and `/W4` of MSVC, warn about that.
 Its output was checked by hand.
 
 `longtokens/` is not from CookCC either. Its grammars have the option `long_tokens`. Their outputs come
-from a separate longest match with Python's regular expressions.
+from a separate longest match with Python's regular expressions. `places`, and `placesline` in line mode,
+have tokens and buffers that end at each place of the scanning loop, and match them with the rules
+themselves ([run_places.hpp](longtokens/run_places.hpp)). They also check that only line mode ends a
+token at a `\n` without asking for more input.
 
 CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with a `main ()` that
 prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,

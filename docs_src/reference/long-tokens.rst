@@ -108,7 +108,7 @@ What it costs
   into words, ``ecs`` was up to 17% slower, ``full`` up to 14%, and ``compressed`` at most
   3%. If all tokens have about 4 characters, ``compressed`` can be up to 14% slower too.
 - **Size.** Hardly any: at most 1 KB more in the program. The tables stay the same, and
-  the header has about 75 lines more.
+  the header has about 65 lines more.
 
 How it works
 ------------

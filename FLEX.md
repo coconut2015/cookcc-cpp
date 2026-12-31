@@ -73,7 +73,7 @@ section 2). So a missing feature lands in one of two places:
 | Variable trailing context | `r/s` where neither part has a fixed length is always split at the end of the longest `r` whose rest matches `s` | Allowed, but flex warns about "dangerous trailing context" (`zx*/xy*`) and can split in the wrong place |
 | Line mode | A `\n` ends the match right away, so the lexer never reads past the current line. For interactive input | `-I` is the closest: it does not read ahead more than it needs |
 | Incomplete-state warning | Warns when a state does not handle every character, without changing the default rule | Only with `-s`, where it warns that the default rule can be matched |
-| End-of-buffer marker | `-eob auto\|on\|off`: a `\0` marker is optional (on for compressed tables by default) | Always uses its own end-of-buffer marker |
+| End-of-buffer marker | `-eob auto\|on\|off`: a `\0` marker is optional (on for compressed tables by default). Not in cookcc-cpp, where it makes the lexer slower | Always uses its own end-of-buffer marker |
 | Lexer and parser together | One generated class holds the lexer and the LALR(1) parser | Needs bison, which is a separate tool and file |
 | Grammar on the code | Patterns and rules can be annotations on the Java methods that act on them | The grammar is a separate `.l` file |
 | AST nodes | Extended grammar operators (`?`, `*`, `+`, groups) give ready-made tree nodes | Not applicable |
