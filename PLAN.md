@@ -61,17 +61,27 @@ Decided by the owner, 2026-12-17.
 1.0 has all of 0.1 and these (owner, 2026-12-20):
 
 - Positions: the `position` option, with line and column of tokens and nodes, as in CookCC. Done in
-  PR 31, 2026-12-29. One difference: `yyResetBuffer ()` does not move the end of the current token,
-  as CookCC's documentation says but its Java template does not do. In a small test with very short
-  tokens and almost no work in the actions, the option takes more than half of the speed.
+  PR 31, 2026-12-29. In a small test with very short tokens and almost no work in the actions, the
+  option takes more than half of the speed.
 - Unicode input (D9). Decided on 2026-12-30, after a benchmark: the lexer matches UTF-8 bytes in its
   tables and does not decode the input. [DESIGN.md](DESIGN.md) section 9 has the numbers. It needs a
   new CookCC option that turns characters, `.`, `[^a]` and classes into byte sequences, so that
   comes first. Still open: whether lengths and columns count bytes or characters, and what to do
   with UTF-16 input (questions 9 and 10 there).
-- The end-of-buffer marker (`-eob`), as in CookCC: a `\0` after the last character read, so the
-  scanning loop does not test for the end of the buffer. Whether it pays off in C++, and for which
-  tables, is measured with the benchmark, together with `long_tokens`.
+- An unrolled scanning loop in `yyLex ()`, which tests for the end of the buffer once for every 4
+  characters. It takes the place of CookCC's end-of-buffer marker (`-eob`), a `\0` after the last
+  character read, which does not pay off in C++ (owner, 2026-12-30). Measured on 2026-12-30 with
+  prototypes, for SQL, C, C++, Java and JSON text of 2.4 to 34 MB, all three tables, and
+  `long_tokens` on, on WSL (clang, gcc) and a Mac (Apple M6, Apple clang):
+  - The marker alone is slower in most cases: from 3% faster to 18% slower on WSL. On the Mac it
+    was slower in 36 of 42 cases, counted with `long_tokens` off too. It also makes the tables a
+    little larger, and a `\0` in the input slower.
+  - The unrolled loop is 2 to 17% faster than the loop before it, and up to 32% faster for JSON. It
+    adds at most 0.5 KB to a program. With `long_tokens` off, a few cases with gcc are up to 5%
+    slower.
+  - Both together are not better than the unrolled loop overall.
+  - Example, mixed text, 34 MB, `ecs` tables, in ms for the loop before it / marker / unrolled:
+    clang 100.2 / 114.6 / 97.0, gcc 100.8 / 105.4 / 96.8, Mac 78.8 / 81.3 / 66.3.
 - Gaps found while building 0.1. Done in PR 22: a `LONG_TOKENS` argument for `cookcc_generate`; a
   clear error when a grammar includes its own output but has no `base`; local names in the generated
   code that can hide a lexer state; Doxygen comments on the `__COOKCC__` placeholder. Left: the
@@ -256,7 +266,7 @@ Done 2026-12-18; the pre-multiplied table layout came on 2026-12-19:
   (`src/codegen/templates/lexer_runtime.inja`) follow CookCC's Java template and use
   `if constexpr` on the lexer's features. The tool emits the tables, with each element type picked
   from the array's `max`, plus `yyNext ()` for the table format and a switch in `yyLex ()` that calls the actions.
-- CookCC runs with `-eob off`: the end-of-buffer marker comes in 1.0 (section 3).
+- CookCC runs with `-eob off`: the end-of-buffer marker does not pay off in C++ (section 3).
 - An action that returns the token enum is turned into CookCC's number by the generated
   `yyTokenValue ()`. `yyLex ()` returns CookCC's numbers, as the Java lexer does. The value of a
   token is a `std::variant` named through `decltype` on the actions, in a struct that is defined
