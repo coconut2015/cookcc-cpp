@@ -1,0 +1,20 @@
+push 0: bcdefghijk !
+push 1: bcdefghijk ! a
+push 2: bcdefghijk ! aa
+push 3: bcdefghijk ! aaa
+push 4: bcdefghijk ! aaaa
+push 5: bcdefghijk ! aaaaa
+push 6: bcdefghijk ! aaaaaa
+push 7: bcdefghijk ! aaaaaaa
+push 8: bcdefghijk ! aaaaaaaa
+push 9: bcdefghijk ! aaaaaaaaa
+reset 0: bcdefghijk !
+reset 1: bcdefghijk !
+reset 2: bcdefghijk !
+reset 3: bcdefghijk !
+reset 4: bcdefghijk !
+reset 5: bcdefghijk !
+reset 6: bcdefghijk !
+reset 7: bcdefghijk !
+reset 8: bcdefghijk !
+reset 9: bcdefghijk !

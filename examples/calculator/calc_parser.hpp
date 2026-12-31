@@ -570,52 +570,131 @@ public:
             const int yyStart = yyState;
             std::size_t yyBufferEnd = m_yyBufferEnd;
             std::size_t yyLookahead = m_yyMatchStart;
-            // where to look whether the token is a long one, for yySkipSame ()
-            std::size_t yyLimit = std::min<std::size_t> (yyBufferEnd, yyLookahead + yy_shortToken);
 
             // the DFA lookup
             for (;;)
             {
-                if (yyLookahead < yyLimit)
+                const char* const yyChars = m_yyBuffer.data ();
+                bool yyDone = false;
+                // Checking for the end of the buffer once for every 4 chars is faster. yyLookahead
+                // can be after the end, if yyWrap () changed the input in the middle of a token.
+                while (yyLookahead + 4 <= yyBufferEnd)
                 {
-                    unsigned char yyCh = static_cast<unsigned char> (m_yyBuffer[yyLookahead]);
-                    int yyToState = yyNext (yyState, yyCh);
-                    if (yyToState == 0)
+                    // stays true if one of the 4 chars leaves the loop
+                    yyDone = true;
                     {
-                        break;
-                    }
-                    yyState = yyToState;
-                    ++yyLookahead;
-                    if constexpr (yy_lineMode)
-                    {
-                        if (yyCh == '\n')
+                        const char yyCh = yyChars[yyLookahead];
+                        const int yyToState = yyNext (yyState, static_cast<unsigned char> (yyCh));
+                        if (yyToState == 0)
                         {
                             break;
                         }
-                    }
-                }
-                else if (yyLookahead < yyBufferEnd)
-                {
-                    yyLookahead = yySkipSame (yyState, yyLookahead, yyBufferEnd);
-                    yyLimit = std::min<std::size_t> (yyBufferEnd, yyLookahead + yy_shortToken);
-                }
-                else
-                {
-                    std::size_t yyLookPos = yyLookahead - m_yyMatchStart;
-                    bool yyRefresh = yyRefreshBuffer ();
-                    yyBufferEnd = m_yyBufferEnd;
-                    yyLookahead = m_yyMatchStart + yyLookPos;
-                    yyLimit = std::min<std::size_t> (yyBufferEnd, yyLookahead + yy_shortToken);
-                    if (!yyRefresh)
-                    {
-                        // <<EOF>>
-                        int yyToState = yyNext (yyState, yy_eof);
-                        if (yyToState != 0)
+                        yyState = yyToState;
+                        ++yyLookahead;
+                        if constexpr (yy_lineMode)
                         {
-                            yyState = yyToState;
+                            if (yyCh == '\n')
+                            {
+                                break;
+                            }
                         }
-                        break;
                     }
+                    {
+                        const char yyCh = yyChars[yyLookahead];
+                        const int yyToState = yyNext (yyState, static_cast<unsigned char> (yyCh));
+                        if (yyToState == 0)
+                        {
+                            break;
+                        }
+                        yyState = yyToState;
+                        ++yyLookahead;
+                        if constexpr (yy_lineMode)
+                        {
+                            if (yyCh == '\n')
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    {
+                        const char yyCh = yyChars[yyLookahead];
+                        const int yyToState = yyNext (yyState, static_cast<unsigned char> (yyCh));
+                        if (yyToState == 0)
+                        {
+                            break;
+                        }
+                        yyState = yyToState;
+                        ++yyLookahead;
+                        if constexpr (yy_lineMode)
+                        {
+                            if (yyCh == '\n')
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    {
+                        const char yyCh = yyChars[yyLookahead];
+                        const int yyToState = yyNext (yyState, static_cast<unsigned char> (yyCh));
+                        if (yyToState == 0)
+                        {
+                            break;
+                        }
+                        yyState = yyToState;
+                        ++yyLookahead;
+                        if constexpr (yy_lineMode)
+                        {
+                            if (yyCh == '\n')
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    yyDone = false;
+                    // the token may be a long one
+                    yyLookahead = yySkipSame (yyState, yyLookahead, yyBufferEnd);
+                }
+                if (yyDone)
+                {
+                    break;
+                }
+                if (yyLookahead < yyBufferEnd)
+                {
+                    // one of the last chars in the buffer
+                    {
+                        const char yyCh = yyChars[yyLookahead];
+                        const int yyToState = yyNext (yyState, static_cast<unsigned char> (yyCh));
+                        if (yyToState == 0)
+                        {
+                            break;
+                        }
+                        yyState = yyToState;
+                        ++yyLookahead;
+                        if constexpr (yy_lineMode)
+                        {
+                            if (yyCh == '\n')
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    continue;
+                }
+
+                // the token may go on after the chars in the buffer
+                std::size_t yyLookPos = yyLookahead - m_yyMatchStart;
+                bool yyRefresh = yyRefreshBuffer ();
+                yyBufferEnd = m_yyBufferEnd;
+                yyLookahead = m_yyMatchStart + yyLookPos;
+                if (!yyRefresh)
+                {
+                    // <<EOF>>
+                    int yyToState = yyNext (yyState, yy_eof);
+                    if (yyToState != 0)
+                    {
+                        yyState = yyToState;
+                    }
+                    break;
                 }
             }
 
@@ -799,9 +878,6 @@ private:
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
     }
-
-    /** After how many chars yyLex () calls yySkipSame (), each time. */
-    static constexpr std::size_t yy_shortToken = 4;
 
     /**
      * Whether a char leads from a state back to the same one.
