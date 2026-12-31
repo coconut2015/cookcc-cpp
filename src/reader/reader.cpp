@@ -1068,6 +1068,10 @@ namespace cookcc::reader
                 {
                     m_values.boolean (v, name, g.options.position);
                 }
+                else if (name == "utf8")
+                {
+                    m_values.boolean (v, name, g.options.utf8);
+                }
                 else if (name == "recovery")
                 {
                     m_values.boolean (v, name, g.options.recovery);
@@ -1084,7 +1088,12 @@ namespace cookcc::reader
                 {
                     m_values.string (v, name, g.options.output);
                 }
-                else if (name == "unicode" || name == "token_class" || name == "rt")
+                else if (name == "unicode")
+                {
+                    m_diags.error (arg.namePos, "option 'unicode' is for UTF-16 text in Java; for "
+                                                "UTF-8 text, use utf8 = true");
+                }
+                else if (name == "token_class" || name == "rt")
                 {
                     m_diags.error (arg.namePos,
                                    "option '" + name + "' is not supported yet in cookcc-cpp");
@@ -1095,7 +1104,7 @@ namespace cookcc::reader
                                    "unknown option '" + name +
                                        "'; the options are base, bol, lexer_table, line_mode, "
                                        "long_tokens, output, parser_table, position, recovery, "
-                                       "start, warn_backup and yywrap");
+                                       "start, utf8, warn_backup and yywrap");
                 }
             }
         }

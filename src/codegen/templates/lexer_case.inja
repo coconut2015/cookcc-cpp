@@ -21,7 +21,14 @@
 {{ c.tokens }}
                     };
 ##   endif
-##   if c.trail == "end"
+##   if (c.trail == "end" or c.trail == "start") and c.trailWholeChars
+##     if c.trail == "end"
+                    m_yyLength = yyPrevChars (m_yyLength, {{ c.trailLength }});
+##     else
+                    m_yyLength = yyNextChars (0, {{ c.trailLength }}, m_yyLength);
+##     endif
+                    m_yyMatchStart = m_yyTextStart + m_yyLength;
+##   else if c.trail == "end"
                     m_yyLength -= {{ c.trailLength }};
                     m_yyMatchStart -= {{ c.trailLength }};
 ##   else if c.trail == "start"

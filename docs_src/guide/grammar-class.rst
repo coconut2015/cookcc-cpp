@@ -72,8 +72,8 @@ A raw string avoids doubling them. These two are the same pattern:
 If the pattern contains ``)"``, give the raw string a delimiter, as in
 ``R"p("("[0-9]+")")p"``.
 
-Characters outside ASCII cannot be used in a pattern. Match their UTF-8 bytes
-instead, as in ``R"(\xC3\xA9)"`` for ``é``.
+Characters outside ASCII in a pattern need the option ``utf8 = true``; see
+:ref:`lexer-utf8`. Without it, match their UTF-8 bytes, as in ``R"(\xC3\xA9)"`` for ``é``.
 
 .. _compiler-warnings:
 

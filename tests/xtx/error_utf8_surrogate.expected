@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_utf8_surrogate.hpp:7:23: error: pattern: \ud800, \ud800 is half of a surrogate pair, which is not a character in UTF-8.
+1 error.

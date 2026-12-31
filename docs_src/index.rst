@@ -42,8 +42,7 @@ Status
 ------
 
 The documentation is for version |version|, which is in development. There is
-no release yet. These CookCC features are not available in C++ so far: Unicode
-lexers and debug output.
+no release yet. Debug output, a CookCC feature, is not available in C++ so far.
 
 cookcc-cpp is licensed under the `Apache License 2.0
 <https://www.apache.org/licenses/LICENSE-2.0>`__.

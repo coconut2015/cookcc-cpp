@@ -15,6 +15,7 @@
  */
 #include "cookcc/mapping.hpp"
 
+#include "model/utf8.hpp"
 #include "tags/tag.hpp"
 
 #include <algorithm>
@@ -49,13 +50,24 @@ namespace cookcc::mapping
             return nullptr;
         }
 
-        /** an offset in the pattern as written to the .xcc, as an offset in its text */
+        /**
+         * An offset in the pattern as written to the .xcc, as an offset in its text. CookCC is a
+         * Java program, so it counts UTF-16 code units: two for a character above U+FFFF.
+         */
         std::size_t
         textOffset (const model::StringValue& pattern, long offset)
         {
             std::vector<std::size_t> toText;
-            xcc::patternForXcc (pattern.text, &toText);
-            return toText[std::min ((std::size_t)offset, toText.size () - 1)];
+            std::string written = xcc::patternForXcc (pattern.text, &toText);
+            std::size_t at = 0;
+            while (offset > 0 && at < written.size ())
+            {
+                unsigned long cp = 0;
+                std::size_t length = decodeUtf8 (written, at, cp);
+                at += std::max<std::size_t> (length, 1);
+                offset -= length == 4 ? 2 : 1;
+            }
+            return toText[at];
         }
 
         SourcePos
@@ -316,7 +328,8 @@ namespace cookcc::mapping
         {
             const xtx::Lexer& l = *doc.lexer;
             out += "lexer table=" + l.table + " unicode=" + yes (l.unicode) +
-                   " eob=" + yes (l.eob) + " backup=" + yes (l.backup) + " bol=" + yes (l.bol) +
+                   (l.utf8 ? " utf8=true" : "") + " eob=" + yes (l.eob) +
+                   " backup=" + yes (l.backup) + " bol=" + yes (l.bol) +
                    " bolstates=" + yes (l.bolStates) + " linemode=" + yes (l.lineMode) +
                    " yywrap=" + yes (l.yywrap) + " position=" + yes (l.position) + "\n";
             out += "  stats" + stats (l.stats) + "\n";

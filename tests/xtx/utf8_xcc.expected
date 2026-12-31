@@ -1,0 +1,23 @@
+exit 0
+--- stdout
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- written by cookcc-cpp from utf8_xcc.hpp, class Utf8Xcc -->
+<cookcc utf8="true">
+	<lexer table="ecs" linemode="false" bol="false" warnbackup="false" yywrap="false">
+		<!-- utf8_xcc.hpp:8:15 shortcut accent -->
+		<shortcut name="accent" id="s0">[à-ÿ]</shortcut>
+		<!-- utf8_xcc.hpp:9:15 word -->
+		<rule id="l0">
+			<pattern>café|naïve</pattern>
+		</rule>
+		<!-- utf8_xcc.hpp:12:15 face -->
+		<rule id="l1">
+			<pattern>😀/{accent}</pattern>
+		</rule>
+		<!-- utf8_xcc.hpp:15:15 eof -->
+		<rule id="l2">
+			<pattern>&lt;&lt;EOF&gt;&gt;</pattern>
+		</rule>
+	</lexer>
+</cookcc>
+--- stderr

@@ -46,9 +46,9 @@ Lexer
    * - ``yyText ("name")``
      - The text of a named group. Exists when a pattern has one.
    * - ``yyLength ()``
-     - The length of the token. After ``yyLess (n)``, it is ``n``.
+     - The length of the token, in bytes. After ``yyLess (n)``, it is ``n``.
    * - ``yyLess (n)``
-     - Keeps ``n`` characters of the token, and puts the rest back.
+     - Keeps ``n`` bytes of the token, and puts the rest back.
    * - ``yyValue ()``
      - The value of the last token, a ``std::variant``. Exists when a token has a
        value and the class has no parser.

@@ -358,6 +358,15 @@ TEST_CASE ("patternForXcc")
     CHECK (xcc::patternForXcc ("[^\\\n]", nullptr) == "[^\\n]");
     CHECK (xcc::patternForXcc ("\\\x01", &toText) == "\\x01");
     CHECK (toText == std::vector<std::size_t>{0, 1, 1, 1, 2});
+    // XML cannot have U+FFFE and U+FFFF, but it can have the characters around them
+    CHECK (xcc::patternForXcc ("a\xEF\xBF\xBF"
+                               "b",
+                               &toText) == "a\\uffffb");
+    CHECK (toText == std::vector<std::size_t>{0, 1, 1, 1, 1, 1, 1, 4, 5});
+    CHECK (xcc::patternForXcc ("\\\xEF\xBF\xBE", &toText) == "\\ufffe");
+    CHECK (toText == std::vector<std::size_t>{0, 1, 1, 1, 1, 1, 4});
+    CHECK (xcc::patternForXcc ("\xEF\xBF\xBD\xF0\x90\x80\x80", nullptr) ==
+           "\xEF\xBF\xBD\xF0\x90\x80\x80");
     // after an even number of backslashes it is not escaped: the backslashes stay
     CHECK (xcc::patternForXcc ("a\\\\\tb", nullptr) == "a\\\\\\tb");
     CHECK (xcc::patternForXcc ("\\\\\\\t", nullptr) == "\\\\\\t");

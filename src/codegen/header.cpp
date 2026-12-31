@@ -17,9 +17,11 @@
 
 #include "codegen/templates.hpp"
 #include "codegen/value_types.hpp"
+#include "model/utf8.hpp"
 #include "version.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <map>
 #include <set>
 #include <string_view>
@@ -138,6 +140,40 @@ namespace cookcc::codegen
                 r += " ";
             }
             return r;
+        }
+
+        /**
+         * A pattern for a comment. Compilers do not all read a header as UTF-8, so characters
+         * outside ASCII are written as escapes.
+         */
+        std::string
+        patternComment (const std::string& pattern)
+        {
+            std::string r;
+            for (std::size_t i = 0; i < pattern.size ();)
+            {
+                unsigned long cp = 0;
+                std::size_t length = decodeUtf8 (pattern, i, cp);
+                if (length > 1)
+                {
+                    char buf[16];
+                    std::snprintf (buf, sizeof (buf), "\\u{%lx}", cp);
+                    r += buf;
+                    i += length;
+                }
+                else
+                {
+                    r += pattern[i++];
+                }
+            }
+            return commentText (r);
+        }
+
+        /** The code for a place in a token, some whole characters after another one. */
+        std::string
+        nextChars (const std::string& from, long count)
+        {
+            return "yyNextChars (" + from + ", " + std::to_string (count) + ", m_yyGroupLength)";
         }
 
         std::string
@@ -456,6 +492,7 @@ namespace cookcc::codegen
             data["yywrap"] = lexer.yywrap;
             data["wrapBOL"] = lexer.bol && lexer.yywrap;
             data["position"] = lexer.position;
+            data["utf8"] = lexer.utf8;
             data["longTokens"] = m_g.options.longTokens;
             data["hasGroups"] = groups;
             data["trailSplits"] = trailSplits;
@@ -656,7 +693,7 @@ namespace cookcc::codegen
             return {{"value", c.value},
                     {"text", m_g.methods[lex.method].name + ", line " +
                                  std::to_string (shownLine (lex.pos)) + ": " +
-                                 commentText (lex.pattern.text)}};
+                                 patternComment (lex.pattern.text)}};
         }
 
         json
@@ -689,13 +726,8 @@ namespace cookcc::codegen
             data["trail"] = "";
             if (c.trail)
             {
-                if (c.trail->wholeChars)
-                {
-                    m_diags.error (lex->pos,
-                                   "trailing context in whole characters needs a "
-                                   "Unicode lexer, which cookcc-cpp does not generate yet");
-                }
                 data["trail"] = c.trail->fromEnd ? "end" : "start";
+                data["trailWholeChars"] = c.trail->wholeChars;
                 data["trailLength"] = c.trail->length;
             }
             else if (c.trailSplit)
@@ -912,27 +944,27 @@ namespace cookcc::codegen
         std::string
         HeaderWriter::position (const xtx::Position& p)
         {
-            if (p.wholeChars)
-            {
-                m_diags.error (m_g.pos, "a named group in whole characters needs a Unicode lexer, "
-                                        "which cookcc-cpp does not generate yet");
-            }
             std::string expr = p.fromEnd ? "m_yyGroupLength - " + std::to_string (p.offset)
                                          : "std::size_t (" + std::to_string (p.offset) + ")";
+            if (p.wholeChars)
+            {
+                expr = p.fromEnd
+                           ? "yyPrevChars (m_yyGroupLength, " + std::to_string (p.offset) + ")"
+                           : nextChars ("0", p.offset);
+            }
             for (const xtx::Scan& s : p.scans)
             {
-                if (s.wholeChars)
-                {
-                    m_diags.error (m_g.pos, "a named group in whole characters needs a Unicode "
-                                            "lexer, which cookcc-cpp does not generate yet");
-                }
                 std::string name = "yy_scan" + std::to_string (m_scans++);
                 m_data.push_back (
                     array (name, "unsigned char", s.chars,
                            "Ranges of chars that end a part of a token, for yyGroupScan ()."));
                 expr = "yyGroupScan (" + expr + ", " + name + ", " +
                        std::to_string (s.chars.size ()) + ")";
-                if (s.skip != 0)
+                if (s.skip != 0 && s.wholeChars)
+                {
+                    expr = nextChars (expr, s.skip);
+                }
+                else if (s.skip != 0)
                 {
                     expr += " + " + std::to_string (s.skip);
                 }

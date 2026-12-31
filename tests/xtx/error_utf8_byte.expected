@@ -1,0 +1,6 @@
+exit 1
+--- stdout
+--- stderr
+error_utf8_byte.hpp:7:24: error: the pattern has a byte that is not part of a UTF-8 character; write the character itself or its code point, such as \u00e9
+error_utf8_byte.hpp:10:23: error: the pattern has a byte that is not part of a UTF-8 character; write the character itself or its code point, such as \u00e9
+2 errors.

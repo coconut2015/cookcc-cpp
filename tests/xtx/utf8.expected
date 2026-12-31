@@ -1,0 +1,18 @@
+exit 0
+--- stdout
+xtx version=1
+lexer table=ecs unicode=false utf8=true eob=false backup=true bol=false bolstates=false linemode=false yywrap=false position=false
+  stats cases=6 classes=25 eof=256 maxsymbol=256 states=28
+  state INITIAL begin=0
+  case 1 l0 utf8.hpp:8:15 word newline=false
+  case 2 l1 utf8.hpp:11:15 face newline=false trail=start,4
+  case 3 l2 utf8.hpp:14:15 eof newline=false
+  case 4 internal=default newline=true
+  case 5 internal=malformed newline=false
+  case 6 internal=eof newline=false
+  array accept size=28 min=0 max=5
+  array ecs size=257 min=0 max=24
+  array next size=700 min=0 max=27 rows=28 columns=25
+--- stderr
+utf8.hpp:4:1: warning: The following states do not have patterns that cover all character sets:
+	[INITIAL]

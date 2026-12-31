@@ -12,11 +12,11 @@ and each table format (`full`, `ecs`, `compressed`), [run_lexer.cmake](run_lexer
 `driver.cpp` calls `yyLex ()` once, as the `main ()` of a generated Java lexer does. A grammar
 that defines `GRAMMAR_HAS_MAIN` runs its own `testMain ()` instead. After the input, the driver
 takes a buffer size for `setBufferSize ()`, and `mem` to read the input through
-`setInput (std::string_view)` ([driver_input.hpp](driver_input.hpp)). Ten grammars also run with
+`setInput (std::string_view)` ([driver_input.hpp](driver_input.hpp)). Eleven grammars also run with
 buffers of 1, 3 and 7 chars and from memory (`lexer.<name>.buf1`, `.buf3`, `.buf7`, `.mem`).
 
 The option `long_tokens` is on by default, so all these tests use it. All grammars also run with
-`--no-long-tokens` (`lexer.<name>.plain`), and those ten with a buffer of 7 chars too
+`--no-long-tokens` (`lexer.<name>.plain`), and those eleven with a buffer of 7 chars too
 (`lexer.<name>.plain7`). It must not change the output.
 
 `api/` is not from CookCC. It covers the errors of `yyLess ()`, `yyPopInput ()`,
@@ -63,6 +63,11 @@ from a separate longest match with Python's regular expressions. `places`, and `
 have tokens and buffers that end at each place of the scanning loop, and match them with the rules
 themselves ([run_places.hpp](longtokens/run_places.hpp)). They also check that only line mode ends a
 token at a `\n` without asking for more input.
+
+`utf8/` is not from CookCC either. The outputs of `utf8` and `utf8case` were worked out by hand.
+`utf8case` has what `nocase` matches and what it does not, such as `ß` and `ss`. `utf8pos` compares the
+positions of tokens in random text, with bytes that are not part of a character, with what the test
+decodes itself from the table of UTF-8 byte sequences in the Unicode standard.
 
 CookCC's `c` test has a grammar but no input. `c/c_java.xcc` is its lexer, with a `main ()` that
 prints each token's number. `c/c.output` is what CookCC's Java output printed for `c/test.input`,
