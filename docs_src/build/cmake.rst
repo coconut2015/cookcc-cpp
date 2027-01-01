@@ -77,7 +77,8 @@ You can commit it, or add it to ``.gitignore``. Like other generated files, it i
 deleted by the ``clean`` target and written again by the next build.
 
 CMake looks for the option in the text of the file, so write it there as it is, not with
-a macro.
+a macro. It takes the first one, even one that ``#if 0`` leaves out, so remove old grammar
+classes instead of leaving them out that way.
 
 Using one grammar in several targets
 ------------------------------------

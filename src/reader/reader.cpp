@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <set>
 #include <utility>
@@ -33,7 +34,8 @@
 // the file once and, for each declaration, parses the [[...]] groups where C++ puts the
 // attributes of that declaration. Clang still warns once for each cookcc:: attribute it parsed;
 // a warning that no tag found by the scan accounts for is a tag the scan cannot see, such as one
-// written by a macro.
+// written by a macro. When a #pragma or -w turns these warnings off, the file is parsed once more
+// without it.
 namespace cookcc::reader
 {
     namespace
@@ -177,6 +179,9 @@ namespace cookcc::reader
             void visitScope (CXCursor scope);
             void visitClass (CXCursor c);
             void visitOutside (CXCursor c);
+            void collectWarnings (CXTranslationUnit tu);
+            void collectHiddenWarnings (const std::string& file, std::vector<const char*> argv,
+                                        std::vector<CXUnsavedFile> files);
             void checkUnreadTags ();
 
             // --- the model
@@ -581,6 +586,110 @@ namespace cookcc::reader
         }
 
         void
+        Reader::collectWarnings (CXTranslationUnit tu)
+        {
+            for (unsigned i = 0, n = clang_getNumDiagnostics (tu); i < n; ++i)
+            {
+                CXDiagnostic d = clang_getDiagnostic (tu, i);
+                SourcePos pos = posOf (clang_getDiagnosticLocation (d));
+                if (toString (clang_getDiagnosticOption (d, nullptr)) == "-Wunknown-attributes" &&
+                    toString (clang_getDiagnosticSpelling (d)).find ("'cookcc::") !=
+                        std::string::npos &&
+                    pos.file == m_fileName)
+                {
+                    m_tagWarnings.push_back (pos);
+                }
+                clang_disposeDiagnostic (d);
+            }
+        }
+
+        // A #pragma or _Pragma in the file, or in one that it includes, can turn the warnings off,
+        // and so can -w. No flag of Clang is stronger, so this parses the file again without -w,
+        // and with another name in place of the flag in the #pragma. Only the warnings of that
+        // parse are used: without -w, it can have errors that the user does not want to see.
+        void
+        Reader::collectHiddenWarnings (const std::string& file, std::vector<const char*> argv,
+                                       std::vector<CXUnsavedFile> files)
+        {
+            struct Changed
+            {
+                CXTranslationUnit tu;
+                /** the files that name one of the flags, and their new text */
+                std::vector<std::pair<std::string, std::string>> files;
+            };
+            Changed changed{m_tu, {}};
+            clang_getInclusions (
+                m_tu,
+                [] (CXFile f, CXSourceLocation*, unsigned, CXClientData data)
+                {
+                    Changed& c = *(Changed*)data;
+                    std::size_t size = 0;
+                    const char* contents = clang_getFileContents (c.tu, f, &size);
+                    std::string text (contents ? contents : "", contents ? size : 0);
+                    bool found = false;
+                    for (std::string flag :
+                         {"\"-Wunknown-attributes", "\"-Wattributes", "\"-Weverything"})
+                    {
+                        std::size_t at = 0;
+                        while ((at = text.find (flag, at)) != std::string::npos)
+                        {
+                            // __has_warning ("-W...") must have the same answer
+                            static const std::string ASK = "__has_warning";
+                            std::size_t before = at;
+                            while (before > 0 && std::strchr (" \t\r\n\\(", text[before - 1]))
+                            {
+                                --before;
+                            }
+                            const bool asked =
+                                before >= ASK.size () &&
+                                text.compare (before - ASK.size (), ASK.size (), ASK) == 0;
+                            at += flag.size ();
+                            // the end of the string, or \" in _Pragma ("...")
+                            const char next = text.c_str ()[at];
+                            if (!asked && (next == '"' || next == '\\'))
+                            {
+                                // of the same length, so that the positions stay
+                                text[at - 1] = '-';
+                                found = true;
+                            }
+                        }
+                    }
+                    if (found)
+                    {
+                        c.files.push_back ({toString (clang_getFileName (f)), std::move (text)});
+                    }
+                },
+                &changed);
+            auto isNoWarnings = [] (const char* arg)
+            {
+                return std::strcmp (arg, "-w") == 0;
+            };
+            auto kept = std::remove_if (argv.begin (), argv.end (), isNoWarnings);
+            const bool noWarnings = kept != argv.end ();
+            argv.erase (kept, argv.end ());
+            if (changed.files.empty () && !noWarnings)
+            {
+                return;
+            }
+            for (const auto& [path, text] : changed.files)
+            {
+                files.push_back ({path.c_str (), text.c_str (), (unsigned long)text.size ()});
+            }
+            argv.push_back ("-Wno-unknown-warning-option");
+            // Clang gives no more warnings after too many errors
+            argv.push_back ("-ferror-limit=0");
+            CXTranslationUnit tu = nullptr;
+            clang_parseTranslationUnit2 (m_index, file.c_str (), argv.data (), (int)argv.size (),
+                                         files.data (), (unsigned)files.size (),
+                                         CXTranslationUnit_SkipFunctionBodies, &tu);
+            if (tu)
+            {
+                collectWarnings (tu);
+                clang_disposeTranslationUnit (tu);
+            }
+        }
+
+        void
         Reader::checkUnreadTags ()
         {
             std::set<std::pair<unsigned, unsigned>> reported;
@@ -651,12 +760,6 @@ namespace cookcc::reader
                 {
                     m_diags.error (pos, message);
                 }
-                else if (toString (clang_getDiagnosticOption (d, nullptr)) ==
-                             "-Wunknown-attributes" &&
-                         message.find ("'cookcc::") != std::string::npos && pos.file == m_fileName)
-                {
-                    m_tagWarnings.push_back (pos);
-                }
                 clang_disposeDiagnostic (d);
             }
             if (m_diags.hasErrors ())
@@ -667,6 +770,8 @@ namespace cookcc::reader
             tokenize ();
             collectExpansions ();
             visitScope (clang_getTranslationUnitCursor (m_tu));
+            collectWarnings (m_tu);
+            collectHiddenWarnings (file, argv, files);
             checkUnreadTags ();
 
             if (m_classes.empty ())
@@ -1555,7 +1660,9 @@ namespace cookcc::reader
         // not resolve yet
         clang_parseTranslationUnit2 (
             index, file.c_str (), argv.data (), (int)argv.size (), nullptr, 0,
-            CXTranslationUnit_SingleFileParse | CXTranslationUnit_SkipFunctionBodies, &tu);
+            CXTranslationUnit_SingleFileParse | CXTranslationUnit_SkipFunctionBodies |
+                CXTranslationUnit_DetailedPreprocessingRecord,
+            &tu);
         EarlyOptions options;
         CXFile f = tu ? clang_getFile (tu, file.c_str ()) : nullptr;
         if (f)
@@ -1568,10 +1675,33 @@ namespace cookcc::reader
             CXToken* toks = nullptr;
             unsigned n = 0;
             clang_tokenize (tu, range, &toks, &n);
+            // what #if leaves out; for a macro that an #include may define, nothing is left out
+            std::vector<std::pair<unsigned, unsigned>> skipped;
+            auto offsetOf = [] (CXSourceLocation loc)
+            {
+                unsigned offset = 0;
+                clang_getExpansionLocation (loc, nullptr, nullptr, nullptr, &offset);
+                return offset;
+            };
+            if (CXSourceRangeList* ranges = clang_getSkippedRanges (tu, f))
+            {
+                for (unsigned i = 0; i < ranges->count; ++i)
+                {
+                    skipped.push_back ({offsetOf (clang_getRangeStart (ranges->ranges[i])),
+                                        offsetOf (clang_getRangeEnd (ranges->ranges[i]))});
+                }
+                clang_disposeSourceRangeList (ranges);
+            }
             std::vector<std::string> t;
             t.reserve (n);
             for (unsigned i = 0; i < n; ++i)
             {
+                const unsigned offset = offsetOf (clang_getTokenLocation (tu, toks[i]));
+                if (std::any_of (skipped.begin (), skipped.end (), [offset] (const auto& r)
+                                 { return r.first <= offset && offset < r.second; }))
+                {
+                    continue;
+                }
                 t.push_back (toString (clang_getTokenSpelling (tu, toks[i])));
             }
             clang_disposeTokens (tu, toks, n);

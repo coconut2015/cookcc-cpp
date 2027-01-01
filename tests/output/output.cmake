@@ -21,7 +21,7 @@
 # CASE is the name of a <case>.hpp with a <case>.expected (the file after the #include is added),
 # or one of: other_path, relative_dir, unreachable, keep_grammar, other_class, moved, not_ours,
 # old_header, dash_o, read_only, no_base, no_base_include, no_base_derived, no_base_old,
-# no_base_no_include, parse_error.
+# no_base_no_include, parse_error, left_out, other_option.
 
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
@@ -250,6 +250,39 @@ elseif (CASE STREQUAL "parse_error")
     run (calc.hpp 1 "calc.hpp:11:[0-9]+: error: unknown type name 'Unknown'")
     if (output MATCHES "note: this includes the output")
         message (FATAL_ERROR "a note about the output:\n${output}")
+    endif ()
+
+elseif (CASE STREQUAL "left_out")
+    # an old class in #if 0 does not name the output
+    file (READ "${dir}/after_include.expected" text)
+    string (REPLACE "calc_lexer.h" "old.h" old "${text}")
+    file (WRITE "${WORK}/calc.hpp" "#if 0\n${old}#endif\n${text}")
+    run (calc.hpp 0 "")
+    if (NOT EXISTS "${header}" OR EXISTS "${WORK}/old.h")
+        message (FATAL_ERROR "not written to calc_lexer.h alone")
+    endif ()
+
+elseif (CASE STREQUAL "other_option")
+    # a macro from another file leaves the old class out, so the tool finds its output first
+    file (READ "${dir}/after_include.expected" text)
+    string (REPLACE "calc_lexer.h" "old.h" old "${text}")
+    file (WRITE "${WORK}/config.h" "#define USE_OLD 0\n")
+    # another name of the same file is no conflict
+    string (REPLACE "calc_lexer.h" "./calc_lexer.h" same "${text}")
+    file (WRITE "${WORK}/calc.hpp"
+          "#include \"config.h\"\n#if USE_OLD\n${same}#endif\n${text}")
+    run (calc.hpp 0 "")
+    file (WRITE "${WORK}/calc.hpp"
+          "#include \"config.h\"\n#if USE_OLD\n${old}#endif\n${text}")
+    # -o says which one it is
+    run (calc.hpp 0 "" -o calc_lexer.h)
+    run (calc.hpp 1 "error: the output of the grammar class is 'calc_lexer.h', but 'old.h' was found first in the file; write it as one string, remove any other \\[\\[cookcc::option\\]\\], or name the output with -o")
+    if (EXISTS "${WORK}/old.h")
+        message (FATAL_ERROR "old.h was written")
+    endif ()
+    file (READ "${header}" text)
+    if (NOT text MATCHES "yyLex" OR EXISTS "${WORK}/old.h")
+        message (FATAL_ERROR "not written to calc_lexer.h alone")
     endif ()
 
 else ()

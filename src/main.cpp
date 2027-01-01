@@ -503,6 +503,17 @@ main (int argc, char** argv)
         }
         return fail ();
     }
+    if (dump == Dump::None && output.empty () &&
+        (headerDir / fs::path (grammar.options.output.text)).lexically_normal () != outPath)
+    {
+        // it was looked for before the #includes were read, which can decide an #if
+        diags.error (grammar.options.pos.file.empty () ? grammar.pos : grammar.options.pos,
+                     "the output of the grammar class is '" + grammar.options.output.text +
+                         "', but '" + early.output +
+                         "' was found first in the file; write it as one string, remove any other "
+                         "[[cookcc::option]], or name the output with -o");
+        return fail ();
+    }
     if (dump == Dump::None && !included && keepGrammar)
     {
         diags.error ({header, grammar.topLevelPos.line, 1},

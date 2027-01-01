@@ -174,28 +174,31 @@ public:
         m_yyInput.inBuffer = std::min (m_yyInput.inBuffer, yySaved.leftOver.size ());
 ## endif
 
-        // the characters not yet matched go first, then those left over from the saved input
-        std::size_t yyCurLen = m_yyBufferEnd - m_yyMatchStart;
+        // the current token goes first, then the characters not yet matched, then those left over
+        // from the saved input
+        std::size_t yyTextLength = m_yyMatchStart - m_yyTextStart;
+        std::size_t yyCurLen = m_yyBufferEnd - m_yyTextStart;
         std::size_t yyTotal = yyCurLen + yySaved.leftOver.size ();
 ## if lexer.wrapBOL
-        yyAddWrapBOLs (yyCutWrapBOLs (), 0);
+        yyAddWrapBOLs (yyCutWrapBOLs (yyTextLength), yyTextLength);
         yyAddWrapBOLs (yySaved.wrapBOLs, yyCurLen);
 ## endif
         if (m_yyBuffer.size () < yyTotal)
         {
             std::vector<char> yyBuffer (std::max (yyTotal, m_yyBufferSize));
-            std::copy (m_yyBuffer.begin () + static_cast<std::ptrdiff_t> (m_yyMatchStart),
+            std::copy (m_yyBuffer.begin () + static_cast<std::ptrdiff_t> (m_yyTextStart),
                        m_yyBuffer.begin () + static_cast<std::ptrdiff_t> (m_yyBufferEnd),
                        yyBuffer.begin ());
             m_yyBuffer.swap (yyBuffer);
         }
         else if (yyCurLen > 0)
         {
-            std::memmove (m_yyBuffer.data (), m_yyBuffer.data () + m_yyMatchStart, yyCurLen);
+            std::memmove (m_yyBuffer.data (), m_yyBuffer.data () + m_yyTextStart, yyCurLen);
         }
         std::copy (yySaved.leftOver.begin (), yySaved.leftOver.end (),
                    m_yyBuffer.begin () + static_cast<std::ptrdiff_t> (yyCurLen));
-        m_yyMatchStart = 0;
+        m_yyTextStart = 0;
+        m_yyMatchStart = yyTextLength;
         m_yyBufferEnd = yyTotal;
     }
 
@@ -213,7 +216,7 @@ public:
      * The text of the current token.
      *
      * @return  the text. It points into the lexer's buffer and stays valid until the next call to
-     *          yyLex ().
+     *          yyLex (), yyPopInput () or setBufferSize (). After the last two, call this again.
      */
     std::string_view yyText () const
     {
@@ -244,7 +247,8 @@ public:
     }
 
     /**
-     * Keeps the start of the current token and puts the rest back into the input.
+     * Keeps the start of the current token and puts the rest back into the input. Call it before
+     * the functions that change the input, such as yyPushInput ().
      *
      * @param   yyN
 ## if lexer.utf8
@@ -383,13 +387,13 @@ public:
             }
         }
 ## if lexer.wrapBOL
-        yyCutWrapBOLs ();
+        yyCutWrapBOLs (m_yyMatchStart);
 ## endif
 ## if lexer.position
         yySkipBuffer ();
 ## endif
-        m_yyMatchStart = 0;
-        m_yyBufferEnd = 0;
+        // the text of the current token stays
+        m_yyBufferEnd = m_yyMatchStart;
     }
 
     /**
@@ -406,16 +410,24 @@ public:
         {
             throw std::logic_error ("cannot change the lexer buffer size at this moment");
         }
+        // the text of the current token stays
+        const std::string yyTokenText (yyText ());
 ## if lexer.wrapBOL
-        yyCutWrapBOLs ();
+        yyCutWrapBOLs (yyTokenText.size ());
 ## endif
 ## if lexer.position
         yyEndToken ();
 ## endif
         m_yyBufferSize = std::max<std::size_t> (yyBufferSize, 1);
-        m_yyMatchStart = 0;
-        m_yyBufferEnd = 0;
+        m_yyTextStart = 0;
+        m_yyMatchStart = yyTokenText.size ();
+        m_yyBufferEnd = m_yyMatchStart;
         m_yyBuffer.clear ();
+        if (!yyTokenText.empty ())
+        {
+            m_yyBuffer.resize (std::max (m_yyBufferSize, yyTokenText.size ()));
+            std::copy (yyTokenText.begin (), yyTokenText.end (), m_yyBuffer.begin ());
+        }
     }
 
     /**
@@ -427,6 +439,13 @@ public:
      */
     int yyLex ()
     {
+## if hasValue and not hasParser
+        if (m_yyValue)
+        {
+            // the next token may have no value
+            m_yyValue->template emplace<0> ();
+        }
+## endif
         for (;;)
         {
 ## if lexer.position
@@ -832,11 +851,12 @@ private:
         m_yyNextInputs.clear ();
 ## endif
 ## if lexer.wrapBOL
-        yySaved.wrapBOLs = yyCutWrapBOLs ();
-        if (!m_yyWrapBOLs.empty () && m_yyWrapBOLs.back ().place == 0)
+        yySaved.wrapBOLs = yyCutWrapBOLs (m_yyMatchStart);
+        if (!m_yyWrapBOLs.empty () && m_yyWrapBOLs.back ().place == yyPlace (0))
         {
             // the new input comes before the place that was just reached
-            yySaved.wrapBOLs.insert (yySaved.wrapBOLs.begin (), m_yyWrapBOLs.back ());
+            yySaved.wrapBOLs.insert (yySaved.wrapBOLs.begin (),
+                                     YYWrapBOL{0, m_yyWrapBOLs.back ().bol});
             m_yyWrapBOLs.clear ();
         }
 ## endif
@@ -844,8 +864,8 @@ private:
 ## if lexer.yywrap
         m_yyRetryState = -1;
 ## endif
-        m_yyMatchStart = 0;
-        m_yyBufferEnd = 0;
+        // the text of the current token stays
+        m_yyBufferEnd = m_yyMatchStart;
     }
 
 ## if lexer.longTokens
@@ -1071,12 +1091,14 @@ private:
 
     /**
      * Removes the setBOL () calls in yyWrap () for places not reached yet. Called before the chars
-     * in the buffer move to its start or go away. The last one that was reached stays, for the
-     * start of the next token.
+     * in the buffer move or go away. The last one that was reached stays, for the start of the next
+     * token.
      *
+     * @param   yyNewStart
+     *          where the next token will start in the buffer.
      * @return  the calls, with their places counted from the start of the next token.
      */
-    std::vector<YYWrapBOL> yyCutWrapBOLs ()
+    std::vector<YYWrapBOL> yyCutWrapBOLs (std::size_t yyNewStart)
     {
         std::vector<YYWrapBOL> yyRest;
         if (!m_yyWrapBOLs.empty ())
@@ -1090,7 +1112,7 @@ private:
             }
             if (yyReached)
             {
-                yyLast.place -= yyPlace (0);
+                yyLast.place += static_cast<std::ptrdiff_t> (yyNewStart) - yyPlace (0);
                 m_yyWrapBOLs.push_back (yyLast);
             }
         }
@@ -1136,7 +1158,7 @@ private:
         if (m_yyMatchStart > 0)
         {
 ## if lexer.wrapBOL
-            yyAddWrapBOLs (yyCutWrapBOLs (), 0);
+            yyAddWrapBOLs (yyCutWrapBOLs (0), 0);
 ## endif
             if (m_yyBufferEnd > m_yyMatchStart)
             {
@@ -1147,6 +1169,8 @@ private:
             {
                 m_yyBufferEnd = 0;
             }
+            // the text of the last token is gone
+            m_yyTextStart = 0;
             m_yyMatchStart = 0;
         }
         else if (m_yyBufferEnd == m_yyBuffer.size ())

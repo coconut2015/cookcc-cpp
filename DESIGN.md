@@ -349,7 +349,10 @@ libclang must parse the file with the user's include paths, defines and `-std`. 
 then adds `-D__COOKCC__`, `-Wunknown-attributes` and `-Wno-error=unknown-attributes`, **after** the
 user's flags so that a `-Wno-unknown-attributes` or `-Werror` there cannot turn them off. It does not
 show those warnings: each one marks a `cookcc::` tag Clang parsed, so one that the token scan did not
-find is a tag written by a macro or put on an out-of-line definition (SPIKES.md, spike 3).
+find is a tag written by a macro or put on an out-of-line definition (SPIKES.md, spike 3). A `#pragma`
+or `-w` can still turn the warnings off. If the file, or one that it includes, names one of these
+flags, or `-w` is given, the reader parses the file once more with that name changed in memory and
+without `-w`, and takes only the warnings from there.
 
 ### The placeholder problem
 

@@ -136,7 +136,8 @@ The text of a token
 -------------------
 
 ``yyText ()`` returns a ``std::string_view`` into the lexer's buffer. It is valid
-until the next call to ``yyLex ()``, so copy what you keep.
+until the next call to ``yyLex ()``, so copy what you keep. ``yyPopInput ()`` and
+``setBufferSize ()`` move the text too; call ``yyText ()`` again after them.
 
 A value can be a ``std::string_view``, as in the example above, only when the
 class has no parser. A parser usually reads the next token before it uses the

@@ -17,6 +17,10 @@
 
 #include <doctest.h>
 
+#include <algorithm>
+#include <string>
+#include <utility>
+
 using namespace cookcc::output;
 
 TEST_CASE ("findIncludes gives the paths and lines of the file name")
@@ -47,4 +51,96 @@ TEST_CASE ("file names can differ in case where the file system ignores it")
     CHECK (sameName ("a/B.h", "A/b.h", true));
     CHECK_FALSE (sameName ("a/B.h", "a/b.h", false));
     CHECK_FALSE (sameName ("a.h", "a.hh", true));
+}
+
+TEST_CASE ("an #include in a comment or a string is not one")
+{
+    // each text is before the line with the #include, and the number says whether it counts
+    const std::pair<const char*, std::size_t> cases[] = {
+        {"", 1},
+        {"/*\n", 0},
+        {"/*\n*/\n", 1},
+        {"/* a */ /* b\n", 0},
+        {"// /*\n", 1},
+        {"// a \\\n", 0},
+        {"const char* s = \"/*\";\n", 1},
+        {"const char* s = \"\\\"/*\";\n", 1},
+        {"const char* s = \"a\\\n", 0},
+        {"char c = '\"';\n", 1},
+        {"int i = 1'000; /*\n", 0},
+        {"double d = 0x1.f'fp0; /*\n", 0},
+        {"const char* s = R\"(\n", 0},
+        {"const char* s = R\"x(\n)\" /*\n)x\";\n", 1},
+        {"const char* s = u8R\"(/*)\";\n", 1},
+        {"auto s = LR\"(/*)\" uR\"(/*)\" UR\"(/*)\";\n", 1},
+        {"auto s = UR\"(\n", 0},
+        {"\t/* a */\t", 1},
+        {"int i = 1.5; char c = '/'; /*\n", 0},
+        {"const char* s = NOT_R\"(\";\n", 1},
+        {"// a \\ \n", 0},
+        {"/* a */ /* b */ ", 1},
+        {"int i; /* a */ ", 0},
+        // a line that goes on with another one is no preprocessor line
+        {"#define S \"a\\\n\" ", 0},
+        {"#define S \\\n", 0},
+        {"#define S \\ \n", 0},
+        {"#define S \\\n  1\n", 1},
+        {"#define S /* a\n*/ ", 0},
+        {"\\\n", 1},
+        // a quote that does not end, as in #error
+        {"#error don't\n", 1}};
+    for (const auto& c : cases)
+    {
+        const std::string before = c.first;
+        CAPTURE (before);
+        CHECK (findIncludes (before + "#include \"a.h\"\n", "a.h", false).size () == c.second);
+    }
+}
+
+TEST_CASE ("addInclude puts the #include outside comments")
+{
+    const std::string line = "#include \"a.h\"\n";
+    // what is before it, and what is after it
+    const std::pair<std::string, std::string> cases[] = {
+        {"", "class A;\n"},
+        {"int i;\n", "class A;\n"},
+        {"int i;\n", "/*\n  a\n\n  b\n*/\nclass A;\n"},
+        {"int i;\n", "/*\n  a\n*/ class A;\n"},
+        {"int i;\n", "// a\n/* b\n */\nclass A;\n"},
+        {"/*\n  a */ int i;\n", "class A;\n"},
+        {"#pragma once /* a\n  b */\n", "class A;\n"},
+        {"#pragma once\n", "/* a\n  b */\nclass A;\n"},
+        {"int i; /* a\n  b */\n", "class A;\n"},
+        {"#include <b> /* c\n  d */\n", "class A;\n"},
+        {"", "#include <b> /* c\n  d */ class A;\n"},
+        {"", "/* a\n*/ #include <b> /* c\n*/ class A;\n"},
+        {"#include <b> // c \\ \n  d\n", "class A;\n"},
+        {"/* a */ #include <b> \\\n// c\n", "class A;\n"},
+        {"int i;\n", "/* a */\n\t// b\nclass A;\n"},
+        {"#define B \\\n  // c\n", "class A;\n"},
+        {"/* a */ #ifndef A_H\n/* b */ #define A_H\n", "class A;\n#endif\n"},
+        {"#include <b>\n", "/* c\n  d */\nclass A;\n"},
+        {"const char* s = \"/*\";\n", "class A;\n"}};
+    for (const auto& c : cases)
+    {
+        const std::string& before = c.first;
+        const std::string& after = c.second;
+        const std::string text = before + after;
+        CAPTURE (text);
+        const std::string toClass = text.substr (0, text.find ("class A;"));
+        unsigned classLine = (unsigned)std::count (toClass.begin (), toClass.end (), '\n') + 1;
+        AddedInclude added = addInclude (text, "a.h", classLine);
+        CHECK (added.text == before + line + after);
+        CHECK (added.line == (unsigned)std::count (before.begin (), before.end (), '\n') + 1);
+        // and the next run finds it
+        CHECK (findIncludes (added.text, "a.h", false).size () == 1);
+    }
+}
+
+TEST_CASE ("addInclude at the end of a file, and after a line that is not there")
+{
+    CHECK (addInclude ("int i;", "a.h", 5).text == "int i;\n#include \"a.h\"\n");
+    CHECK (addInclude ("", "a.h", 0).text == "#include \"a.h\"\n");
+    // the whole file is an open comment
+    CHECK (addInclude ("/* a\n", "a.h", 5).text == "#include \"a.h\"\n/* a\n");
 }

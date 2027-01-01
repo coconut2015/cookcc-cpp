@@ -1,0 +1,12 @@
+exit 1
+--- stdout
+--- stderr
+error_macro_pragma.hpp:42:5: error: a cookcc tag written by the macro 'LEX' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:45:5: error: a cookcc tag written by the macro 'TAGS' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:48:7: error: a cookcc tag written by the macro 'TAG' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:51:5: error: a cookcc tag written by the macro 'USING' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:57:5: error: a cookcc tag written by the macro 'OUTER' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:66:23: error: a cookcc tag where cookcc-cpp does not read tags; tags go on a grammar class, its token enum and enumerators, and the declarations of its member functions
+error_macro_pragma.hpp:71:15: error: a cookcc tag written by the macro 'MAYBE' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:73:5: error: a cookcc tag written by the macro 'PASS' cannot be read; write the [[cookcc::...]] tag itself
+8 errors.

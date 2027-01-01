@@ -43,16 +43,19 @@ Lexer
    * - ``yyLex ()``
      - Returns the next token, ``0`` at the end of the input.
    * - ``yyText ()``
-     - The text of the token, valid until the next ``yyLex ()``.
+     - The text of the token, valid until the next ``yyLex ()``,
+       ``yyPopInput ()`` or ``setBufferSize ()``. After the last two, call it again.
    * - ``yyText ("name")``
      - The text of a named group. Exists when a pattern has one.
    * - ``yyLength ()``
      - The length of the token, in bytes. After ``yyLess (n)``, it is ``n``.
    * - ``yyLess (n)``
-     - Keeps ``n`` bytes of the token, and puts the rest back.
+     - Keeps ``n`` bytes of the token, and puts the rest back. Call it before
+       ``yyPushInput ()``, ``yyPopInput ()`` and ``yyResetBuffer ()``.
    * - ``yyValue ()``
-     - The value of the last token, a ``std::variant``. Exists when a token has a
-       value and the class has no parser.
+     - The value of the last token, a ``std::variant``. It is empty after a token
+       without one, and at the end of the input. Exists when a token has a value and the
+       class has no parser.
    * - ``yyTokenValue (token)``
      - The number of a token of the enum, as ``yyLex ()`` returns it.
    * - ``echo ()``
