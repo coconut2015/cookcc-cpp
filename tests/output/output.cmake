@@ -21,7 +21,8 @@
 # CASE is the name of a <case>.hpp with a <case>.expected (the file after the #include is added),
 # or one of: other_path, relative_dir, unreachable, keep_grammar, other_class, moved, not_ours,
 # old_header, dash_o, read_only, no_base, no_base_include, no_base_derived, no_base_old,
-# no_base_no_include, parse_error, left_out, other_option, spelling.
+# no_base_no_include, parse_error, left_out, other_option, spelling, no_grammar,
+# unreadable.
 
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
@@ -290,6 +291,34 @@ elseif (CASE STREQUAL "other_option")
           "#define OLD [[cookcc::option (base = Old, output = \"old.h\")]]\n${text}")
     file (REMOVE "${header}")
     run (calc.hpp 0 "")
+
+elseif (CASE STREQUAL "no_grammar")
+    # a file that does not exist, a directory, an empty file, and one that fails when it is read
+    run (none.hpp 1 "^cookcc-cpp: error: cannot read 'none.hpp'\n$")
+    file (MAKE_DIRECTORY "${WORK}/dir.hpp")
+    run (dir.hpp 1 "^cookcc-cpp: error: cannot read 'dir.hpp'\n$")
+    file (WRITE "${WORK}/empty.hpp" "")
+    run (empty.hpp 1 "^cookcc-cpp: error: no output file")
+    if (CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND EXISTS "/proc/self/mem")
+        run (/proc/self/mem 1 "^cookcc-cpp: error: cannot read '/proc/self/mem'\n$")
+    endif ()
+
+elseif (CASE STREQUAL "unreadable")
+    # an output that cannot be read may be a file of the user, so it stays; on Windows, and for root,
+    # it can be read
+    file (READ "${dir}/after_include.expected" text)
+    file (WRITE "${WORK}/calc.hpp" "${text}")
+    file (WRITE "${WORK}/calc_lexer.h" "mine\n")
+    file (CHMOD "${WORK}/calc_lexer.h" PERMISSIONS OWNER_WRITE)
+    run (calc.hpp 1 "cannot read '[^\n]*calc_lexer.h'|was not written by cookcc-cpp")
+    # file (CHMOD) does not find a file that it cannot read
+    if (NOT CMAKE_HOST_WIN32)
+        execute_process (COMMAND chmod u+r "${WORK}/calc_lexer.h")
+    endif ()
+    file (READ "${WORK}/calc_lexer.h" text)
+    if (NOT text STREQUAL "mine\n")
+        message (FATAL_ERROR "replaced with:\n${text}")
+    endif ()
 
 elseif (CASE STREQUAL "spelling")
     # the ways to write the same strings

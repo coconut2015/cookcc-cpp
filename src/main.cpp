@@ -32,7 +32,6 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
-#include <sstream>
 #include <string>
 #include <string_view>
 #ifdef _WIN32
@@ -108,10 +107,13 @@ namespace
         {
             return false;
         }
-        std::ostringstream s;
-        s << in.rdbuf ();
-        text = s.str ();
-        return true;
+        text.clear ();
+        char buffer[16384];
+        while (in.read (buffer, sizeof (buffer)) || in.gcount () > 0)
+        {
+            text.append (buffer, static_cast<std::size_t> (in.gcount ()));
+        }
+        return !in.bad ();
     }
 
     bool
@@ -124,7 +126,7 @@ namespace
     }
 
     // Writes text unless the file already holds it, so that its time stamp moves only when it
-    // changes. Refuses to replace a file cookcc-cpp did not write.
+    // changes. Refuses to replace a file cookcc-cpp did not write, or that it cannot read.
     std::string
     updateFile (const std::string& name, const std::string& text)
     {
@@ -140,6 +142,10 @@ namespace
                 return "'" + name +
                        "' exists and was not written by cookcc-cpp; it is not replaced";
             }
+        }
+        else if (std::error_code ec; std::filesystem::exists (name, ec))
+        {
+            return "cannot read '" + name + "', which exists; it is not replaced";
         }
         return writeFile (name, text) ? "" : "cannot write '" + name + "'";
     }
