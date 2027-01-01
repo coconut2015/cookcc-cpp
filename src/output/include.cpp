@@ -149,13 +149,13 @@ namespace cookcc::output
         {
         public:
             /**
-             * Whether the next line starts inside a comment or a string that goes on from the line
-             * before it.
+             * Whether the next line goes on with something from the line before it: a comment, a
+             * string, or a line that ends with a backslash.
              */
             bool
             inside () const
             {
-                return m_state != State::Code;
+                return m_state != State::Code || m_continued;
             }
 
             /**
@@ -163,30 +163,48 @@ namespace cookcc::output
              *
              * @param   line
              *          the line without its line end.
-             * @return  where the line goes on after the comments at its start, or after the string
-             *          that it starts in.
+             * @return  where the code starts: the first character after spaces and comments, or the
+             *          length of the line if it has none or only goes on with code from the line
+             *          before it. Only there can a preprocessor line start.
              */
             std::size_t
             next (std::string_view line)
             {
-                std::size_t i = inside () ? skip (line, 0) : 0;
-                std::size_t start = i;
+                m_hasCode = m_hasCode && inside ();
+                m_continued = false;
+                std::size_t i = m_state != State::Code ? skip (line, 0) : 0;
+                std::size_t start = line.size ();
                 while (i < line.size ())
                 {
                     char c = line[i];
-                    const bool first = trim (line.substr (start, i - start)).empty ();
+                    if (c == ' ' || c == '\t')
+                    {
+                        ++i;
+                        continue;
+                    }
                     if (c == '/' && line.substr (i, 2) == "/*")
                     {
                         m_state = State::Block;
                         i = skip (line, i + 2);
-                        start = first ? i : start;
+                        continue;
                     }
-                    else if (c == '/' && line.substr (i, 2) == "//")
+                    if (c == '/' && line.substr (i, 2) == "//")
                     {
                         m_state = State::LineComment;
                         i = skip (line, i);
+                        continue;
                     }
-                    else if (c == '"' || c == '\'')
+                    if (c == '\\' && line.find_first_not_of (" \t", i + 1) == line.npos)
+                    {
+                        m_continued = true;
+                        break;
+                    }
+                    if (!m_hasCode)
+                    {
+                        m_hasCode = true;
+                        start = i;
+                    }
+                    if (c == '"' || c == '\'')
                     {
                         m_end = c;
                         m_state = State::Quoted;
@@ -282,6 +300,11 @@ namespace cookcc::output
             }
 
             State m_state = State::Code;
+            /** whether the last line ended with a backslash outside comments and strings */
+            bool m_continued = false;
+            /** whether there was code since the start of the line, or of the one that it continues
+             */
+            bool m_hasCode = false;
             /** what ends the string */
             std::string m_end;
         };
@@ -294,7 +317,8 @@ namespace cookcc::output
          * @param   directives
          *          receives the preprocessor line of each line that is one.
          * @param   inside
-         *          receives for each line whether it starts inside a comment or a string.
+         *          receives for each line whether it goes on with something from the line before
+         * it.
          * @return  for each line whether it is a preprocessor line.
          */
         std::vector<bool>

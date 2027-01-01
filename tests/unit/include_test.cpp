@@ -75,6 +75,13 @@ TEST_CASE ("an #include in a comment or a string is not one")
         {"// a \\ \n", 0},
         {"/* a */ /* b */ ", 1},
         {"int i; /* a */ ", 0},
+        // a line that goes on with another one is no preprocessor line
+        {"#define S \"a\\\n\" ", 0},
+        {"#define S \\\n", 0},
+        {"#define S \\ \n", 0},
+        {"#define S \\\n  1\n", 1},
+        {"#define S /* a\n*/ ", 0},
+        {"\\\n", 1},
         // a quote that does not end, as in #error
         {"#error don't\n", 1}};
     for (const auto& c : cases)
@@ -102,6 +109,8 @@ TEST_CASE ("addInclude puts the #include outside comments")
         {"#include <b> /* c\n  d */\n", "class A;\n"},
         {"", "#include <b> /* c\n  d */ class A;\n"},
         {"#include <b> // c \\ \n  d\n", "class A;\n"},
+        {"/* a */ #include <b> \\\n// c\n", "class A;\n"},
+        {"#define B \\\n  // c\n", "class A;\n"},
         {"/* a */ #ifndef A_H\n/* b */ #define A_H\n", "class A;\n#endif\n"},
         {"#include <b>\n", "/* c\n  d */\nclass A;\n"},
         {"const char* s = \"/*\";\n", "class A;\n"}};

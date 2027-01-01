@@ -26,7 +26,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <map>
 #include <set>
 #include <utility>
 
@@ -34,8 +33,8 @@
 // the file once and, for each declaration, parses the [[...]] groups where C++ puts the
 // attributes of that declaration. Clang still warns once for each cookcc:: attribute it parsed;
 // a warning that no tag found by the scan accounts for is a tag the scan cannot see, such as one
-// written by a macro. A #pragma can turn these warnings off, so the reader also looks for such tags
-// in the tokens and in the definitions of the macros.
+// written by a macro. When a #pragma turns these warnings off, the file is parsed once more without
+// it.
 namespace cookcc::reader
 {
     namespace
@@ -167,10 +166,6 @@ namespace cookcc::reader
 
             void tokenize ();
             void collectExpansions ();
-            void collectNotCode ();
-            bool writesTag (const std::string& macro, bool inGroup,
-                            const std::map<std::string, CXCursor>& macros,
-                            std::set<std::string>& seen) const;
             std::string macroAt (unsigned offset) const;
 
             // --- finding tags
@@ -183,7 +178,9 @@ namespace cookcc::reader
             void visitScope (CXCursor scope);
             void visitClass (CXCursor c);
             void visitOutside (CXCursor c);
-            void findUnreadTags ();
+            void collectWarnings (CXTranslationUnit tu);
+            void collectHiddenWarnings (const std::string& file, std::vector<const char*> argv,
+                                        std::vector<CXUnsavedFile> files);
             void checkUnreadTags ();
 
             // --- the model
@@ -225,11 +222,7 @@ namespace cookcc::reader
             std::vector<tags::Token> m_tokens;
             std::vector<unsigned> m_offsets;
             std::vector<Expansion> m_expansions;
-            /** the macro definitions, and the uses of macros in the file, in order */
-            std::vector<CXCursor> m_macros;
-            /** the preprocessor lines, and what #if leaves out, as offsets */
-            std::vector<std::pair<unsigned, unsigned>> m_notCode;
-            /** line and column of the cookcc:: tags that the compiler or findUnreadTags () found */
+            /** line and column of the unknown-attribute warnings for cookcc:: tags */
             std::vector<SourcePos> m_tagWarnings;
             /** line and column of the "cookcc" token of every tag the scan found */
             std::set<std::pair<unsigned, unsigned>> m_accounted;
@@ -296,11 +289,6 @@ namespace cookcc::reader
                         self->m_expansions.push_back ({self->offsetOf (clang_getRangeStart (ext)),
                                                        self->offsetOf (clang_getRangeEnd (ext)),
                                                        toString (clang_getCursorSpelling (c))});
-                        self->m_macros.push_back (c);
-                    }
-                    else if (c.kind == CXCursor_MacroDefinition)
-                    {
-                        self->m_macros.push_back (c);
                     }
                     return CXChildVisit_Continue;
                 },
@@ -597,128 +585,85 @@ namespace cookcc::reader
         }
 
         void
-        Reader::collectNotCode ()
+        Reader::collectWarnings (CXTranslationUnit tu)
         {
-            std::size_t size = 0;
-            const char* text = clang_getFileContents (m_tu, m_file, &size);
-            unsigned line = 0;
-            for (std::size_t i = 0; text && i < m_tokens.size (); ++i)
+            for (unsigned i = 0, n = clang_getNumDiagnostics (tu); i < n; ++i)
             {
-                if (m_tokens[i].kind == tags::TokenKind::Comment)
-                {
-                    continue;
-                }
-                if (m_tokens[i].text == "#" && m_tokens[i].pos.line != line)
-                {
-                    // a backslash at the end of the line continues it
-                    std::size_t end = m_offsets[i];
-                    for (std::size_t k = i; k < m_tokens.size () && m_offsets[k] <= end; ++k)
-                    {
-                        // so does a comment that goes on
-                        end = std::max (end, m_offsets[k] + m_tokens[k].text.size ());
-                        while (end < size && (text[end] != '\n' || text[end - 1] == '\\' ||
-                                              (text[end - 1] == '\r' && text[end - 2] == '\\')))
-                        {
-                            ++end;
-                        }
-                    }
-                    m_notCode.push_back ({m_offsets[i], (unsigned)end});
-                }
-                line = m_tokens[i].pos.line;
-            }
-            if (CXSourceRangeList* skipped = clang_getSkippedRanges (m_tu, m_file))
-            {
-                for (unsigned i = 0; i < skipped->count; ++i)
-                {
-                    m_notCode.push_back ({offsetOf (clang_getRangeStart (skipped->ranges[i])),
-                                          offsetOf (clang_getRangeEnd (skipped->ranges[i]))});
-                }
-                clang_disposeSourceRangeList (skipped);
-            }
-        }
-
-        // Whether a macro writes a cookcc tag, itself or with another macro. inGroup: it is used
-        // between "[[" and "]]", so that "cookcc" alone is the start of a tag. macros: the
-        // definitions at the place where it is used. seen: the macros that were looked at, since a
-        // macro can name itself.
-        bool
-        Reader::writesTag (const std::string& macro, bool inGroup,
-                           const std::map<std::string, CXCursor>& macros,
-                           std::set<std::string>& seen) const
-        {
-            auto definition = macros.find (macro);
-            if (definition == macros.end () || !seen.insert (macro).second)
-            {
-                return false;
-            }
-            CXToken* toks = nullptr;
-            unsigned n = 0;
-            clang_tokenize (m_tu, clang_getCursorExtent (definition->second), &toks, &n);
-            bool found = false;
-            std::string before;
-            for (unsigned i = 0; i < n && !found; ++i)
-            {
-                std::string text = toString (clang_getTokenSpelling (m_tu, toks[i]));
-                inGroup = inGroup ? !(text == "]" && before == "]") : text == "[" && before == "[";
-                found = (inGroup && text == "cookcc") || writesTag (text, inGroup, macros, seen);
-                before = text;
-            }
-            clang_disposeTokens (m_tu, toks, n);
-            return found;
-        }
-
-        // The compiler warns about each tag, but a #pragma in the file or in one that it includes
-        // can turn the warning off. This finds the tags that the scan did not read without it.
-        void
-        Reader::findUnreadTags ()
-        {
-            auto isCode = [this] (unsigned offset)
-            {
-                return std::none_of (m_notCode.begin (), m_notCode.end (), [offset] (const auto& r)
-                                     { return r.first <= offset && offset < r.second; });
-            };
-            // offsets of the macros between "[[" and "]]", outside the arguments of a tag
-            std::set<unsigned> inGroups;
-            for (std::size_t i = 0; i < m_tokens.size ();)
-            {
-                std::size_t end = tags::attributeGroupEnd (m_tokens, i);
-                if (end == 0 || !isCode (m_offsets[i]))
-                {
-                    ++i;
-                    continue;
-                }
-                // errors in the tags that were read are reported already
-                Diagnostics ignored;
-                for (const Tag& t : tags::parseAttributeGroup (m_tokens, i, end, ignored))
-                {
-                    m_tagWarnings.push_back (t.scopePos);
-                }
-                int depth = 0;
-                for (; i < end; ++i)
-                {
-                    depth += m_tokens[i].text == "(" ? 1 : m_tokens[i].text == ")" ? -1 : 0;
-                    if (depth == 0)
-                    {
-                        inGroups.insert (m_offsets[i]);
-                    }
-                }
-            }
-            std::map<std::string, CXCursor> macros;
-            for (CXCursor c : m_macros)
-            {
-                std::string name = toString (clang_getCursorSpelling (c));
-                if (c.kind == CXCursor_MacroDefinition)
-                {
-                    macros[name] = c;
-                    continue;
-                }
-                SourcePos pos = posOf (clang_getCursorLocation (c));
-                std::set<std::string> seen;
-                if (isCode (pos.offset) &&
-                    writesTag (name, inGroups.count (pos.offset) > 0, macros, seen))
+                CXDiagnostic d = clang_getDiagnostic (tu, i);
+                SourcePos pos = posOf (clang_getDiagnosticLocation (d));
+                if (toString (clang_getDiagnosticOption (d, nullptr)) == "-Wunknown-attributes" &&
+                    toString (clang_getDiagnosticSpelling (d)).find ("'cookcc::") !=
+                        std::string::npos &&
+                    pos.file == m_fileName)
                 {
                     m_tagWarnings.push_back (pos);
                 }
+                clang_disposeDiagnostic (d);
+            }
+        }
+
+        // A #pragma or _Pragma in the file, or in one that it includes, can turn the warnings off.
+        // No flag of Clang is stronger, so this parses the file again with another name in place of
+        // the flag in the #pragma. Only the warnings of that parse are used.
+        void
+        Reader::collectHiddenWarnings (const std::string& file, std::vector<const char*> argv,
+                                       std::vector<CXUnsavedFile> files)
+        {
+            struct Changed
+            {
+                CXTranslationUnit tu;
+                /** the files that name one of the flags, and their new text */
+                std::vector<std::pair<std::string, std::string>> files;
+            };
+            Changed changed{m_tu, {}};
+            clang_getInclusions (
+                m_tu,
+                [] (CXFile f, CXSourceLocation*, unsigned, CXClientData data)
+                {
+                    Changed& c = *(Changed*)data;
+                    std::size_t size = 0;
+                    const char* contents = clang_getFileContents (c.tu, f, &size);
+                    std::string text (contents ? contents : "", contents ? size : 0);
+                    bool found = false;
+                    for (std::string flag :
+                         {"\"-Wunknown-attributes", "\"-Wattributes", "\"-Weverything"})
+                    {
+                        std::size_t at = 0;
+                        while ((at = text.find (flag, at)) != std::string::npos)
+                        {
+                            at += flag.size ();
+                            // the end of the string, or \" in _Pragma ("...")
+                            if (at < text.size () && (text[at] == '"' || text[at] == '\\'))
+                            {
+                                // of the same length, so that the positions stay
+                                text[at - 1] = '-';
+                                found = true;
+                            }
+                        }
+                    }
+                    if (found)
+                    {
+                        c.files.push_back ({toString (clang_getFileName (f)), std::move (text)});
+                    }
+                },
+                &changed);
+            if (changed.files.empty ())
+            {
+                return;
+            }
+            for (const auto& [path, text] : changed.files)
+            {
+                files.push_back ({path.c_str (), text.c_str (), (unsigned long)text.size ()});
+            }
+            argv.push_back ("-Wno-unknown-warning-option");
+            CXTranslationUnit tu = nullptr;
+            clang_parseTranslationUnit2 (m_index, file.c_str (), argv.data (), (int)argv.size (),
+                                         files.data (), (unsigned)files.size (),
+                                         CXTranslationUnit_SkipFunctionBodies, &tu);
+            if (tu)
+            {
+                collectWarnings (tu);
+                clang_disposeTranslationUnit (tu);
             }
         }
 
@@ -793,12 +738,6 @@ namespace cookcc::reader
                 {
                     m_diags.error (pos, message);
                 }
-                else if (toString (clang_getDiagnosticOption (d, nullptr)) ==
-                             "-Wunknown-attributes" &&
-                         message.find ("'cookcc::") != std::string::npos && pos.file == m_fileName)
-                {
-                    m_tagWarnings.push_back (pos);
-                }
                 clang_disposeDiagnostic (d);
             }
             if (m_diags.hasErrors ())
@@ -808,9 +747,9 @@ namespace cookcc::reader
 
             tokenize ();
             collectExpansions ();
-            collectNotCode ();
             visitScope (clang_getTranslationUnitCursor (m_tu));
-            findUnreadTags ();
+            collectWarnings (m_tu);
+            collectHiddenWarnings (file, argv, files);
             checkUnreadTags ();
 
             if (m_classes.empty ())

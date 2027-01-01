@@ -1,11 +1,14 @@
 // A tag that cannot be read is still reported when the file turns the compiler's warning off.
 
+#include "warnings_off.h"
+
 #pragma GCC diagnostic ignored "-Wattributes"
-#pragma clang diagnostic ignored "-Wunknown-attributes"
+_Pragma ("clang diagnostic ignored \"-Wunknown-attributes\"")
 
 #define LEX(p) [[cookcc::lex (p)]]
 #define TAGS LEX ("a") LEX ("b")
 #define TAG cookcc::lex
+#define PASS(ns) [[ns::lex ("d")]]
 #define USING [[using cookcc: lex ("c")]]
 
 // these write no cookcc tag
@@ -16,6 +19,8 @@
   */ [[cookcc::lex ("u")]]
 namespace cookcc { using Int = int; }
 #define INT cookcc::Int
+
+%:define DIGRAPH [[cookcc::lex ("v")]]
 
 #ifdef LEX
 #if defined (TAGS) && \
@@ -54,6 +59,22 @@ public:
     INT direct ();
 
     NODISCARD MAYBE ([[cookcc::lex ("w")]]) INT COOKCC_LEX ();
+
+    PASS (cookcc)
+    void passed ();
+
+    // these become text, or nothing
+#define STRINGIFY(...) #__VA_ARGS__
+#define DROP(...)
+#define TEXT STRINGIFY (LEX)
+    const char* text = STRINGIFY ([[cookcc::lex ("s")]]);
+    const char* nested2 = TEXT;
+    DROP ([[cookcc::lex ("s")]])
+
+    // INNER is a type here
+#undef INNER
+    using INNER = int;
+    OUTER value;
 
 #if 0
     LEX ("off")
