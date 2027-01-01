@@ -68,6 +68,7 @@ TEST_CASE ("an #include in a comment or a string is not one")
         {"const char* s = \"a\\\n", 0},
         {"char c = '\"';\n", 1},
         {"int i = 1'000; /*\n", 0},
+        {"double d = 0x1.f'fp0; /*\n", 0},
         {"const char* s = R\"(\n", 0},
         {"const char* s = R\"x(\n)\" /*\n)x\";\n", 1},
         {"const char* s = u8R\"(/*)\";\n", 1},

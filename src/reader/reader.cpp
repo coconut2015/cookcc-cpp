@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <set>
 #include <utility>
@@ -631,9 +632,20 @@ namespace cookcc::reader
                         std::size_t at = 0;
                         while ((at = text.find (flag, at)) != std::string::npos)
                         {
+                            // __has_warning ("-W...") must have the same answer
+                            static const std::string ASK = "__has_warning";
+                            std::size_t before = at;
+                            while (before > 0 && std::strchr (" \t(", text[before - 1]))
+                            {
+                                --before;
+                            }
+                            const bool asked =
+                                before >= ASK.size () &&
+                                text.compare (before - ASK.size (), ASK.size (), ASK) == 0;
                             at += flag.size ();
                             // the end of the string, or \" in _Pragma ("...")
-                            if (at < text.size () && (text[at] == '"' || text[at] == '\\'))
+                            if (!asked && at < text.size () &&
+                                (text[at] == '"' || text[at] == '\\'))
                             {
                                 // of the same length, so that the positions stay
                                 text[at - 1] = '-';

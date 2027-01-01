@@ -278,8 +278,9 @@ namespace cookcc::output
                 const std::size_t start = i;
                 const bool number = line[i] >= '0' && line[i] <= '9';
                 while (i < line.size () &&
-                       (isWordChar (line[i]) || (number && line[i] == '\'' &&
-                                                 i + 1 < line.size () && isWordChar (line[i + 1]))))
+                       (isWordChar (line[i]) ||
+                        (number && (line[i] == '.' || (line[i] == '\'' && i + 1 < line.size () &&
+                                                       isWordChar (line[i + 1]))))))
                 {
                     ++i;
                 }

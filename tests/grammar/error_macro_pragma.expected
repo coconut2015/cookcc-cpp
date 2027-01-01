@@ -1,12 +1,12 @@
 exit 1
 --- stdout
 --- stderr
-error_macro_pragma.hpp:34:5: error: a cookcc tag written by the macro 'LEX' cannot be read; write the [[cookcc::...]] tag itself
-error_macro_pragma.hpp:37:5: error: a cookcc tag written by the macro 'TAGS' cannot be read; write the [[cookcc::...]] tag itself
-error_macro_pragma.hpp:40:7: error: a cookcc tag written by the macro 'TAG' cannot be read; write the [[cookcc::...]] tag itself
-error_macro_pragma.hpp:43:5: error: a cookcc tag written by the macro 'USING' cannot be read; write the [[cookcc::...]] tag itself
-error_macro_pragma.hpp:49:5: error: a cookcc tag written by the macro 'OUTER' cannot be read; write the [[cookcc::...]] tag itself
-error_macro_pragma.hpp:56:23: error: a cookcc tag where cookcc-cpp does not read tags; tags go on a grammar class, its token enum and enumerators, and the declarations of its member functions
-error_macro_pragma.hpp:61:15: error: a cookcc tag written by the macro 'MAYBE' cannot be read; write the [[cookcc::...]] tag itself
-error_macro_pragma.hpp:63:5: error: a cookcc tag written by the macro 'PASS' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:41:5: error: a cookcc tag written by the macro 'LEX' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:44:5: error: a cookcc tag written by the macro 'TAGS' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:47:7: error: a cookcc tag written by the macro 'TAG' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:50:5: error: a cookcc tag written by the macro 'USING' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:56:5: error: a cookcc tag written by the macro 'OUTER' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:65:23: error: a cookcc tag where cookcc-cpp does not read tags; tags go on a grammar class, its token enum and enumerators, and the declarations of its member functions
+error_macro_pragma.hpp:70:15: error: a cookcc tag written by the macro 'MAYBE' cannot be read; write the [[cookcc::...]] tag itself
+error_macro_pragma.hpp:72:5: error: a cookcc tag written by the macro 'PASS' cannot be read; write the [[cookcc::...]] tag itself
 8 errors.

@@ -28,6 +28,13 @@ namespace cookcc { using Int = int; }
 #endif
 #endif
 
+// a question about the flag has the same answer as before
+#if __has_warning("-Wunknown-attributes")
+#define ASKED [[maybe_unused]]
+#else
+#define ASKED [[cookcc::lex ("w")]]
+#endif
+
 class MacroPragma
 {
 public:
@@ -52,6 +59,8 @@ public:
 #define INNER
     OUTER
     void after ();
+
+    ASKED void asked ();
 
     void parameter ([[cookcc::lex ("z")]] int x);
 
