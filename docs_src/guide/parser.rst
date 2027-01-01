@@ -59,6 +59,18 @@ The right-hand side can use these operators, which save writing helper rules:
 
 See :ref:`values-operators` for the values they give.
 
+A choice does not need the parentheses, but it is not the same as the alternatives of
+yacc. ``"A B | C"`` is ``"(A B | C)"``, one symbol with one value, so the function takes
+one parameter. For alternatives with values of their own, write a tag for each:
+
+.. code-block:: cpp
+
+   [[cookcc::rule (pair, "NAME NUMBER")]]
+   void both (std::string name, long value);
+
+   [[cookcc::rule (pair, "NUMBER")]]
+   void onlyNumber (long value);
+
 Precedence
 ----------
 
