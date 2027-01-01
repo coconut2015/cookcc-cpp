@@ -457,8 +457,13 @@ namespace cookcc::output
             }
             if (inside[at])
             {
-                // it ends on the line of the class
+                // it ends on the line of the class: go before the #include, and before a comment
+                // that ends there
                 at = lastInclude;
+                while (at > 0 && inside[at])
+                {
+                    --at;
+                }
             }
         }
         else

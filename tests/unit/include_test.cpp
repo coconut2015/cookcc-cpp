@@ -113,6 +113,7 @@ TEST_CASE ("addInclude puts the #include outside comments")
         {"int i; /* a\n  b */\n", "class A;\n"},
         {"#include <b> /* c\n  d */\n", "class A;\n"},
         {"", "#include <b> /* c\n  d */ class A;\n"},
+        {"", "/* a\n*/ #include <b> /* c\n*/ class A;\n"},
         {"#include <b> // c \\ \n  d\n", "class A;\n"},
         {"/* a */ #include <b> \\\n// c\n", "class A;\n"},
         {"int i;\n", "/* a */\n\t// b\nclass A;\n"},

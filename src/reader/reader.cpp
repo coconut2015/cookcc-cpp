@@ -635,7 +635,7 @@ namespace cookcc::reader
                             // __has_warning ("-W...") must have the same answer
                             static const std::string ASK = "__has_warning";
                             std::size_t before = at;
-                            while (before > 0 && std::strchr (" \t(", text[before - 1]))
+                            while (before > 0 && std::strchr (" \t\r\n\\(", text[before - 1]))
                             {
                                 --before;
                             }
@@ -1615,6 +1615,13 @@ namespace cookcc::reader
         }
 #endif
         args.insert (args.end (), userArgs.begin (), userArgs.end ());
+        // -w is stronger than every -W flag, so use one that leaves room for the flag below
+        if (std::find (args.begin (), args.end (), "-w") != args.end ())
+        {
+            std::replace (args.begin (), args.end (), std::string ("-w"),
+                          std::string ("-Wno-everything"));
+            args.push_back ("-Wno-everything");
+        }
         // after the user's flags, so that a -Wno-unknown-attributes or -Werror there cannot turn
         // off the warnings that find tags written by macros (SPIKES.md, spike 3)
         args.push_back ("-D__COOKCC__");

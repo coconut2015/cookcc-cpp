@@ -347,7 +347,8 @@ less natural than the attribute. It should be offered as an option, not as the m
 libclang must parse the file with the user's include paths, defines and `-std`. The tool takes a
 `compile_commands.json` (CMake and most build systems write one) or explicit `-I/-D/-std` options,
 then adds `-D__COOKCC__`, `-Wunknown-attributes` and `-Wno-error=unknown-attributes`, **after** the
-user's flags so that a `-Wno-unknown-attributes` or `-Werror` there cannot turn them off. It does not
+user's flags so that a `-Wno-unknown-attributes` or `-Werror` there cannot turn them off. A `-w`,
+which no later flag can undo, becomes `-Wno-everything`. The tool does not
 show those warnings: each one marks a `cookcc::` tag Clang parsed, so one that the token scan did not
 find is a tag written by a macro or put on an out-of-line definition (SPIKES.md, spike 3). A `#pragma`
 can still turn the warnings off. If the file, or one that it includes, names one of these flags, the

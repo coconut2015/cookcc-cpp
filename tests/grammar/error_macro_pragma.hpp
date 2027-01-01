@@ -29,7 +29,8 @@ namespace cookcc { using Int = int; }
 #endif
 
 // a question about the flag has the same answer as before
-#if __has_warning("-Wunknown-attributes")
+#if __has_warning("-Wunknown-attributes") && __has_warning( \
+    "-Wattributes")
 #define ASKED [[maybe_unused]]
 #else
 #define ASKED [[cookcc::lex ("w")]]
