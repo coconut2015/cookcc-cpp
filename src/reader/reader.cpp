@@ -34,8 +34,8 @@
 // the file once and, for each declaration, parses the [[...]] groups where C++ puts the
 // attributes of that declaration. Clang still warns once for each cookcc:: attribute it parsed;
 // a warning that no tag found by the scan accounts for is a tag the scan cannot see, such as one
-// written by a macro. When a #pragma turns these warnings off, the file is parsed once more without
-// it.
+// written by a macro. When a #pragma or -w turns these warnings off, the file is parsed once more
+// without it.
 namespace cookcc::reader
 {
     namespace
@@ -603,9 +603,10 @@ namespace cookcc::reader
             }
         }
 
-        // A #pragma or _Pragma in the file, or in one that it includes, can turn the warnings off.
-        // No flag of Clang is stronger, so this parses the file again with another name in place of
-        // the flag in the #pragma. Only the warnings of that parse are used.
+        // A #pragma or _Pragma in the file, or in one that it includes, can turn the warnings off,
+        // and so can -w. No flag of Clang is stronger, so this parses the file again without -w,
+        // and with another name in place of the flag in the #pragma. Only the warnings of that
+        // parse are used: without -w, it can have errors that the user does not want to see.
         void
         Reader::collectHiddenWarnings (const std::string& file, std::vector<const char*> argv,
                                        std::vector<CXUnsavedFile> files)
@@ -659,7 +660,14 @@ namespace cookcc::reader
                     }
                 },
                 &changed);
-            if (changed.files.empty ())
+            auto isNoWarnings = [] (const char* arg)
+            {
+                return std::strcmp (arg, "-w") == 0;
+            };
+            auto kept = std::remove_if (argv.begin (), argv.end (), isNoWarnings);
+            const bool noWarnings = kept != argv.end ();
+            argv.erase (kept, argv.end ());
+            if (changed.files.empty () && !noWarnings)
             {
                 return;
             }
@@ -668,6 +676,8 @@ namespace cookcc::reader
                 files.push_back ({path.c_str (), text.c_str (), (unsigned long)text.size ()});
             }
             argv.push_back ("-Wno-unknown-warning-option");
+            // Clang gives no more warnings after too many errors
+            argv.push_back ("-ferror-limit=0");
             CXTranslationUnit tu = nullptr;
             clang_parseTranslationUnit2 (m_index, file.c_str (), argv.data (), (int)argv.size (),
                                          files.data (), (unsigned)files.size (),
@@ -1615,13 +1625,6 @@ namespace cookcc::reader
         }
 #endif
         args.insert (args.end (), userArgs.begin (), userArgs.end ());
-        // -w is stronger than every -W flag, so use one that leaves room for the flag below
-        if (std::find (args.begin (), args.end (), "-w") != args.end ())
-        {
-            std::replace (args.begin (), args.end (), std::string ("-w"),
-                          std::string ("-Wno-everything"));
-            args.push_back ("-Wno-everything");
-        }
         // after the user's flags, so that a -Wno-unknown-attributes or -Werror there cannot turn
         // off the warnings that find tags written by macros (SPIKES.md, spike 3)
         args.push_back ("-D__COOKCC__");

@@ -503,7 +503,8 @@ main (int argc, char** argv)
         }
         return fail ();
     }
-    if (dump == Dump::None && output.empty () && grammar.options.output.text != early.output)
+    if (dump == Dump::None && output.empty () &&
+        (headerDir / fs::path (grammar.options.output.text)).lexically_normal () != outPath)
     {
         // it was looked for before the #includes were read, which can decide an #if
         diags.error (grammar.options.pos.file.empty () ? grammar.pos : grammar.options.pos,

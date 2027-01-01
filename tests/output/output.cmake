@@ -267,6 +267,11 @@ elseif (CASE STREQUAL "other_option")
     file (READ "${dir}/after_include.expected" text)
     string (REPLACE "calc_lexer.h" "old.h" old "${text}")
     file (WRITE "${WORK}/config.h" "#define USE_OLD 0\n")
+    # another name of the same file is no conflict
+    string (REPLACE "calc_lexer.h" "./calc_lexer.h" same "${text}")
+    file (WRITE "${WORK}/calc.hpp"
+          "#include \"config.h\"\n#if USE_OLD\n${same}#endif\n${text}")
+    run (calc.hpp 0 "")
     file (WRITE "${WORK}/calc.hpp"
           "#include \"config.h\"\n#if USE_OLD\n${old}#endif\n${text}")
     # -o says which one it is
