@@ -1,0 +1,5 @@
+exit 1
+--- stdout
+--- stderr
+error_ignore.hpp:12:15: error: [[cookcc::ignore]] with capture = needs list = too, with all the tokens that the parser ignores
+1 error.

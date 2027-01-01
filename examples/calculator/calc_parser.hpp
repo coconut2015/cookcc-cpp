@@ -1437,7 +1437,6 @@ public:
         {
             m_yyStateStack.emplace_back (0, 0);
         }
-        std::vector<YYCaptured> yyCaptured;
         for (;;)
         {
             if (m_yyLookaheadStack.empty ())
@@ -1456,14 +1455,14 @@ public:
                 {
                     if (yyColumnIndex == 4)
                     {
-                        yyCaptured.push_back (YYCaptured{yyToken, std::move (yyValueRef ())});
+                        m_yyCaptured.push_back (YYCaptured{yyToken, std::move (yyValueRef ())});
                         continue;
                     }
                 }
                 m_yyLookaheadStack.emplace_back (yyToken, 0, std::move (yyValueRef ()));
                 m_yyLookaheadStack.back ().serial = ++m_yySerial;
-                m_yyLookaheadStack.back ().captured = std::move (yyCaptured);
-                yyCaptured.clear ();
+                m_yyLookaheadStack.back ().captured = std::move (m_yyCaptured);
+                m_yyCaptured.clear ();
             }
             int yyColumnIndex = yyTokenColumn (m_yyLookaheadStack.back ().token);
             if constexpr (yy_recovery)
@@ -1979,7 +1978,11 @@ private:
         {
             return false;
         }
-        m_yyLookaheadStack.erase (m_yyLookaheadStack.end () - 2);
+        // not with erase (), since a value may not be assignable
+        YYSymbol yyError = std::move (m_yyLookaheadStack.back ());
+        m_yyLookaheadStack.pop_back ();
+        m_yyLookaheadStack.pop_back ();
+        m_yyLookaheadStack.push_back (std::move (yyError));
         return true;
     }
 
@@ -1988,6 +1991,7 @@ private:
     {
         m_yyLookaheadStack.clear ();
         m_yyStateStack.clear ();
+        m_yyCaptured.clear ();
         m_yyArgStart = 0;
         m_yyInError = false;
         m_yyFailedSerial = 0;
@@ -1998,6 +2002,8 @@ private:
     std::vector<YYSymbol> m_yyLookaheadStack;
     /** The symbols that were parsed, with the states after them. */
     std::vector<YYSymbol> m_yyStateStack;
+    /** The tokens of the capture list since the last other token. */
+    std::vector<YYCaptured> m_yyCaptured;
     /** The place in the state stack before the first symbol of the rule. */
     std::size_t m_yyArgStart = 0;
     /** Whether the parser is recovering from an error. */
@@ -2064,6 +2070,30 @@ struct CalcParser<Derived>::YYTypes
         static Result result (Result (Class::*) (Params...) const);
 
         /**
+         * For a member function with &.
+         *
+         * @tparam  Class
+         *          the class of the action.
+         * @tparam  Result
+         *          the type of its result.
+         * @return  the result of the action.
+         */
+        template <class Class, class Result>
+        static Result result (Result (Class::*) (Params...) &);
+
+        /**
+         * For a member function with const &.
+         *
+         * @tparam  Class
+         *          the class of the action.
+         * @tparam  Result
+         *          the type of its result.
+         * @return  the result of the action.
+         */
+        template <class Class, class Result>
+        static Result result (Result (Class::*) (Params...) const &);
+
+        /**
          * For a static member function.
          *
          * @tparam  Result
@@ -2092,6 +2122,34 @@ struct CalcParser<Derived>::YYValue : YYTypes::variant
      * @return  true if there is none.
      */
     bool empty () const { return this->index () == 0; }
+
+    /**
+     * Moves the value of a symbol here. The type does not have to be assignable.
+     *
+     * @tparam  I
+     *          the first alternative to look at.
+     * @param   yyFrom
+     *          the other value.
+     */
+    template <std::size_t I = 0>
+    void yyMoveFrom (YYValue& yyFrom)
+    {
+        if constexpr (std::is_move_assignable_v<YYValue>)
+        {
+            *this = std::move (yyFrom);
+        }
+        else if constexpr (I < std::variant_size_v<typename YYTypes::variant>)
+        {
+            if (auto* yyValuePtr = std::get_if<I> (&yyFrom))
+            {
+                this->template emplace<I> (std::move (*yyValuePtr));
+            }
+            else
+            {
+                yyMoveFrom<I + 1> (yyFrom);
+            }
+        }
+    }
 };
 
 /** A token of the capture list. */

@@ -1,0 +1,6 @@
+caught
+x: #a #b #c
+result 0
+caught
+y: #e
+result 0

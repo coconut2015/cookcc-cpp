@@ -82,10 +82,23 @@ namespace cookcc::xcc
             return escape (patternForXcc (text, nullptr));
         }
 
-        /** an XML comment; "--" cannot appear in one, so it is written "- -" */
+        /**
+         * An XML comment. "--" cannot appear in one, so it is written "- -". What XML cannot have
+         * is written "?": control characters, and bytes that are not UTF-8, which a file name can
+         * have.
+         */
         std::string
-        xmlComment (std::string text)
+        xmlComment (const std::string& s)
         {
+            std::string text;
+            for (std::size_t i = 0; i < s.size ();)
+            {
+                unsigned long cp = 0;
+                const std::size_t length = decodeUtf8 (s, i, cp);
+                const bool allowed = length != 0 && cp >= 0x20 && cp != 0xfffe && cp != 0xffff;
+                text += allowed ? s.substr (i, length) : "?";
+                i += length == 0 ? 1 : length;
+            }
             for (std::size_t i = text.find ("--"); i != std::string::npos; i = text.find ("--", i))
             {
                 text.replace (i, 2, "- -");

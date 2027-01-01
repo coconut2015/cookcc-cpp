@@ -1,0 +1,17 @@
+exit 1
+--- stdout
+--- stderr
+state_names.hpp:16:15: error: the lexer state 'class' needs another name, since 'class' is a C++ keyword
+state_names.hpp:18:15: error: the lexer state 'not' needs another name, since 'not' is a C++ keyword
+state_names.hpp:20:15: error: the lexer state 'int' needs another name, since 'int' is a C++ keyword
+state_names.hpp:22:15: error: the lexer state 'echo' needs another name, since 'echo' is a name of the generated class
+state_names.hpp:24:15: error: the lexer state 'reset' needs another name, since 'reset' is a name of the generated class
+state_names.hpp:26:15: error: the lexer state 'yy_scan0' needs another name, since 'yy_scan0' is a name of the generated class
+state_names.hpp:28:15: error: the lexer state 'yyText' needs another name, since 'yyText' is a name of the generated class
+state_names.hpp:30:15: error: the lexer state 'YYInput' needs another name, since 'YYInput' is a name of the generated class
+state_names.hpp:32:15: error: the lexer state 'm_yyBOL' needs another name, since 'm_yyBOL' is a name of the generated class
+state_names.hpp:34:15: error: the lexer state 'yy_states' needs another name, since 'yy_states' is a name of the generated class
+state_names.hpp:36:15: error: the lexer state 'StateParser' needs another name, since 'StateParser' is a name of the generated class
+state_names.hpp:38:15: error: the lexer state 'Derived' needs another name, since 'Derived' is a name of the generated class
+state_names.hpp:40:15: error: the lexer state 'getLineNumber' needs another name, since 'getLineNumber' is a name of the generated class
+13 errors.

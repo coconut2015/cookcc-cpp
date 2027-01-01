@@ -23,6 +23,7 @@ add_executable (unit_tests
     unit/libclang_test.cpp
     unit/tags_test.cpp
     unit/utf8_test.cpp
+    unit/xcc_test.cpp
     unit/xtx_test.cpp)
 target_include_directories (unit_tests PRIVATE "${PROJECT_SOURCE_DIR}/include")
 target_link_libraries (unit_tests PRIVATE cookcc_core doctest cookcc_warnings)
@@ -232,6 +233,7 @@ if (COOKCC_JAR)
         "ignore calc2 calc2::Calc test.input"
         "ignore calc3 calc3::Calc test.input"
         "ignore calc4 calc4::Calc test.input"
+        "ignore capturethrow CaptureThrow none"
         "api reset Reset reset.input"
         "api lookahead Lookahead lookahead.input"
         "api unknown Unknown unknown.input"
@@ -240,6 +242,9 @@ if (COOKCC_JAR)
         "values values Values values.input"
         "values nolexer outer::inner::NoLexer none"
         "values highchar HighChar none"
+        "values unnamed outer::Unnamed none"
+        "values constmember ConstMember none"
+        "values refmethod RefMethod none"
         "values nodes Nodes nodes.input"
         "names names Names names.input"
         "position nodepos NodePos nodepos.input"
@@ -281,7 +286,7 @@ if (COOKCC_JAR)
                   unreachable keep_grammar other_class
                   moved not_ours old_header dash_o read_only no_base no_base_include
                   no_base_derived no_base_old no_base_no_include parse_error comment_above left_out
-                  other_option)
+                  other_option spelling)
         add_test (NAME output.${case}
                   COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
                           -DTESTS=${CMAKE_CURRENT_SOURCE_DIR} -DCASE=${case}

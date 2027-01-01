@@ -148,6 +148,10 @@ TEST_CASE ("decodeStringLiteral")
     CHECK (decode ("R\"([0-9]+\\t)\"") == "[0-9]+\\t");
     CHECK (decode ("R\"xy(a)\"b)xy\"") == "a)\"b");
     CHECK (decode ("u8R\"(r)\"") == "r");
+    // a line end is \n, as for the compiler, also in a file with \r\n
+    CHECK (decode ("R\"(a\r\nb)\"") == "a\nb");
+    CHECK (decode ("R\"(\r\n\r\n)\"") == "\n\n");
+    CHECK (decode ("R\"(a\rb)\"") == "a\rb");
     CHECK (decode ("\"\"") == "");
     // errors
     CHECK (decode ("L\"x\"") == "ERROR: only ordinary and u8 string literals can be used");
@@ -351,4 +355,14 @@ TEST_CASE ("isIdentifier")
     CHECK (!isIdentifier ("1a"));
     CHECK (!isIdentifier ("a b"));
     CHECK (!isIdentifier ("a-b"));
+}
+
+TEST_CASE ("the places in a raw string with \\r\\n")
+{
+    std::string text;
+    std::vector<std::size_t> offsets;
+    CHECK (decodeStringLiteral ("R\"(a\r\nb)\"", text, &offsets) == "");
+    CHECK (text == "a\nb");
+    // R"( is 3 characters; the last one is that of )"
+    CHECK (offsets == std::vector<std::size_t>{3, 4, 6, 7});
 }

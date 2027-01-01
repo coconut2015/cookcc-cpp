@@ -112,7 +112,8 @@ comments that the lexer returns for other uses. It can be on any member function
 
 ``list`` drops the tokens. ``capture`` keeps them aside, and
 ``getCapturedTerminals (n)`` returns those that came right before symbol ``n`` of
-the rule, which has to be a token. Each one has a ``token`` and a ``value``.
+the rule, which has to be a token. Each one has a ``token`` and a ``value``. A token
+in ``capture`` has to be in ``list`` too.
 
 A parser without a lexer
 ------------------------
