@@ -318,8 +318,8 @@ namespace cookcc::output
          * @param   directives
          *          receives the preprocessor line of each line that is one.
          * @param   inside
-         *          receives for each line whether it goes on with something from the line before
-         * it.
+         *          receives for each line, and for the end of the file, whether it goes on
+         *          with something from the line before it.
          * @return  for each line whether it is a preprocessor line.
          */
         std::vector<bool>
@@ -328,7 +328,7 @@ namespace cookcc::output
         {
             std::vector<bool> is (lines.size (), false);
             directives.assign (lines.size (), {});
-            inside.assign (lines.size (), false);
+            inside.assign (lines.size () + 1, false);
             LineScanner scanner;
             for (std::size_t i = 0; i < lines.size (); ++i)
             {
@@ -336,6 +336,7 @@ namespace cookcc::output
                 std::size_t start = scanner.next (lines[i].text);
                 is[i] = directive (lines[i].text.substr (start), directives[i]);
             }
+            inside[lines.size ()] = scanner.inside ();
             return is;
         }
     }
@@ -454,7 +455,7 @@ namespace cookcc::output
                 // after a comment that starts on the line of the #include
                 ++at;
             }
-            if (at < lines.size () && inside[at])
+            if (inside[at])
             {
                 // it ends on the line of the class
                 at = lastInclude;
@@ -463,8 +464,7 @@ namespace cookcc::output
         else
         {
             at = boundary;
-            while (at > 0 && ((at < lines.size () && inside[at]) ||
-                              (isCommentLine (lines[at - 1].text) && !is[at - 1])))
+            while (at > 0 && (inside[at] || (isCommentLine (lines[at - 1].text) && !is[at - 1])))
             {
                 --at;
             }
@@ -476,7 +476,7 @@ namespace cookcc::output
                 {
                     ++after;
                 }
-                if (after == lines.size () || !inside[after])
+                if (!inside[after])
                 {
                     at = after;
                 }

@@ -15,20 +15,22 @@ public:
     [[cookcc::lex (R"(\xff)", token = '\377')]]
     [[cookcc::lex ("A", token = '\x41')]]
     [[cookcc::lex (R"(\')", token = '\'')]]
+    [[cookcc::lex (R"(\n)", token = '\n')]]
+    [[cookcc::lex ("[+]", token = '+')]]
     void single () {}
 
     [[cookcc::lex ("<<EOF>>", token = $)]]
     void eof () {}
 
-    [[cookcc::rule (all, R"('\xe9' '\xff' 'A' '\'')")]]
+    [[cookcc::rule (all, R"('\xe9' '\xff' 'A' '\'' '\n' '+')")]]
     void all () { std::cout << "all\n"; }
 
     static int testMain (int, char**)
     {
-        const std::string text = "\xe9\xff" "A'";
+        const std::string text = "\xe9\xff" "A'\n+";
         HighChar tokens;
         tokens.setInput (std::string_view (text));
-        for (int i = 0; i < 5; ++i)
+        for (int i = 0; i < 7; ++i)
         {
             std::cout << tokens.yyLex () << "\n";
         }

@@ -644,8 +644,8 @@ namespace cookcc::reader
                                 text.compare (before - ASK.size (), ASK.size (), ASK) == 0;
                             at += flag.size ();
                             // the end of the string, or \" in _Pragma ("...")
-                            if (!asked && at < text.size () &&
-                                (text[at] == '"' || text[at] == '\\'))
+                            const char next = text.c_str ()[at];
+                            if (!asked && (next == '"' || next == '\\'))
                             {
                                 // of the same length, so that the positions stay
                                 text[at - 1] = '-';

@@ -72,6 +72,10 @@ TEST_CASE ("an #include in a comment or a string is not one")
         {"const char* s = R\"(\n", 0},
         {"const char* s = R\"x(\n)\" /*\n)x\";\n", 1},
         {"const char* s = u8R\"(/*)\";\n", 1},
+        {"auto s = LR\"(/*)\" uR\"(/*)\" UR\"(/*)\";\n", 1},
+        {"auto s = UR\"(\n", 0},
+        {"\t/* a */\t", 1},
+        {"int i = 1.5; char c = '/'; /*\n", 0},
         {"const char* s = NOT_R\"(\";\n", 1},
         {"// a \\ \n", 0},
         {"/* a */ /* b */ ", 1},
@@ -111,6 +115,7 @@ TEST_CASE ("addInclude puts the #include outside comments")
         {"", "#include <b> /* c\n  d */ class A;\n"},
         {"#include <b> // c \\ \n  d\n", "class A;\n"},
         {"/* a */ #include <b> \\\n// c\n", "class A;\n"},
+        {"int i;\n", "/* a */\n\t// b\nclass A;\n"},
         {"#define B \\\n  // c\n", "class A;\n"},
         {"/* a */ #ifndef A_H\n/* b */ #define A_H\n", "class A;\n#endif\n"},
         {"#include <b>\n", "/* c\n  d */\nclass A;\n"},
@@ -129,4 +134,12 @@ TEST_CASE ("addInclude puts the #include outside comments")
         // and the next run finds it
         CHECK (findIncludes (added.text, "a.h", false).size () == 1);
     }
+}
+
+TEST_CASE ("addInclude at the end of a file, and after a line that is not there")
+{
+    CHECK (addInclude ("int i;", "a.h", 5).text == "int i;\n#include \"a.h\"\n");
+    CHECK (addInclude ("", "a.h", 0).text == "#include \"a.h\"\n");
+    // the whole file is an open comment
+    CHECK (addInclude ("/* a\n", "a.h", 5).text == "#include \"a.h\"\n/* a\n");
 }
