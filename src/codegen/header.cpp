@@ -134,10 +134,12 @@ namespace cookcc::codegen
                     r += c;
                 }
             }
-            // a backslash at the end of a // comment would continue it on the next line
-            if (!r.empty () && r.back () == '\\')
+            // a backslash at the end of a // comment would continue it on the next line, for GCC
+            // and Clang also with spaces after it
+            std::size_t last = r.find_last_not_of (' ');
+            if (last != std::string::npos && r[last] == '\\')
             {
-                r += " ";
+                r += " (ends with a backslash)";
             }
             return r;
         }
@@ -190,6 +192,19 @@ namespace cookcc::codegen
                 default:
                     return "";
             }
+        }
+
+        /**
+         * The value of a token that is a character literal. An escape can give a char above 127,
+         * which is negative where char is signed, but CookCC numbers the characters from 0 to 255.
+         */
+        std::string
+        charValue (const std::string& literal)
+        {
+            const bool numeric = literal.size () > 2 && literal[0] == '\'' && literal[1] == '\\' &&
+                                 (literal[2] == 'x' || literal[2] == 'o' ||
+                                  (literal[2] >= '0' && literal[2] <= '7'));
+            return numeric ? "static_cast<unsigned char> (" + literal + ")" : literal;
         }
 
         std::string
@@ -354,7 +369,7 @@ namespace cookcc::codegen
                 case model::TokenRef::Kind::Eof:
                     return "0";
                 case model::TokenRef::Kind::Char:
-                    return t.text;
+                    return charValue (t.text);
                 case model::TokenRef::Kind::Error:
                 case model::TokenRef::Kind::Name:
                 {

@@ -331,24 +331,27 @@ public:
         m_yyInputStack.pop_back ();
         m_yyInput = yySaved.input;
 
-        // the characters not yet matched go first, then those left over from the saved input
-        std::size_t yyCurLen = m_yyBufferEnd - m_yyMatchStart;
+        // the current token goes first, then the characters not yet matched, then those left over
+        // from the saved input
+        std::size_t yyTextLength = m_yyMatchStart - m_yyTextStart;
+        std::size_t yyCurLen = m_yyBufferEnd - m_yyTextStart;
         std::size_t yyTotal = yyCurLen + yySaved.leftOver.size ();
         if (m_yyBuffer.size () < yyTotal)
         {
             std::vector<char> yyBuffer (std::max (yyTotal, m_yyBufferSize));
-            std::copy (m_yyBuffer.begin () + static_cast<std::ptrdiff_t> (m_yyMatchStart),
+            std::copy (m_yyBuffer.begin () + static_cast<std::ptrdiff_t> (m_yyTextStart),
                        m_yyBuffer.begin () + static_cast<std::ptrdiff_t> (m_yyBufferEnd),
                        yyBuffer.begin ());
             m_yyBuffer.swap (yyBuffer);
         }
         else if (yyCurLen > 0)
         {
-            std::memmove (m_yyBuffer.data (), m_yyBuffer.data () + m_yyMatchStart, yyCurLen);
+            std::memmove (m_yyBuffer.data (), m_yyBuffer.data () + m_yyTextStart, yyCurLen);
         }
         std::copy (yySaved.leftOver.begin (), yySaved.leftOver.end (),
                    m_yyBuffer.begin () + static_cast<std::ptrdiff_t> (yyCurLen));
-        m_yyMatchStart = 0;
+        m_yyTextStart = 0;
+        m_yyMatchStart = yyTextLength;
         m_yyBufferEnd = yyTotal;
     }
 
@@ -366,7 +369,7 @@ public:
      * The text of the current token.
      *
      * @return  the text. It points into the lexer's buffer and stays valid until the next call to
-     *          yyLex ().
+     *          yyLex (), yyPopInput () or setBufferSize (). After the last two, call this again.
      */
     std::string_view yyText () const
     {
@@ -392,7 +395,8 @@ public:
     }
 
     /**
-     * Keeps the start of the current token and puts the rest back into the input.
+     * Keeps the start of the current token and puts the rest back into the input. Call it before
+     * the functions that change the input, such as yyPushInput ().
      *
      * @param   yyN
      *          the number of chars to keep.
@@ -506,8 +510,8 @@ public:
                 }
             }
         }
-        m_yyMatchStart = 0;
-        m_yyBufferEnd = 0;
+        // the text of the current token stays
+        m_yyBufferEnd = m_yyMatchStart;
     }
 
     /**
@@ -524,10 +528,18 @@ public:
         {
             throw std::logic_error ("cannot change the lexer buffer size at this moment");
         }
+        // the text of the current token stays
+        const std::string yyTokenText (yyText ());
         m_yyBufferSize = std::max<std::size_t> (yyBufferSize, 1);
-        m_yyMatchStart = 0;
-        m_yyBufferEnd = 0;
+        m_yyTextStart = 0;
+        m_yyMatchStart = yyTokenText.size ();
+        m_yyBufferEnd = m_yyMatchStart;
         m_yyBuffer.clear ();
+        if (!yyTokenText.empty ())
+        {
+            m_yyBuffer.resize (std::max (m_yyBufferSize, yyTokenText.size ()));
+            std::copy (yyTokenText.begin (), yyTokenText.end (), m_yyBuffer.begin ());
+        }
     }
 
     /**
@@ -875,8 +887,8 @@ private:
         yySaved.leftOver.assign (m_yyBuffer.data () + m_yyMatchStart,
                                  m_yyBufferEnd - m_yyMatchStart);
         m_yyInputStack.push_back (std::move (yySaved));
-        m_yyMatchStart = 0;
-        m_yyBufferEnd = 0;
+        // the text of the current token stays
+        m_yyBufferEnd = m_yyMatchStart;
     }
 
     /**
@@ -1019,6 +1031,8 @@ private:
             {
                 m_yyBufferEnd = 0;
             }
+            // the text of the last token is gone
+            m_yyTextStart = 0;
             m_yyMatchStart = 0;
         }
         else if (m_yyBufferEnd == m_yyBuffer.size ())

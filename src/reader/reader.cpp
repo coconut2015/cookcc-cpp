@@ -26,6 +26,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <map>
 #include <set>
 #include <utility>
 
@@ -33,7 +34,8 @@
 // the file once and, for each declaration, parses the [[...]] groups where C++ puts the
 // attributes of that declaration. Clang still warns once for each cookcc:: attribute it parsed;
 // a warning that no tag found by the scan accounts for is a tag the scan cannot see, such as one
-// written by a macro.
+// written by a macro. A #pragma can turn these warnings off, so the reader also looks for such tags
+// in the tokens and in the definitions of the macros.
 namespace cookcc::reader
 {
     namespace
@@ -165,6 +167,10 @@ namespace cookcc::reader
 
             void tokenize ();
             void collectExpansions ();
+            void collectNotCode ();
+            bool writesTag (const std::string& macro, bool inGroup,
+                            const std::map<std::string, CXCursor>& macros,
+                            std::set<std::string>& seen) const;
             std::string macroAt (unsigned offset) const;
 
             // --- finding tags
@@ -177,6 +183,7 @@ namespace cookcc::reader
             void visitScope (CXCursor scope);
             void visitClass (CXCursor c);
             void visitOutside (CXCursor c);
+            void findUnreadTags ();
             void checkUnreadTags ();
 
             // --- the model
@@ -218,7 +225,11 @@ namespace cookcc::reader
             std::vector<tags::Token> m_tokens;
             std::vector<unsigned> m_offsets;
             std::vector<Expansion> m_expansions;
-            /** line and column of the unknown-attribute warnings for cookcc:: tags */
+            /** the macro definitions, and the uses of macros in the file, in order */
+            std::vector<CXCursor> m_macros;
+            /** the preprocessor lines, and what #if leaves out, as offsets */
+            std::vector<std::pair<unsigned, unsigned>> m_notCode;
+            /** line and column of the cookcc:: tags that the compiler or findUnreadTags () found */
             std::vector<SourcePos> m_tagWarnings;
             /** line and column of the "cookcc" token of every tag the scan found */
             std::set<std::pair<unsigned, unsigned>> m_accounted;
@@ -285,6 +296,11 @@ namespace cookcc::reader
                         self->m_expansions.push_back ({self->offsetOf (clang_getRangeStart (ext)),
                                                        self->offsetOf (clang_getRangeEnd (ext)),
                                                        toString (clang_getCursorSpelling (c))});
+                        self->m_macros.push_back (c);
+                    }
+                    else if (c.kind == CXCursor_MacroDefinition)
+                    {
+                        self->m_macros.push_back (c);
                     }
                     return CXChildVisit_Continue;
                 },
@@ -581,6 +597,132 @@ namespace cookcc::reader
         }
 
         void
+        Reader::collectNotCode ()
+        {
+            std::size_t size = 0;
+            const char* text = clang_getFileContents (m_tu, m_file, &size);
+            unsigned line = 0;
+            for (std::size_t i = 0; text && i < m_tokens.size (); ++i)
+            {
+                if (m_tokens[i].kind == tags::TokenKind::Comment)
+                {
+                    continue;
+                }
+                if (m_tokens[i].text == "#" && m_tokens[i].pos.line != line)
+                {
+                    // a backslash at the end of the line continues it
+                    std::size_t end = m_offsets[i];
+                    for (std::size_t k = i; k < m_tokens.size () && m_offsets[k] <= end; ++k)
+                    {
+                        // so does a comment that goes on
+                        end = std::max (end, m_offsets[k] + m_tokens[k].text.size ());
+                        while (end < size && (text[end] != '\n' || text[end - 1] == '\\' ||
+                                              (text[end - 1] == '\r' && text[end - 2] == '\\')))
+                        {
+                            ++end;
+                        }
+                    }
+                    m_notCode.push_back ({m_offsets[i], (unsigned)end});
+                }
+                line = m_tokens[i].pos.line;
+            }
+            if (CXSourceRangeList* skipped = clang_getSkippedRanges (m_tu, m_file))
+            {
+                for (unsigned i = 0; i < skipped->count; ++i)
+                {
+                    m_notCode.push_back ({offsetOf (clang_getRangeStart (skipped->ranges[i])),
+                                          offsetOf (clang_getRangeEnd (skipped->ranges[i]))});
+                }
+                clang_disposeSourceRangeList (skipped);
+            }
+        }
+
+        // Whether a macro writes a cookcc tag, itself or with another macro. inGroup: it is used
+        // between "[[" and "]]", so that "cookcc" alone is the start of a tag. macros: the
+        // definitions at the place where it is used. seen: the macros that were looked at, since a
+        // macro can name itself.
+        bool
+        Reader::writesTag (const std::string& macro, bool inGroup,
+                           const std::map<std::string, CXCursor>& macros,
+                           std::set<std::string>& seen) const
+        {
+            auto definition = macros.find (macro);
+            if (definition == macros.end () || !seen.insert (macro).second)
+            {
+                return false;
+            }
+            CXToken* toks = nullptr;
+            unsigned n = 0;
+            clang_tokenize (m_tu, clang_getCursorExtent (definition->second), &toks, &n);
+            bool found = false;
+            std::string before;
+            for (unsigned i = 0; i < n && !found; ++i)
+            {
+                std::string text = toString (clang_getTokenSpelling (m_tu, toks[i]));
+                inGroup = inGroup ? !(text == "]" && before == "]") : text == "[" && before == "[";
+                found = (inGroup && text == "cookcc") || writesTag (text, inGroup, macros, seen);
+                before = text;
+            }
+            clang_disposeTokens (m_tu, toks, n);
+            return found;
+        }
+
+        // The compiler warns about each tag, but a #pragma in the file or in one that it includes
+        // can turn the warning off. This finds the tags that the scan did not read without it.
+        void
+        Reader::findUnreadTags ()
+        {
+            auto isCode = [this] (unsigned offset)
+            {
+                return std::none_of (m_notCode.begin (), m_notCode.end (), [offset] (const auto& r)
+                                     { return r.first <= offset && offset < r.second; });
+            };
+            // offsets of the macros between "[[" and "]]", outside the arguments of a tag
+            std::set<unsigned> inGroups;
+            for (std::size_t i = 0; i < m_tokens.size ();)
+            {
+                std::size_t end = tags::attributeGroupEnd (m_tokens, i);
+                if (end == 0 || !isCode (m_offsets[i]))
+                {
+                    ++i;
+                    continue;
+                }
+                // errors in the tags that were read are reported already
+                Diagnostics ignored;
+                for (const Tag& t : tags::parseAttributeGroup (m_tokens, i, end, ignored))
+                {
+                    m_tagWarnings.push_back (t.scopePos);
+                }
+                int depth = 0;
+                for (; i < end; ++i)
+                {
+                    depth += m_tokens[i].text == "(" ? 1 : m_tokens[i].text == ")" ? -1 : 0;
+                    if (depth == 0)
+                    {
+                        inGroups.insert (m_offsets[i]);
+                    }
+                }
+            }
+            std::map<std::string, CXCursor> macros;
+            for (CXCursor c : m_macros)
+            {
+                std::string name = toString (clang_getCursorSpelling (c));
+                if (c.kind == CXCursor_MacroDefinition)
+                {
+                    macros[name] = c;
+                    continue;
+                }
+                SourcePos pos = posOf (clang_getCursorLocation (c));
+                std::set<std::string> seen;
+                if (isCode (pos.offset) &&
+                    writesTag (name, inGroups.count (pos.offset) > 0, macros, seen))
+                {
+                    m_tagWarnings.push_back (pos);
+                }
+            }
+        }
+
+        void
         Reader::checkUnreadTags ()
         {
             std::set<std::pair<unsigned, unsigned>> reported;
@@ -666,7 +808,9 @@ namespace cookcc::reader
 
             tokenize ();
             collectExpansions ();
+            collectNotCode ();
             visitScope (clang_getTranslationUnitCursor (m_tu));
+            findUnreadTags ();
             checkUnreadTags ();
 
             if (m_classes.empty ())
@@ -1555,7 +1699,9 @@ namespace cookcc::reader
         // not resolve yet
         clang_parseTranslationUnit2 (
             index, file.c_str (), argv.data (), (int)argv.size (), nullptr, 0,
-            CXTranslationUnit_SingleFileParse | CXTranslationUnit_SkipFunctionBodies, &tu);
+            CXTranslationUnit_SingleFileParse | CXTranslationUnit_SkipFunctionBodies |
+                CXTranslationUnit_DetailedPreprocessingRecord,
+            &tu);
         EarlyOptions options;
         CXFile f = tu ? clang_getFile (tu, file.c_str ()) : nullptr;
         if (f)
@@ -1568,10 +1714,33 @@ namespace cookcc::reader
             CXToken* toks = nullptr;
             unsigned n = 0;
             clang_tokenize (tu, range, &toks, &n);
+            // what #if leaves out; for a macro that an #include may define, nothing is left out
+            std::vector<std::pair<unsigned, unsigned>> skipped;
+            auto offsetOf = [] (CXSourceLocation loc)
+            {
+                unsigned offset = 0;
+                clang_getExpansionLocation (loc, nullptr, nullptr, nullptr, &offset);
+                return offset;
+            };
+            if (CXSourceRangeList* ranges = clang_getSkippedRanges (tu, f))
+            {
+                for (unsigned i = 0; i < ranges->count; ++i)
+                {
+                    skipped.push_back ({offsetOf (clang_getRangeStart (ranges->ranges[i])),
+                                        offsetOf (clang_getRangeEnd (ranges->ranges[i]))});
+                }
+                clang_disposeSourceRangeList (ranges);
+            }
             std::vector<std::string> t;
             t.reserve (n);
             for (unsigned i = 0; i < n; ++i)
             {
+                const unsigned offset = offsetOf (clang_getTokenLocation (tu, toks[i]));
+                if (std::any_of (skipped.begin (), skipped.end (), [offset] (const auto& r)
+                                 { return r.first <= offset && offset < r.second; }))
+                {
+                    continue;
+                }
                 t.push_back (toString (clang_getTokenSpelling (tu, toks[i])));
             }
             clang_disposeTokens (tu, toks, n);

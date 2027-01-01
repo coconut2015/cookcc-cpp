@@ -72,6 +72,8 @@ if (COOKCC_JAR)
     set (lexer_tests
         "api api Api test.input"
         "api view View test.input"
+        "api tokentext TokenText none"
+        "api novalue NoValue none"
         "api unmatched Unmatched unmatched.input"
         "manystates manystates ManyStates test.input"
         # the examples of the user guide, docs_src/
@@ -103,6 +105,8 @@ if (COOKCC_JAR)
         "bol readerror ReadError none"
         "bol readavail ReadAvail none"
         "bol wraperror WrapError none"
+        "bol textbol TextBol none"
+        "escape backslash Backslash backslash.input"
         "escape classes Classes classes.input"
         "backup backup Backup backup.input"
         "backup gaps Gaps backup.input"
@@ -235,6 +239,7 @@ if (COOKCC_JAR)
         "conflict dangling Dangling dangling.input"
         "values values Values values.input"
         "values nolexer outer::inner::NoLexer none"
+        "values highchar HighChar none"
         "values nodes Nodes nodes.input"
         "names names Names names.input"
         "position nodepos NodePos nodepos.input"
@@ -275,7 +280,8 @@ if (COOKCC_JAR)
     foreach (case after_include crlf bom ifdef no_include namespace other_path relative_dir
                   unreachable keep_grammar other_class
                   moved not_ours old_header dash_o read_only no_base no_base_include
-                  no_base_derived no_base_old no_base_no_include parse_error)
+                  no_base_derived no_base_old no_base_no_include parse_error comment_above left_out
+                  other_option)
         add_test (NAME output.${case}
                   COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
                           -DTESTS=${CMAKE_CURRENT_SOURCE_DIR} -DCASE=${case}

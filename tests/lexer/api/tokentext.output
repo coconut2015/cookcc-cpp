@@ -1,0 +1,26 @@
+before: ''
+push 'push1' 5 5
+digit 1
+word 'in' 2 2
+end '' 0 0
+end '' 0 0
+word 'after' 5 5
+end '' 0 0
+word 'a' 1 1
+push 'push2' 5 5
+digit 2
+word 'in' 2 2
+end '' 0 0
+end '' 0 0
+end '' 0 0
+word 'one' 3 3
+drop 'drop' 4 4
+yyLess () called with 5, more than the length of the token
+size 'drop' 4 4
+end '' 0 0
+word 'b' 1 1
+pop 'pop' 3 3
+word 'c' 1 1
+word 'xy' 2 2
+word 'z' 1 1
+end '' 0 0

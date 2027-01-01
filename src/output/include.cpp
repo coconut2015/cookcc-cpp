@@ -143,38 +143,173 @@ namespace cookcc::output
         }
 
         /**
-         * The lines that are preprocessor lines, skipping block comments. Each line is a
-         * directive or not; a block comment that starts on a line hides the lines after it until
-         * its end.
+         * Follows the comments and strings of a file from line to line.
+         */
+        class LineScanner
+        {
+        public:
+            /**
+             * Whether the next line starts inside a comment or a string that goes on from the line
+             * before it.
+             */
+            bool
+            inside () const
+            {
+                return m_state != State::Code;
+            }
+
+            /**
+             * Reads a line.
+             *
+             * @param   line
+             *          the line without its line end.
+             * @return  where the line goes on after the comments at its start, or after the string
+             *          that it starts in.
+             */
+            std::size_t
+            next (std::string_view line)
+            {
+                std::size_t i = inside () ? skip (line, 0) : 0;
+                std::size_t start = i;
+                while (i < line.size ())
+                {
+                    char c = line[i];
+                    const bool first = trim (line.substr (start, i - start)).empty ();
+                    if (c == '/' && line.substr (i, 2) == "/*")
+                    {
+                        m_state = State::Block;
+                        i = skip (line, i + 2);
+                        start = first ? i : start;
+                    }
+                    else if (c == '/' && line.substr (i, 2) == "//")
+                    {
+                        m_state = State::LineComment;
+                        i = skip (line, i);
+                    }
+                    else if (c == '"' || c == '\'')
+                    {
+                        m_end = c;
+                        m_state = State::Quoted;
+                        i = skip (line, i + 1);
+                    }
+                    else if (isWordChar (c))
+                    {
+                        i = word (line, i);
+                    }
+                    else
+                    {
+                        ++i;
+                    }
+                }
+                return start;
+            }
+
+        private:
+            enum class State
+            {
+                Code,
+                Block,
+                /** a // comment */
+                LineComment,
+                /** a string or character literal */
+                Quoted,
+                Raw
+            };
+
+            /** Skips to the end of the comment or string, or of the line. */
+            std::size_t
+            skip (std::string_view line, std::size_t i)
+            {
+                if (m_state == State::Block || m_state == State::Raw)
+                {
+                    const std::string end = m_state == State::Block ? "*/" : m_end;
+                    std::size_t found = line.find (end, i);
+                    if (found == std::string_view::npos)
+                    {
+                        return line.size ();
+                    }
+                    m_state = State::Code;
+                    return found + end.size ();
+                }
+                for (; m_state == State::Quoted && i < line.size (); ++i)
+                {
+                    if (line[i] == '\\')
+                    {
+                        ++i;
+                    }
+                    else if (line[i] == m_end[0])
+                    {
+                        m_state = State::Code;
+                        return i + 1;
+                    }
+                }
+                // only a backslash at the end of the line continues these, for GCC and Clang also
+                // with spaces after it
+                std::string_view text = trim (line);
+                if (text.empty () || text.back () != '\\')
+                {
+                    m_state = State::Code;
+                }
+                return line.size ();
+            }
+
+            /** Skips a name, a number, or the start of a raw string. */
+            std::size_t
+            word (std::string_view line, std::size_t i)
+            {
+                const std::size_t start = i;
+                const bool number = line[i] >= '0' && line[i] <= '9';
+                while (i < line.size () &&
+                       (isWordChar (line[i]) || (number && line[i] == '\'' &&
+                                                 i + 1 < line.size () && isWordChar (line[i + 1]))))
+                {
+                    ++i;
+                }
+                std::string_view prefix = line.substr (start, i - start);
+                if (i < line.size () && line[i] == '"' &&
+                    (prefix == "R" || prefix == "u8R" || prefix == "uR" || prefix == "UR" ||
+                     prefix == "LR"))
+                {
+                    std::size_t open = line.find ('(', i);
+                    if (open != std::string_view::npos)
+                    {
+                        m_end = ")" + std::string (line.substr (i + 1, open - i - 1)) + "\"";
+                        m_state = State::Raw;
+                        i = skip (line, open + 1);
+                    }
+                }
+                return i;
+            }
+
+            State m_state = State::Code;
+            /** what ends the string */
+            std::string m_end;
+        };
+
+        /**
+         * The lines that are preprocessor lines, outside comments and strings.
+         *
+         * @param   lines
+         *          the lines of the file.
+         * @param   directives
+         *          receives the preprocessor line of each line that is one.
+         * @param   inside
+         *          receives for each line whether it starts inside a comment or a string.
+         * @return  for each line whether it is a preprocessor line.
          */
         std::vector<bool>
-        directiveLines (const std::vector<Line>& lines, std::vector<Directive>& directives)
+        directiveLines (const std::vector<Line>& lines, std::vector<Directive>& directives,
+                        std::vector<bool>& inside)
         {
             std::vector<bool> is (lines.size (), false);
             directives.assign (lines.size (), {});
-            bool inComment = false;
+            inside.assign (lines.size (), false);
+            LineScanner scanner;
             for (std::size_t i = 0; i < lines.size (); ++i)
             {
-                std::string_view text = lines[i].text;
-                if (inComment)
-                {
-                    std::size_t end = text.find ("*/");
-                    if (end == std::string_view::npos)
-                    {
-                        continue;
-                    }
-                    inComment = false;
-                    text = text.substr (end + 2);
-                }
-                is[i] = directive (text, directives[i]);
-                // a block comment that does not end on its line
-                std::size_t open = text.rfind ("/*");
-                if (open != std::string_view::npos &&
-                    text.find ("*/", open + 2) == std::string_view::npos &&
-                    text.substr (0, open).find ("//") == std::string_view::npos)
-                {
-                    inComment = true;
-                }
+                inside[i] = scanner.inside ();
+                std::size_t start = scanner.next (lines[i].text);
+                is[i] = directive (lines[i].text.substr (start), directives[i]);
             }
             return is;
         }
@@ -207,7 +342,8 @@ namespace cookcc::output
         std::vector<Include> found;
         std::vector<Line> lines = splitLines (text);
         std::vector<Directive> directives;
-        std::vector<bool> is = directiveLines (lines, directives);
+        std::vector<bool> inside;
+        std::vector<bool> is = directiveLines (lines, directives, inside);
         for (std::size_t i = 0; i < lines.size (); ++i)
         {
             if (is[i] && sameName (std::string (lastComponent (includePath (directives[i]))),
@@ -224,7 +360,8 @@ namespace cookcc::output
     {
         std::vector<Line> lines = splitLines (text);
         std::vector<Directive> directives;
-        std::vector<bool> is = directiveLines (lines, directives);
+        std::vector<bool> inside;
+        std::vector<bool> is = directiveLines (lines, directives, inside);
         std::size_t boundary = classLine > 0 ? classLine - 1 : 0;
         if (boundary > lines.size ())
         {
@@ -287,13 +424,37 @@ namespace cookcc::output
         if (lastInclude < lines.size () && !conditional)
         {
             at = lastInclude + 1;
+            while (at < boundary && inside[at])
+            {
+                // after a comment that starts on the line of the #include
+                ++at;
+            }
+            if (at < lines.size () && inside[at])
+            {
+                // it ends on the line of the class
+                at = lastInclude;
+            }
         }
         else
         {
             at = boundary;
-            while (at > 0 && isCommentLine (lines[at - 1].text) && !is[at - 1])
+            while (at > 0 && ((at < lines.size () && inside[at]) ||
+                              (isCommentLine (lines[at - 1].text) && !is[at - 1])))
             {
                 --at;
+            }
+            if (at < boundary && !isCommentLine (lines[at].text))
+            {
+                // the comment starts after something else, such as #pragma once: go after it
+                std::size_t after = at + 1;
+                while (after < boundary && inside[after])
+                {
+                    ++after;
+                }
+                if (after == lines.size () || !inside[after])
+                {
+                    at = after;
+                }
             }
         }
 
