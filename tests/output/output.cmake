@@ -21,7 +21,7 @@
 # CASE is the name of a <case>.hpp with a <case>.expected (the file after the #include is added),
 # or one of: other_path, relative_dir, unreachable, keep_grammar, other_class, moved, not_ours,
 # old_header, dash_o, read_only, no_base, no_base_include, no_base_derived, no_base_old,
-# no_base_no_include, parse_error, left_out, other_option.
+# no_base_no_include, parse_error, left_out, other_option, spelling.
 
 file (REMOVE_RECURSE "${WORK}")
 file (MAKE_DIRECTORY "${WORK}")
@@ -276,7 +276,7 @@ elseif (CASE STREQUAL "other_option")
           "#include \"config.h\"\n#if USE_OLD\n${old}#endif\n${text}")
     # -o says which one it is
     run (calc.hpp 0 "" -o calc_lexer.h)
-    run (calc.hpp 1 "error: the output of the grammar class is 'calc_lexer.h', but 'old.h' was found first in the file; write it as one string, remove any other \\[\\[cookcc::option\\]\\], or name the output with -o")
+    run (calc.hpp 1 "error: the output of the grammar class is 'calc_lexer.h', but 'old.h' was found first in the file; remove any other \\[\\[cookcc::option\\]\\], or name the output with -o")
     if (EXISTS "${WORK}/old.h")
         message (FATAL_ERROR "old.h was written")
     endif ()
@@ -284,6 +284,29 @@ elseif (CASE STREQUAL "other_option")
     if (NOT text MATCHES "yyLex" OR EXISTS "${WORK}/old.h")
         message (FATAL_ERROR "not written to calc_lexer.h alone")
     endif ()
+    # a macro does not write tags
+    file (READ "${dir}/after_include.expected" text)
+    file (WRITE "${WORK}/calc.hpp"
+          "#define OLD [[cookcc::option (base = Old, output = \"old.h\")]]\n${text}")
+    file (REMOVE "${header}")
+    run (calc.hpp 0 "")
+
+elseif (CASE STREQUAL "spelling")
+    # the ways to write the same strings
+    file (READ "${dir}/after_include.expected" text)
+    foreach (output [["calc_" "lexer.h"]] [[R"(calc_lexer.h)"]] [[u8"calc_lexer.h"]]
+                    [["calc\x5flexer.h"]] [[/* a */ "calc_" /* b */ "lexer.h"]])
+        string (REPLACE "output = \"calc_lexer.h\"" "output = ${output}" other "${text}")
+        if (other STREQUAL text)
+            message (FATAL_ERROR "no output in the grammar")
+        endif ()
+        file (WRITE "${WORK}/calc.hpp" "${other}")
+        file (REMOVE "${header}")
+        run (calc.hpp 0 "")
+        if (NOT EXISTS "${header}")
+            message (FATAL_ERROR "not written to calc_lexer.h for ${output}")
+        endif ()
+    endforeach ()
 
 else ()
     message (FATAL_ERROR "unknown case '${CASE}'")

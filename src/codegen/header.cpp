@@ -21,6 +21,7 @@
 #include "version.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -314,6 +315,7 @@ namespace cookcc::codegen
             std::string write (const std::string& source);
 
         private:
+            bool checkStateNames (const std::string& header) const;
             json lexer (const xtx::Lexer& lexer);
             bool rows (const xtx::Lexer& lexer, json& data);
             json lexerCases (const xtx::Lexer& lexer);
@@ -394,6 +396,88 @@ namespace cookcc::codegen
             return "0";
         }
 
+        /**
+         * The names that the generated class declares. Its members are indented by four spaces, and
+         * the code in them by more.
+         *
+         * @param   header
+         *          the generated header.
+         * @param   base
+         *          the name of the class.
+         * @return  each name as often as it is declared.
+         */
+        std::multiset<std::string>
+        declaredNames (const std::string& header, const std::string& base)
+        {
+            std::multiset<std::string> names;
+            // the definition after the placeholder
+            std::size_t at = header.rfind ("\nclass " + base + "\n{\n");
+            const std::size_t end = header.find ("\n};\n", at);
+            while (at < end)
+            {
+                const std::size_t start = at + 1;
+                at = header.find ('\n', start);
+                std::string line = header.substr (start, at - start);
+                if (line.size () < 5 || line.compare (0, 4, "    ") != 0 || line[4] == ' ' ||
+                    line[4] == '/' || line[4] == '{' || line[4] == '}' ||
+                    line.compare (4, 8, "template") == 0)
+                {
+                    continue;
+                }
+                // the name comes before the parameters, the size or the value
+                std::size_t last = std::min ({line.find (" ("), line.find (" ="), line.find ('['),
+                                              line.find (';'), line.find (" :"), line.size ()});
+                std::size_t first = last;
+                while (first > 0 &&
+                       (std::isalnum ((unsigned char)line[first - 1]) || line[first - 1] == '_'))
+                {
+                    --first;
+                }
+                names.insert (line.substr (first, last - first));
+            }
+            return names;
+        }
+
+        /** A lexer state becomes a constant of the generated class, so it needs a name for one. */
+        bool
+        HeaderWriter::checkStateNames (const std::string& header) const
+        {
+            static const std::string KEYWORDS =
+                " alignas alignof and and_eq asm auto bitand bitor bool break case catch "
+                "char char16_t char32_t class compl const const_cast constexpr continue "
+                "decltype default delete do double dynamic_cast else enum explicit export "
+                "extern false float for friend goto if inline int long mutable namespace "
+                "new noexcept not not_eq nullptr operator or or_eq private protected "
+                "public register reinterpret_cast return short signed sizeof static "
+                "static_assert static_cast struct switch template this thread_local throw "
+                "true try typedef typeid typename union unsigned using virtual void "
+                "volatile wchar_t while xor xor_eq ";
+            const std::string& base = m_g.options.base;
+            const std::multiset<std::string> declared = declaredNames (header, base);
+            bool ok = true;
+            std::set<std::string> reported;
+            for (const model::Lex& lex : m_g.lexes)
+            {
+                for (const std::string& name : lex.states)
+                {
+                    const bool keyword = KEYWORDS.find (" " + name + " ") != std::string::npos;
+                    // Derived is the parameter of the class template
+                    if ((keyword || name == base || name == "Derived" ||
+                         declared.count (name) > 1) &&
+                        reported.insert (name).second)
+                    {
+                        m_diags.error (lex.pos, "the lexer state '" + name +
+                                                    "' needs another name, since '" + name +
+                                                    (keyword ? "' is a C++ keyword"
+                                                             : "' is a name of the generated "
+                                                               "class"));
+                        ok = false;
+                    }
+                }
+            }
+            return ok;
+        }
+
         std::string
         HeaderWriter::write (const std::string& source)
         {
@@ -439,7 +523,12 @@ namespace cookcc::codegen
             {
                 data["parser"] = parser (*m_xtx.parser);
             }
-            return m_diags.hasErrors () ? std::string () : render ("header", data);
+            if (m_diags.hasErrors ())
+            {
+                return "";
+            }
+            std::string header = render ("header", data);
+            return checkStateNames (header) ? header : std::string ();
         }
 
         json

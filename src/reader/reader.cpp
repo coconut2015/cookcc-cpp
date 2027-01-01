@@ -98,6 +98,61 @@ namespace cookcc::reader
             return false;
         }
 
+        /**
+         * The tokens of a file.
+         *
+         * @param   tu
+         *          the parsed file.
+         * @param   file
+         *          the same file.
+         * @param   name
+         *          its name for messages.
+         * @return  its tokens.
+         */
+        std::vector<tags::Token>
+        readTokens (CXTranslationUnit tu, CXFile file, const std::string& name)
+        {
+            std::size_t size = 0;
+            clang_getFileContents (tu, file, &size);
+            CXSourceRange range =
+                clang_getRange (clang_getLocationForOffset (tu, file, 0),
+                                clang_getLocationForOffset (tu, file, (unsigned)size));
+            CXToken* toks = nullptr;
+            unsigned n = 0;
+            clang_tokenize (tu, range, &toks, &n);
+            std::vector<tags::Token> tokens;
+            tokens.reserve (n);
+            for (unsigned i = 0; i < n; ++i)
+            {
+                tags::Token t;
+                switch (clang_getTokenKind (toks[i]))
+                {
+                    case CXToken_Punctuation:
+                        t.kind = tags::TokenKind::Punctuation;
+                        break;
+                    case CXToken_Keyword:
+                        t.kind = tags::TokenKind::Keyword;
+                        break;
+                    case CXToken_Identifier:
+                        t.kind = tags::TokenKind::Identifier;
+                        break;
+                    case CXToken_Literal:
+                        t.kind = tags::TokenKind::Literal;
+                        break;
+                    case CXToken_Comment:
+                        t.kind = tags::TokenKind::Comment;
+                        break;
+                }
+                t.text = toString (clang_getTokenSpelling (tu, toks[i]));
+                t.pos.file = name;
+                clang_getExpansionLocation (clang_getTokenLocation (tu, toks[i]), nullptr,
+                                            &t.pos.line, &t.pos.column, &t.pos.offset);
+                tokens.push_back (std::move (t));
+            }
+            clang_disposeTokens (tu, toks, n);
+            return tokens;
+        }
+
         class Reader
         {
         public:
@@ -196,6 +251,7 @@ namespace cookcc::reader
             void buildShortcut (const Tag& tag, model::Grammar& g);
             void buildIgnore (const Tag& tag, model::Grammar& g);
             void checkTokens (model::Grammar& g);
+            void checkIgnores (const model::Grammar& g);
 
             void
             account (const std::vector<Tag>& tags)
@@ -238,42 +294,12 @@ namespace cookcc::reader
         void
         Reader::tokenize ()
         {
-            std::size_t size = 0;
-            clang_getFileContents (m_tu, m_file, &size);
-            CXSourceRange range =
-                clang_getRange (clang_getLocationForOffset (m_tu, m_file, 0),
-                                clang_getLocationForOffset (m_tu, m_file, (unsigned)size));
-            CXToken* toks = nullptr;
-            unsigned n = 0;
-            clang_tokenize (m_tu, range, &toks, &n);
-            m_tokens.reserve (n);
-            for (unsigned i = 0; i < n; ++i)
+            m_tokens = readTokens (m_tu, m_file, m_fileName);
+            m_offsets.reserve (m_tokens.size ());
+            for (const tags::Token& t : m_tokens)
             {
-                tags::Token t;
-                switch (clang_getTokenKind (toks[i]))
-                {
-                    case CXToken_Punctuation:
-                        t.kind = tags::TokenKind::Punctuation;
-                        break;
-                    case CXToken_Keyword:
-                        t.kind = tags::TokenKind::Keyword;
-                        break;
-                    case CXToken_Identifier:
-                        t.kind = tags::TokenKind::Identifier;
-                        break;
-                    case CXToken_Literal:
-                        t.kind = tags::TokenKind::Literal;
-                        break;
-                    case CXToken_Comment:
-                        t.kind = tags::TokenKind::Comment;
-                        break;
-                }
-                t.text = toString (clang_getTokenSpelling (m_tu, toks[i]));
-                t.pos = posOf (clang_getTokenLocation (m_tu, toks[i]));
                 m_offsets.push_back (t.pos.offset);
-                m_tokens.push_back (std::move (t));
             }
-            clang_disposeTokens (m_tu, toks, n);
         }
 
         void
@@ -921,7 +947,11 @@ namespace cookcc::reader
 
                 if (!g.options.base.empty ())
                 {
-                    m_basePrefix = g.options.base + "<" + g.qualifiedName + ">::";
+                    // spelled as in the canonical types, with (anonymous namespace)
+                    m_basePrefix = g.options.base + "<" +
+                                   toString (clang_getTypeSpelling (
+                                       clang_getCanonicalType (clang_getCursorType (c)))) +
+                                   ">::";
                 }
                 std::size_t method = addMethod (m.cursor, g);
                 for (const Tag& tag : actionTags)
@@ -938,6 +968,7 @@ namespace cookcc::reader
             }
 
             checkTokens (g);
+            checkIgnores (g);
             if (g.lexes.empty () && g.rules.empty () && !m_diags.hasErrors ())
             {
                 m_diags.error (g.pos, "the grammar class '" + g.className +
@@ -1540,6 +1571,20 @@ namespace cookcc::reader
             }
         }
 
+        // CookCC takes the lists of all the tags as one, which cannot be empty.
+        void
+        Reader::checkIgnores (const model::Grammar& g)
+        {
+            if (!g.ignores.empty () &&
+                std::all_of (g.ignores.begin (), g.ignores.end (),
+                             [] (const model::Ignore& i) { return i.list.empty (); }))
+            {
+                m_diags.error (g.ignores[0].pos,
+                               "[[cookcc::ignore]] with capture = needs list = too, with all the "
+                               "tokens that the parser ignores");
+            }
+        }
+
         // Token names in token = and precedence = must be enumerators of the token enum.
         void
         Reader::checkTokens (model::Grammar& g)
@@ -1667,14 +1712,6 @@ namespace cookcc::reader
         CXFile f = tu ? clang_getFile (tu, file.c_str ()) : nullptr;
         if (f)
         {
-            std::size_t size = 0;
-            clang_getFileContents (tu, f, &size);
-            CXSourceRange range =
-                clang_getRange (clang_getLocationForOffset (tu, f, 0),
-                                clang_getLocationForOffset (tu, f, (unsigned)size));
-            CXToken* toks = nullptr;
-            unsigned n = 0;
-            clang_tokenize (tu, range, &toks, &n);
             // what #if leaves out; for a macro that an #include may define, nothing is left out
             std::vector<std::pair<unsigned, unsigned>> skipped;
             auto offsetOf = [] (CXSourceLocation loc)
@@ -1692,76 +1729,63 @@ namespace cookcc::reader
                 }
                 clang_disposeSourceRangeList (ranges);
             }
-            std::vector<std::string> t;
-            t.reserve (n);
-            for (unsigned i = 0; i < n; ++i)
-            {
-                const unsigned offset = offsetOf (clang_getTokenLocation (tu, toks[i]));
-                if (std::any_of (skipped.begin (), skipped.end (), [offset] (const auto& r)
-                                 { return r.first <= offset && offset < r.second; }))
+            // and macros, which cannot write tags
+            clang_visitChildren (
+                clang_getTranslationUnitCursor (tu),
+                [] (CXCursor c, CXCursor, CXClientData data)
                 {
-                    continue;
-                }
-                t.push_back (toString (clang_getTokenSpelling (tu, toks[i])));
-            }
-            clang_disposeTokens (tu, toks, n);
-
-            auto unquote = [] (const std::string& s)
-            {
-                if (s.size () < 2 || s.front () != '"' || s.back () != '"')
-                {
-                    return s;
-                }
-                std::string out;
-                for (std::size_t k = 1; k + 1 < s.size (); ++k)
-                {
-                    if (s[k] == '\\' && k + 2 < s.size ())
+                    if (c.kind == CXCursor_MacroDefinition &&
+                        clang_Location_isFromMainFile (clang_getCursorLocation (c)))
                     {
-                        ++k;
+                        unsigned begin = 0;
+                        unsigned end = 0;
+                        CXSourceRange extent = clang_getCursorExtent (c);
+                        clang_getExpansionLocation (clang_getRangeStart (extent), nullptr, nullptr,
+                                                    nullptr, &begin);
+                        clang_getExpansionLocation (clang_getRangeEnd (extent), nullptr, nullptr,
+                                                    nullptr, &end);
+                        ((std::vector<std::pair<unsigned, unsigned>>*)data)
+                            ->push_back ({begin, end});
                     }
-                    out += s[k];
-                }
-                return out;
+                    return CXChildVisit_Continue;
+                },
+                &skipped);
+            std::vector<tags::Token> tokens = readTokens (tu, f, file);
+            auto isSkipped = [&skipped] (const tags::Token& t)
+            {
+                return std::any_of (skipped.begin (), skipped.end (), [&t] (const auto& r)
+                                    { return r.first <= t.pos.offset && t.pos.offset < r.second; });
             };
-            for (std::size_t i = 0; i + 1 < t.size (); ++i)
+            tokens.erase (std::remove_if (tokens.begin (), tokens.end (), isSkipped),
+                          tokens.end ());
+            // the real parse reports the errors in the tags
+            Diagnostics ignored;
+            for (std::size_t i = 0; i < tokens.size (); ++i)
             {
-                if (t[i] != "option" || t[i + 1] != "(")
+                const std::size_t end = tags::attributeGroupEnd (tokens, i);
+                if (end == 0)
                 {
                     continue;
                 }
-                // cookcc::option, or option in [[using cookcc: ...]]
-                bool tag = i >= 2 && t[i - 1] == "::" && t[i - 2] == "cookcc";
-                for (std::size_t j = i; !tag && j > 0 && t[j] != "[" && t[j] != "]"; --j)
+                for (const tags::Tag& tag : tags::parseAttributeGroup (tokens, i, end, ignored))
                 {
-                    tag = t[j] == ":" && j >= 2 && t[j - 1] == "cookcc" && t[j - 2] == "using";
-                }
-                if (!tag)
-                {
-                    continue;
-                }
-                int depth = 0;
-                for (std::size_t j = i + 1; j < t.size (); ++j)
-                {
-                    if (t[j] == "(")
+                    if (tag.name != "option")
                     {
-                        ++depth;
+                        continue;
                     }
-                    else if (t[j] == ")" && --depth == 0)
+                    for (const tags::Argument& arg : tag.args)
                     {
-                        break;
-                    }
-                    else if (depth == 1 && j + 2 < t.size () && t[j + 1] == "=")
-                    {
-                        if (t[j] == "base" && options.base.empty ())
+                        if (arg.name == "base" && options.base.empty ())
                         {
-                            options.base = unquote (t[j + 2]);
+                            options.base = arg.value.text;
                         }
-                        else if (t[j] == "output" && options.output.empty ())
+                        else if (arg.name == "output" && options.output.empty ())
                         {
-                            options.output = unquote (t[j + 2]);
+                            options.output = arg.value.text;
                         }
                     }
                 }
+                i = end - 1;
             }
         }
         if (tu)

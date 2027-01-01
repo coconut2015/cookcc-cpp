@@ -100,13 +100,25 @@ namespace cookcc::tags
             {
                 return "a string literal cannot have a suffix";
             }
-            out = std::string (s.substr (open + 1, s.size () - open - 1 - closing.size ()));
+            s = s.substr (open + 1, s.size () - open - 1 - closing.size ());
+            base += open + 1;
+            for (std::size_t i = 0; i < s.size (); ++i)
+            {
+                const std::size_t start = i;
+                if (s[i] == '\r' && i + 1 < s.size () && s[i + 1] == '\n')
+                {
+                    // the line end of the file, which is \n in the string
+                    ++i;
+                }
+                out += s[i];
+                if (offsets)
+                {
+                    offsets->push_back (base + start);
+                }
+            }
             if (offsets)
             {
-                for (std::size_t i = 0; i <= out.size (); ++i)
-                {
-                    offsets->push_back (base + open + 1 + i);
-                }
+                offsets->push_back (base + s.size ());
             }
             return "";
         }

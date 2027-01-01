@@ -23,7 +23,6 @@ public:
             m_yyStateStack.back ().end = m_yyStateStack.back ().start;
 ## endif
         }
-        std::vector<YYCaptured> yyCaptured;
         for (;;)
         {
             if (m_yyLookaheadStack.empty ())
@@ -42,14 +41,14 @@ public:
                 {
                     if (yyColumnIndex == 4)
                     {
-                        yyCaptured.push_back (YYCaptured{yyToken, std::move (yyValueRef ())});
+                        m_yyCaptured.push_back (YYCaptured{yyToken, std::move (yyValueRef ())});
                         continue;
                     }
                 }
                 m_yyLookaheadStack.emplace_back (yyToken, 0, std::move (yyValueRef ()));
                 m_yyLookaheadStack.back ().serial = ++m_yySerial;
-                m_yyLookaheadStack.back ().captured = std::move (yyCaptured);
-                yyCaptured.clear ();
+                m_yyLookaheadStack.back ().captured = std::move (m_yyCaptured);
+                m_yyCaptured.clear ();
 ## if positions
                 yyFindEnd ();
                 m_yyLookaheadStack.back ().start = m_yyStart;
@@ -619,7 +618,11 @@ private:
 ## if positions
         yyCoverAfter (m_yyLookaheadStack.back (), yyFailed);
 ## endif
-        m_yyLookaheadStack.erase (m_yyLookaheadStack.end () - 2);
+        // not with erase (), since a value may not be assignable
+        YYSymbol yyError = std::move (m_yyLookaheadStack.back ());
+        m_yyLookaheadStack.pop_back ();
+        m_yyLookaheadStack.pop_back ();
+        m_yyLookaheadStack.push_back (std::move (yyError));
         return true;
     }
 
@@ -628,6 +631,7 @@ private:
     {
         m_yyLookaheadStack.clear ();
         m_yyStateStack.clear ();
+        m_yyCaptured.clear ();
         m_yyArgStart = 0;
         m_yyInError = false;
         m_yyFailedSerial = 0;
@@ -638,6 +642,8 @@ private:
     std::vector<YYSymbol> m_yyLookaheadStack;
     /** The symbols that were parsed, with the states after them. */
     std::vector<YYSymbol> m_yyStateStack;
+    /** The tokens of the capture list since the last other token. */
+    std::vector<YYCaptured> m_yyCaptured;
     /** The place in the state stack before the first symbol of the rule. */
     std::size_t m_yyArgStart = 0;
     /** Whether the parser is recovering from an error. */

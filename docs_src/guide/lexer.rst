@@ -161,7 +161,8 @@ without its comments:
 
 - A state exists as soon as a tag names it. The generated class has a constant
   for each one. Always use the constants: their values depend on the table
-  format.
+  format. So a state cannot have the name of a C++ keyword, such as ``class``, or of
+  a member of the generated class, such as ``echo``.
 - ``yyPushLexerState ()`` switches too, and ``yyPopLexerState ()`` goes back.
 - Every state should have an ``<<EOF>>`` pattern, in case the input ends there.
 - ``[[cookcc::shortcut]]`` names a pattern that others use in braces, such as

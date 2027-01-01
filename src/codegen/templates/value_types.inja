@@ -51,6 +51,30 @@ struct {{ base }}<Derived>::YYTypes
         static Result result (Result (Class::*) (Params...) const);
 
         /**
+         * For a member function with &.
+         *
+         * @tparam  Class
+         *          the class of the action.
+         * @tparam  Result
+         *          the type of its result.
+         * @return  the result of the action.
+         */
+        template <class Class, class Result>
+        static Result result (Result (Class::*) (Params...) &);
+
+        /**
+         * For a member function with const &.
+         *
+         * @tparam  Class
+         *          the class of the action.
+         * @tparam  Result
+         *          the type of its result.
+         * @return  the result of the action.
+         */
+        template <class Class, class Result>
+        static Result result (Result (Class::*) (Params...) const &);
+
+        /**
          * For a static member function.
          *
          * @tparam  Result
@@ -80,6 +104,36 @@ struct {{ base }}<Derived>::YYValue : YYTypes::variant
      * @return  true if there is none.
      */
     bool empty () const { return this->index () == 0; }
+## if hasParser
+
+    /**
+     * Moves the value of a symbol here. The type does not have to be assignable.
+     *
+     * @tparam  I
+     *          the first alternative to look at.
+     * @param   yyFrom
+     *          the other value.
+     */
+    template <std::size_t I = 0>
+    void yyMoveFrom (YYValue& yyFrom)
+    {
+        if constexpr (std::is_move_assignable_v<YYValue>)
+        {
+            *this = std::move (yyFrom);
+        }
+        else if constexpr (I < std::variant_size_v<typename YYTypes::variant>)
+        {
+            if (auto* yyValuePtr = std::get_if<I> (&yyFrom))
+            {
+                this->template emplace<I> (std::move (*yyValuePtr));
+            }
+            else
+            {
+                yyMoveFrom<I + 1> (yyFrom);
+            }
+        }
+    }
+## endif
 };
 ## if hasParser
 

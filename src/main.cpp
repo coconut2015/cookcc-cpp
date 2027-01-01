@@ -510,7 +510,7 @@ main (int argc, char** argv)
         diags.error (grammar.options.pos.file.empty () ? grammar.pos : grammar.options.pos,
                      "the output of the grammar class is '" + grammar.options.output.text +
                          "', but '" + early.output +
-                         "' was found first in the file; write it as one string, remove any other "
+                         "' was found first in the file; remove any other "
                          "[[cookcc::option]], or name the output with -o");
         return fail ();
     }

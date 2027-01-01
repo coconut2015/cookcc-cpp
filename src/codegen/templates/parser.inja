@@ -146,7 +146,7 @@ private:
 ##     else if rule.action == "value"
                 yyValueRef ().template emplace<{{ rule.type }}> ({{ rule.call }});
 ##     else if rule.action == "copy"
-                yyValueRef () = std::move (yyArgValue (1));
+                yyValueRef ().yyMoveFrom (yyArgValue (1));
 ##     else if rule.action == "appendNode"
                 this->template yyAppendNode<{{ rule.node }}, {{ rule.type }}> ({{ rule.size }});
 ##     else if rule.action == "makeNode"
