@@ -26,7 +26,8 @@ Input
    * - ``setBufferSize (n)``
      - The size of the buffer, 4096 by default. It grows for longer tokens.
    * - ``yyResetBuffer ()``
-     - Drops what was read but not matched yet.
+     - Drops what was read but not matched yet. With ``utf8 = true``, a character that was
+       only read in part stays in the input.
    * - ``reset ()``
      - Starts over. The input stays.
 
@@ -46,9 +47,9 @@ Lexer
    * - ``yyText ("name")``
      - The text of a named group. Exists when a pattern has one.
    * - ``yyLength ()``
-     - The length of the token. After ``yyLess (n)``, it is ``n``.
+     - The length of the token, in bytes. After ``yyLess (n)``, it is ``n``.
    * - ``yyLess (n)``
-     - Keeps ``n`` characters of the token, and puts the rest back.
+     - Keeps ``n`` bytes of the token, and puts the rest back.
    * - ``yyValue ()``
      - The value of the last token, a ``std::variant``. Exists when a token has a
        value and the class has no parser.

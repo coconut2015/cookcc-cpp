@@ -170,6 +170,9 @@ public:
         yyAddInputs (std::move (yySaved.positions));
 ## endif
         m_yyInput = yySaved.input;
+## if lexer.utf8
+        m_yyInput.inBuffer = std::min (m_yyInput.inBuffer, yySaved.leftOver.size ());
+## endif
 
         // the characters not yet matched go first, then those left over from the saved input
         std::size_t yyCurLen = m_yyBufferEnd - m_yyMatchStart;
@@ -221,7 +224,12 @@ public:
     /**
      * The length of the current token.
      *
+## if lexer.utf8
+     * @return  the number of bytes, as yyText ().size () has it. A character can be up to 4 bytes.
+     *          After yyLess (), it is the number of bytes kept.
+## else
      * @return  the number of chars. After yyLess (), it is the number of chars kept.
+## endif
      */
     std::size_t yyLength () const
     {
@@ -239,7 +247,12 @@ public:
      * Keeps the start of the current token and puts the rest back into the input.
      *
      * @param   yyN
+## if lexer.utf8
+     *          the number of bytes to keep. It should not end in the middle of a character, since no
+     *          pattern matches the rest of one.
+## else
      *          the number of chars to keep.
+## endif
      * @throws  std::out_of_range
      *          if the token is shorter than that.
      */
@@ -343,9 +356,19 @@ public:
         return m_yyLineNumber;
     }
 
+## if lexer.utf8
+    /**
+     * Drops the bytes that were read but not matched yet. If they end in the middle of a character,
+     * its bytes stay in the input, since it was not read completely.
+     */
+## else
     /** Drops the chars that were read but not matched yet. */
+## endif
     void yyResetBuffer ()
     {
+## if lexer.utf8
+        yyPutBackPart ();
+## endif
 ## if lexer.yywrap
         m_yyRetryState = -1;
 ## endif
@@ -590,6 +613,9 @@ public:
      */
     void reset ()
     {
+## if lexer.utf8
+        yyPutBackPart ();
+## endif
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
         m_yyBaseState = 0;
@@ -632,6 +658,60 @@ private:
         std::size_t size = 0;
         /** The place in the text in memory that is read next. */
         std::size_t pos = 0;
+## if lexer.utf8
+        /** Whether a byte order mark can come next. */
+        bool atStart = true;
+        /** The number of bytes that were taken out of the stream to look for a byte order mark. */
+        std::size_t markTaken = 0;
+        /** Bytes that are read again before the rest of the input. */
+        std::string again;
+        /** The number of bytes at the end of the lexer's buffer that came from here, or more. */
+        std::size_t inBuffer = 0;
+
+        /** The bytes of a byte order mark. */
+        static const char* yyMark ()
+        {
+            return "\xEF\xBB\xBF";
+        }
+
+        /**
+         * Skips a byte order mark at the start. This waits for more than one byte only after a byte
+         * that can start one. If the stream throws an exception, it can be called again.
+         *
+         * @return  the number of bytes skipped.
+         */
+        std::size_t skipMark ()
+        {
+            if (!atStart)
+            {
+                return 0;
+            }
+            if (stream)
+            {
+                std::streambuf* yySb = stream->rdbuf ();
+                while (yySb && *stream && markTaken < 3 &&
+                       std::char_traits<char>::eq_int_type (
+                           yySb->sgetc (), std::char_traits<char>::to_int_type (yyMark ()[markTaken])))
+                {
+                    yySb->sbumpc ();
+                    ++markTaken;
+                }
+            }
+            else if (size - pos >= 3 && std::memcmp (data + pos, yyMark (), 3) == 0)
+            {
+                pos += 3;
+                markTaken = 3;
+            }
+            atStart = false;
+            if (markTaken == 3)
+            {
+                return 3;
+            }
+            // the start of a byte order mark, but not all of it
+            again.assign (yyMark (), markTaken);
+            return 0;
+        }
+## endif
 
         /**
          * Reads what is available, at least one char unless the input is at its end. Like Java's
@@ -646,6 +726,14 @@ private:
          */
         long read (char* yyBuffer, std::size_t yyN)
         {
+## if lexer.utf8
+            if (!again.empty ())
+            {
+                std::size_t yyCount = again.copy (yyBuffer, yyN);
+                again.erase (0, yyCount);
+                return static_cast<long> (yyCount);
+            }
+## endif
             if (stream)
             {
                 std::streambuf* yySb = stream->rdbuf ();
@@ -1067,11 +1155,24 @@ private:
                                std::max<std::size_t> (1, m_yyBuffer.size () / 2));
         }
 
+## if lexer.utf8
+##   if lexer.position
+        // the byte order mark takes up no column
+        std::size_t yyMarkSize = m_yyInput.skipMark ();
+        (m_yyNextInputs.empty () ? m_yyEnd : m_yyNextInputs.back ().start).offset += yyMarkSize;
+##   else
+        m_yyInput.skipMark ();
+##   endif
+## endif
         long yyReadSize =
             m_yyInput.read (m_yyBuffer.data () + m_yyBufferEnd, m_yyBuffer.size () - m_yyBufferEnd);
         if (yyReadSize > 0)
         {
             m_yyBufferEnd += static_cast<std::size_t> (yyReadSize);
+## if lexer.utf8
+            m_yyInput.inBuffer = std::min (
+                m_yyInput.inBuffer + static_cast<std::size_t> (yyReadSize), m_yyBufferEnd);
+## endif
         }
         else if constexpr (yy_yywrap)
         {
@@ -1092,6 +1193,134 @@ private:
         return yyReadSize >= 0;
     }
 
+## if lexer.utf8
+    /**
+     * Whether a byte is inside a UTF-8 character, after its first byte.
+     *
+     * @param   yyCh
+     *          the byte.
+     * @return  true for 80 to BF.
+     */
+    static bool yyIsInside (char yyCh)
+    {
+        return (static_cast<unsigned char> (yyCh) & 0xC0) == 0x80;
+    }
+
+    /**
+     * The length of the character that starts with a byte.
+     *
+     * @param   yyCh
+     *          the byte.
+     * @return  the number of bytes, 1 if no longer character starts with it.
+     */
+    static std::size_t yyBytes (char yyCh)
+    {
+        const unsigned char yyFirst = static_cast<unsigned char> (yyCh);
+        return yyFirst < 0xC2 || yyFirst > 0xF4 ? 1 : yyFirst < 0xE0 ? 2 : yyFirst < 0xF0 ? 3 : 4;
+    }
+
+    /**
+     * Whether bytes are the start of a character of 2 to 4 bytes, or all of it.
+     *
+     * @param   yyPos
+     *          the place of its first byte in the buffer.
+     * @param   yyCount
+     *          the number of bytes, at least 1 and no more than the character has.
+     * @return  false if no character starts with them.
+     */
+    bool yyIsPart (std::size_t yyPos, std::size_t yyCount) const
+    {
+        const char* const yyChars = m_yyBuffer.data () + yyPos;
+        if (yyCount > 1)
+        {
+            // the second byte excludes forms that are too long, surrogates, and what is above
+            // U+10FFFF
+            const unsigned char yyFirst = static_cast<unsigned char> (yyChars[0]);
+            const unsigned char yySecond = static_cast<unsigned char> (yyChars[1]);
+            if (yySecond < (yyFirst == 0xE0 ? 0xA0 : yyFirst == 0xF0 ? 0x90 : 0x80) ||
+                yySecond > (yyFirst == 0xED ? 0x9F : yyFirst == 0xF4 ? 0x8F : 0xBF))
+            {
+                return false;
+            }
+        }
+        for (std::size_t yyI = 2; yyI < yyCount; ++yyI)
+        {
+            if (!yyIsInside (yyChars[yyI]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Puts the first bytes of a character back into the input, if the buffer ends before the rest of
+     * it. Without them, the rest would not be a character.
+     */
+    void yyPutBackPart ()
+    {
+        const std::size_t yyMost =
+            std::min<std::size_t> (std::min (m_yyBufferEnd - m_yyMatchStart, m_yyInput.inBuffer), 3);
+        for (std::size_t yyCount = 1; yyCount <= yyMost; ++yyCount)
+        {
+            const std::size_t yyPos = m_yyBufferEnd - yyCount;
+            if (yyBytes (m_yyBuffer[yyPos]) > yyCount && yyIsPart (yyPos, yyCount))
+            {
+                m_yyInput.again.insert (0, m_yyBuffer.data () + yyPos, yyCount);
+                m_yyInput.inBuffer -= yyCount;
+                m_yyBufferEnd = yyPos;
+                return;
+            }
+        }
+    }
+
+    /**
+     * Goes over characters of the current token.
+     *
+     * @param   yyPos
+     *          where to start in the token.
+     * @param   yyCount
+     *          the number of characters.
+     * @param   yyEnd
+     *          the length of the token.
+     * @return  the place after them.
+     */
+    std::size_t yyNextChars (std::size_t yyPos, std::size_t yyCount, std::size_t yyEnd) const
+    {
+        for (; yyCount > 0 && yyPos < yyEnd; --yyCount)
+        {
+            ++yyPos;
+            while (yyPos < yyEnd && yyIsInside (m_yyBuffer[m_yyTextStart + yyPos]))
+            {
+                ++yyPos;
+            }
+        }
+        return yyPos;
+    }
+
+    /**
+     * Goes back over characters of the current token.
+     *
+     * @param   yyPos
+     *          the place after them in the token.
+     * @param   yyCount
+     *          the number of characters.
+     * @return  the place of the first of them.
+     */
+    std::size_t yyPrevChars (std::size_t yyPos, std::size_t yyCount) const
+    {
+        for (; yyCount > 0 && yyPos > 0; --yyCount)
+        {
+            --yyPos;
+            while (yyPos > 0 && yyIsInside (m_yyBuffer[m_yyTextStart + yyPos]))
+            {
+                --yyPos;
+            }
+        }
+        return yyPos;
+    }
+
+## endif
     /**
      * Finds the first of some chars in the current token.
      *

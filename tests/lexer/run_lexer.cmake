@@ -57,8 +57,8 @@ endif ()
 # the generated code that hide a lexer state, as /W4 of MSVC is.
 separate_arguments (flags UNIX_COMMAND "${CXXFLAGS}")
 if (MSVC)
-    # cl and clang-cl
-    list (PREPEND flags /nologo /std:c++17 /permissive- /EHsc /W4 /WX)
+    # cl and clang-cl; some grammars have characters outside ASCII
+    list (PREPEND flags /utf-8 /nologo /std:c++17 /permissive- /EHsc /W4 /WX)
     set (exe "${WORK}/lexer.exe")
     set (output "/Fo${WORK}/" "/Fe${exe}")
 else ()

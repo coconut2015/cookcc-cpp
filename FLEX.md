@@ -25,7 +25,6 @@ section 2). So a missing feature lands in one of two places:
 | Feature | Flex | CookCC today | Where it would go |
 |---|---|---|---|
 | `x` flag | `(?x:r)` ignores spaces and allows comments in `r` | Not supported. `(?i:)`, `(?s:)`, `(?:)` and `(?#...)` are | CookCC (pattern parser) |
-| `\a` and `\v` | Bell and vertical tab | Read as the letters `a` and `v`, without an error. This is a bug | CookCC (pattern parser) |
 | All states | `<*>r` belongs to every state, including exclusive ones | Each rule lists its states | CookCC (states) |
 | Case-insensitive grammar | `-i` / `%option case-insensitive` for every pattern | Only per pattern: the `nocase` attribute and `(?i:r)` | CookCC (option) |
 
@@ -68,7 +67,7 @@ section 2). So a missing feature lands in one of two places:
 | Feature | CookCC | Flex |
 |---|---|---|
 | Named groups | `(?<name>r)` in a pattern, read with `yyText ("name")` | Not supported |
-| Unicode | `unicode="true"` matches UTF-16 `char`s. `\u{1f600}` and whole characters above U+FFFF in `.`, sets and ranges | Bytes only |
+| Unicode | `unicode="true"` matches UTF-16 `char`s, and `utf8 = true` in cookcc-cpp matches characters in UTF-8 text. `\u{1f600}` and whole characters above U+FFFF in `.`, sets and ranges | Bytes only |
 | Token positions | The `position` option gives line, column and offset of each token, with a name for each input | `yylineno` only |
 | Variable trailing context | `r/s` where neither part has a fixed length is always split at the end of the longest `r` whose rest matches `s` | Allowed, but flex warns about "dangerous trailing context" (`zx*/xy*`) and can split in the wrong place |
 | Line mode | A `\n` ends the match right away, so the lexer never reads past the current line. For interactive input | `-I` is the closest: it does not read ahead more than it needs |
@@ -112,4 +111,3 @@ section 2). So a missing feature lands in one of two places:
   flex will look for first.
 - `REJECT` is the one runtime feature that needs CookCC's help. It also makes every lexer that uses
   it slower, as in flex, so it should stay opt in.
-- The `\a` and `\v` bug should be fixed in CookCC regardless of C++.

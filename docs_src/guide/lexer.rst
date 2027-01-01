@@ -65,8 +65,8 @@ Patterns follow flex. The most common ones are:
      - The end of the input.
 
 CookCC's :cookcc:`Pattern Syntax <lexer/patterns>` page describes all of them. It
-is written for Java, but the patterns are the same. Unicode patterns, such as
-``\u{1f600}``, do not work in C++ yet: the lexer matches bytes.
+is written for Java, but the patterns are the same. Characters outside ASCII, such
+as ``é`` or ``\u{1f600}``, need the option ``utf8 = true``; see `UTF-8 text`_.
 
 ``nocase = true`` in the tag ignores the case of the whole pattern:
 
@@ -143,8 +143,8 @@ class has no parser. A parser usually reads the next token before it uses the
 value of the last one, so cookcc-cpp reports an error for such a value. Return a
 ``std::string`` instead.
 
-``yyLess (n)`` keeps the first ``n`` characters of the match and puts the rest
-back into the input.
+``yyLess (n)`` keeps the first ``n`` bytes of the match and puts the rest back into
+the input.
 
 States and shortcuts
 --------------------
@@ -183,6 +183,92 @@ such group, ``yyText ("name")`` throws ``std::invalid_argument``.
 CookCC has to be able to tell where the group starts and ends, and reports an
 error when it cannot. See :cookcc:`Named groups <lexer/overview>` in its
 documentation for the rules.
+
+.. _lexer-utf8:
+
+UTF-8 text
+----------
+
+By default, a pattern matches bytes. With the option ``utf8 = true``, it matches the
+characters of UTF-8 text:
+
+.. literalinclude:: ../../tests/docs/utf8names.hpp
+   :language: cpp
+   :start-at: class [[cookcc::option
+
+For ``Zoë 東京 x``, it prints:
+
+.. literalinclude:: ../../tests/docs/utf8names.output
+   :language: text
+
+- ``.``, sets, ranges and ``nocase`` work on whole characters. Write a character as it
+  is, or as ``\u00e9`` or ``\u{1f600}``. ``\xE9`` in a pattern is the character ``é``, not a byte.
+- ``yyText ()`` is UTF-8. ``yyLength ()``, ``yyLess (n)`` and ``yyOffset ()`` count bytes, and
+  ``yyColumn ()`` counts characters. Do not let ``yyLess (n)`` cut a character in two.
+- A byte order mark at the start of an input is skipped.
+- No pattern matches a byte that is not part of a character, not even ``.``. The lexer
+  writes such a byte to the standard output, as it does with other input that no pattern
+  matches, and goes on.
+- The input has to be UTF-8. Convert UTF-16 and other encodings before you give them to
+  the lexer.
+- A set with many separate ranges, such as all letters of Unicode, makes the tables large.
+  It is better to match everything outside ASCII, as above, and check the characters in
+  the action.
+- Save the grammar file as UTF-8 if its patterns have characters outside ASCII, and give
+  MSVC the option ``/utf-8``.
+
+What Unicode support covers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With ``utf8 = true``, patterns can use every Unicode character, U+0000 to U+10FFFF, and
+``nocase`` works for the letters of all scripts, not only ASCII.
+
+``nocase`` compares one character with one character. It never matches one character with
+two or more, even where Unicode has such a rule:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 35 35
+
+   * - Pattern with ``nocase``
+     - Matches
+     - Does not match
+   * - ``ß``
+     - ``ß``, ``ẞ`` (U+1E9E)
+     - ``ss``, ``SS``
+   * - ``ss``
+     - ``ss``, ``SS``, ``sS``, and with ``ſ`` (U+017F) for an ``s``
+     - ``ß``, ``ẞ``
+   * - ``ﬁ`` (U+FB01, one character)
+     - ``ﬁ``
+     - ``fi``, ``FI``
+   * - ``σ``
+     - ``σ``, ``Σ``, ``ς``
+     -
+   * - ``i``
+     - ``i``, ``I``, ``İ`` (U+0130), ``ı`` (U+0131)
+     - ``i`` followed by U+0307, as one token
+
+Write both forms in the few patterns that need more: ``stra(ß|ss)e`` with ``nocase``
+matches ``Straße``, ``STRAẞE`` and ``STRASSE``.
+
+These are not supported:
+
+- **Equivalent forms.** ``é`` can be one character (U+00E9) or an ``e`` followed by U+0301.
+  They look the same, but a pattern matches only the form that it is written in, and ``.``
+  matches one character, not a letter with its accents. Normalize the input before you
+  give it to the lexer, or write both forms.
+- **Rules of one language.** ``i`` and ``I`` match each other in Turkish text too.
+- **Unicode properties**, such as ``\p{L}``. The named classes, such as ``[:alpha:]``, have
+  only ASCII characters. With ``nocase``, they also have the characters that match one of
+  their letters: ``[[:alpha:]]`` then matches ``ſ`` (U+017F) and the Kelvin sign (U+212A), but
+  not ``é``.
+- **Other encodings**, such as UTF-16. The input has to be UTF-8.
+
+The case forms are in the tables, so the lexer needs no Unicode library and does not depend
+on the locale. They come from the Java version that runs CookCC when you generate the lexer.
+Java 8 does not know letters that got a second case after Unicode 6.2, such as the Georgian
+capital letters. Use a newer Java if you need them. It does not change the table above.
 
 Lines
 -----

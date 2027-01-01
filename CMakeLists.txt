@@ -92,6 +92,7 @@ add_library (cookcc_core STATIC
     src/cookcc/xtx.cpp
     src/model/diagnostics.cpp
     src/model/grammar.cpp
+    src/model/utf8.cpp
     src/output/include.cpp
     src/reader/libclang.cpp
     src/reader/reader.cpp

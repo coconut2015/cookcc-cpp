@@ -270,6 +270,8 @@ namespace cookcc::xtx
             Lexer l;
             l.table = required (e, "table");
             l.unicode = boolean (e, "unicode");
+            // only UTF-8 lexers have it
+            l.utf8 = e.attribute ("utf8") && boolean (e, "utf8");
             l.eob = boolean (e, "eob");
             l.backup = boolean (e, "backup");
             l.bol = boolean (e, "bol");

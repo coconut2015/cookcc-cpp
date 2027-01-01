@@ -1,6 +1,7 @@
 // Unknown tags, unknown options and tags in the wrong place.
 
-class [[cookcc::option (lexer_table = "ecs", unicode = true, colour = "red"),
+class [[cookcc::option (lexer_table = "ecs", unicode = true, colour = "red",
+                         token_class = "T", rt = "r"),
          cookcc::lex ("x")]]
 Names
 {

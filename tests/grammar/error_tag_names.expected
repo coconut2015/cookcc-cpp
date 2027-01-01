@@ -1,13 +1,15 @@
 exit 1
 --- stdout
 --- stderr
-error_tag_names.hpp:3:46: error: option 'unicode' is not supported yet in cookcc-cpp
-error_tag_names.hpp:3:62: error: unknown option 'colour'; the options are base, bol, lexer_table, line_mode, long_tokens, output, parser_table, position, recovery, start, warn_backup and yywrap
-error_tag_names.hpp:4:18: error: 'cookcc::lex' does not go on a class
-error_tag_names.hpp:8:42: error: 'cookcc::lex' does not go on an enum
-error_tag_names.hpp:11:35: error: 'cookcc::rule' does not go on an enumerator
-error_tag_names.hpp:15:15: error: unknown tag 'cookcc::lexx'
-error_tag_names.hpp:18:15: error: 'cookcc::option' does not go on a member function
-error_tag_names.hpp:19:15: error: 'cookcc::tokens' does not go on a member function
-error_tag_names.hpp:20:15: error: 'cookcc::left' does not go on a member function
-9 errors.
+error_tag_names.hpp:3:46: error: option 'unicode' is for UTF-16 text in Java; for UTF-8 text, use utf8 = true
+error_tag_names.hpp:3:62: error: unknown option 'colour'; the options are base, bol, lexer_table, line_mode, long_tokens, output, parser_table, position, recovery, start, utf8, warn_backup and yywrap
+error_tag_names.hpp:4:26: error: option 'token_class' is not supported yet in cookcc-cpp
+error_tag_names.hpp:4:45: error: option 'rt' is not supported yet in cookcc-cpp
+error_tag_names.hpp:5:18: error: 'cookcc::lex' does not go on a class
+error_tag_names.hpp:9:42: error: 'cookcc::lex' does not go on an enum
+error_tag_names.hpp:12:35: error: 'cookcc::rule' does not go on an enumerator
+error_tag_names.hpp:16:15: error: unknown tag 'cookcc::lexx'
+error_tag_names.hpp:19:15: error: 'cookcc::option' does not go on a member function
+error_tag_names.hpp:20:15: error: 'cookcc::tokens' does not go on a member function
+error_tag_names.hpp:21:15: error: 'cookcc::left' does not go on a member function
+11 errors.

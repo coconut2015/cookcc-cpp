@@ -20,7 +20,7 @@ These functions tell where the current token is:
    * - ``yyLine ()``, ``yyColumn ()``
      - The line and column of the first character. Both start at 1.
    * - ``yyOffset ()``
-     - The number of characters before the token in its input.
+     - The number of bytes before the token in its input.
    * - ``yyEndLine ()``, ``yyEndColumn ()``, ``yyEndOffset ()``
      - The position right after the last character.
    * - ``yyInputName ()``
@@ -34,8 +34,9 @@ For example, this action reports a character that no other pattern matches:
    :end-before: // [other end]
    :dedent: 4
 
-- A column is one ``char``, so a tab is one column, and a character of UTF-8 text
-  can be several.
+- A column is one ``char``, so a tab is one column. With the option ``utf8 = true``, a
+  column is one character, but offsets still count bytes. A byte order mark counts for the
+  offset only.
 - Only ``\n`` ends a line. In a file with DOS line endings, the ``\r`` is the last
   column of its line.
 - Characters that trailing context or ``yyLess (n)`` gives back are not part of the

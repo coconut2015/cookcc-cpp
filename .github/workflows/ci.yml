@@ -15,9 +15,8 @@ permissions:
   contents: read
 
 env:
-  # coconut2015/cookcc master with a goto table for each nonterminal in the compressed parsers
-  # (PR 215), which yyParserGoto () needs
-  COOKCC_COMMIT: 2715ee59eda8cd68810e2d8114d6ffc8c05fa291
+  # coconut2015/cookcc master with the option utf8 for lexers (PR 266)
+  COOKCC_COMMIT: 2b8fce3295e620869a19c2b279b7ac283436c562
   LLVM_VERSION: '22'
 
 jobs:

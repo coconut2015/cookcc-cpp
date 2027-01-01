@@ -162,7 +162,7 @@ namespace cookcc::xtx
     {
         long value = 0;
         std::string id;
-        /** empty, default, surrogate or eof */
+        /** empty, default, surrogate, malformed or eof */
         std::string internal;
         bool newline = false;
         std::optional<Trail> trail;
@@ -179,6 +179,8 @@ namespace cookcc::xtx
     {
         std::string table;
         bool unicode = false;
+        /** the patterns match characters, and the tables read their UTF-8 bytes */
+        bool utf8 = false;
         bool eob = false;
         bool backup = false;
         bool bol = false;

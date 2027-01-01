@@ -304,6 +304,8 @@ namespace cookcc::model
         bool yywrap = false;
         /** keep the position of each token and symbol */
         bool position = false;
+        /** match characters in UTF-8 text, and not bytes */
+        bool utf8 = false;
         /** false: a syntax error ends the parse */
         bool recovery = true;
         /** the name of the generated base class; empty if not given */

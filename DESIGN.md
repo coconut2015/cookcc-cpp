@@ -514,7 +514,8 @@ converts back. Other C++ lexer generators (re2c, RE/flex) match UTF-8 bytes for 
 - `nocase` and character classes work on code points before they become byte sequences.
 - Trailing context and named groups count whole characters, not bytes; a forward scan must compare
   whole characters, since two characters can share a lead byte.
-- `yyLength ()` and columns: bytes or characters is a choice to make (open question 9).
+- `yyLength ()`, `yyLess (n)` and offsets count bytes, so that they agree with the size of
+  `yyText ()`. Columns count characters, as an editor shows them (question 9).
 
 CookCC computes the DFA, so this is a CookCC option exported through XTX, not something the tool can
 add on its own. The Java generator would not use it.
@@ -556,18 +557,19 @@ blocks first, and convert the token text back to UTF-8.
 - The cost is in exact Unicode classes. When a name may have only Unicode letters and digits, the
   byte DFA has 1,687 states, and the program is 947 KB against 135 KB with decoding in the loop. It
   is also up to 16% slower than the byte DFA above with Clang on WSL, but about the same with GCC
-  and on the Mac. `compressed` tables cannot hold that DFA: CookCC reports that it has 32,809
-  entries, and the limit is 32,767. A wide class, such as any character outside ASCII, with the
-  exact check in the action avoids this.
+  and on the Mac. A wide class, such as any character outside ASCII, with the exact check in the
+  action avoids this. The prototype's DFA did not fit in `compressed` tables. With CookCC's own
+  `-utf8`, the DFA for the same grammar has 1,548 states and fits, and the generated header is
+  284 KB, against 1,094 KB with `ecs`.
 
-The next step is an issue in CookCC for the option that builds the byte DFA.
+CookCC builds the byte DFA since its PR 266 (`-utf8`), and the option here is `utf8 = true`.
 
 ### Byte order mark
 
 Same approach as the Java docs: remove it once in the input layer, not with a rule (`^` matches at the
-start of every line). The generated input code checks the first bytes: `EF BB BF` is skipped;
-`FF FE` or `FE FF` means UTF-16, which the input layer converts to UTF-8 (or reports as an error, open
-question 10). The lexer itself never sees it and pays nothing.
+start of every line). With `utf8 = true`, the generated input code skips `EF BB BF` at the start of
+each input. The lexer itself never sees it and pays nothing. UTF-16 input is left to the user
+(question 10): `FF` and `FE` are bytes that no pattern matches.
 
 ## 10. Building the tool and packaging
 
@@ -654,7 +656,10 @@ decisions. Question 1 was answered by the M0 spikes and decided on 2026-12-18.
 8. Naming: snake_case options (`lexer_table`) to fit C++, or the Java names (`lexerTable`) for one
    vocabulary across languages? **Decided:** snake_case.
 9. With UTF-8 input, do `yyLength ()`, `yyLess (n)` and columns count bytes or characters?
-10. UTF-16 input: convert to UTF-8 in the input layer, or leave it to the user?
+   **Decided** (2026-12-30): bytes for `yyLength ()`, `yyLess (n)` and `yyOffset ()`, characters for
+   columns.
+10. UTF-16 input: convert to UTF-8 in the input layer, or leave it to the user? **Decided**
+    (2026-12-30): leave it to the user.
 11. Tool language: C++ on libclang (proposed) or Java on the Bytedeco presets? **Decided:** C++17 on
     libclang's C API.
 

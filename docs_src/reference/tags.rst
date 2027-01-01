@@ -124,6 +124,9 @@ The arguments of ``[[cookcc::option (...)]]`` are always named:
      - ``false``
      - Keeps the line, column and offset of tokens, symbols and nodes. See
        :doc:`../guide/positions`.
+   * - ``utf8``
+     - ``false``
+     - Matches the characters of UTF-8 text, and not bytes. See :ref:`lexer-utf8`.
    * - ``yywrap``
      - ``false``
      - Calls ``yyWrap ()`` at the end of each input.

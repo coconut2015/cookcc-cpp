@@ -15,6 +15,7 @@
  */
 #include "xcc/writer.hpp"
 
+#include "model/utf8.hpp"
 #include "tags/tag.hpp"
 
 #include <cstdio>
@@ -144,17 +145,27 @@ namespace cookcc::xcc
         bool
         Writer::checkPattern (const model::StringValue& pattern)
         {
-            for (std::size_t i = 0; i < pattern.text.size (); ++i)
+            for (std::size_t i = 0; i < pattern.text.size ();)
             {
-                unsigned char c = (unsigned char)pattern.text[i];
-                if (c >= 0x80)
+                unsigned long cp = 0;
+                std::size_t length = decodeUtf8 (pattern.text, i, cp);
+                if (!m_g.options.utf8 && length != 1)
                 {
-                    m_diags.error (
-                        tags::positionInString (pattern, i),
-                        "characters outside ASCII cannot be used in a pattern yet; match "
-                        "their UTF-8 bytes with pattern escapes such as \\xC3\\xA9");
+                    m_diags.error (tags::positionInString (pattern, i),
+                                   "characters outside ASCII in a pattern need the option "
+                                   "utf8 = true; without it, match their UTF-8 bytes with pattern "
+                                   "escapes such as \\xC3\\xA9");
                     return false;
                 }
+                if (length == 0)
+                {
+                    m_diags.error (tags::positionInString (pattern, i),
+                                   "the pattern has a byte that is not part of a UTF-8 character; "
+                                   "write the character itself or its code point, such as "
+                                   "\\u00e9");
+                    return false;
+                }
+                i += length;
             }
             return true;
         }
@@ -341,7 +352,7 @@ namespace cookcc::xcc
             line ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
             line (xmlComment ("written by cookcc-cpp from " + m_g.pos.file + ", class " +
                               m_g.qualifiedName));
-            line ("<cookcc>");
+            line (m_g.options.utf8 ? "<cookcc utf8=\"true\">" : "<cookcc>");
             writeTokens ();
             if (!m_g.lexes.empty () || !m_g.shortcuts.empty ())
             {
@@ -368,6 +379,7 @@ namespace cookcc::xcc
         {
             unsigned char c = (unsigned char)text[i];
             std::string piece;
+            std::size_t length = 1;
             if (c == '\t')
             {
                 piece = "\\t";
@@ -384,11 +396,18 @@ namespace cookcc::xcc
             {
                 piece = hex (c);
             }
+            else if (text.compare (i, 3, "\xEF\xBF\xBE") == 0 ||
+                     text.compare (i, 3, "\xEF\xBF\xBF") == 0)
+            {
+                // XML cannot have these two characters
+                piece = text[i + 2] == '\xBE' ? "\\ufffe" : "\\uffff";
+                length = 3;
+            }
             else
             {
                 piece = std::string (1, (char)c);
             }
-            // After an odd number of backslashes the control character is escaped, which in a
+            // After an odd number of backslashes such a character is escaped, which in a
             // pattern means the character itself: "\" and a tab is a tab. Its escape takes the
             // place of that backslash, which keeps its own offset.
             std::size_t backslashes = 0;
@@ -414,6 +433,7 @@ namespace cookcc::xcc
                     (*toText)[toText->size () - piece.size ()] = i - 1;
                 }
             }
+            i += length - 1;
         }
         if (toText)
         {

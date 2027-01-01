@@ -200,6 +200,22 @@ TEST_CASE ("xtx::read: a document")
     CHECK (p.array ("rules")->values.size () == 2);
 }
 
+TEST_CASE ("xtx::read: utf8 is there only for UTF-8 lexers")
+{
+    const std::string start = "<xtx version=\"1\"><lexer table=\"ecs\" unicode=\"false\" ";
+    const std::string end = "eob=\"false\" backup=\"false\" bol=\"false\" bolstates=\"false\" "
+                            "linemode=\"false\" yywrap=\"false\" position=\"false\"/></xtx>";
+    xtx::Document doc;
+    REQUIRE (xtx::read (start + end, doc) == "");
+    CHECK (!doc.lexer->utf8);
+    REQUIRE (xtx::read (start + "utf8=\"true\" " + end, doc) == "");
+    CHECK (doc.lexer->utf8);
+    REQUIRE (xtx::read (start + "utf8=\"false\" " + end, doc) == "");
+    CHECK (!doc.lexer->utf8);
+    CHECK (xtx::read (start + "utf8=\"yes\" " + end, doc) ==
+           "line 1: <lexer>: attribute utf8 is not true or false: 'yes'");
+}
+
 TEST_CASE ("xtx::read: errors")
 {
     CHECK (xtxError ("", "2") ==
@@ -358,6 +374,15 @@ TEST_CASE ("patternForXcc")
     CHECK (xcc::patternForXcc ("[^\\\n]", nullptr) == "[^\\n]");
     CHECK (xcc::patternForXcc ("\\\x01", &toText) == "\\x01");
     CHECK (toText == std::vector<std::size_t>{0, 1, 1, 1, 2});
+    // XML cannot have U+FFFE and U+FFFF, but it can have the characters around them
+    CHECK (xcc::patternForXcc ("a\xEF\xBF\xBF"
+                               "b",
+                               &toText) == "a\\uffffb");
+    CHECK (toText == std::vector<std::size_t>{0, 1, 1, 1, 1, 1, 1, 4, 5});
+    CHECK (xcc::patternForXcc ("\\\xEF\xBF\xBE", &toText) == "\\ufffe");
+    CHECK (toText == std::vector<std::size_t>{0, 1, 1, 1, 1, 1, 4});
+    CHECK (xcc::patternForXcc ("\xEF\xBF\xBD\xF0\x90\x80\x80", nullptr) ==
+           "\xEF\xBF\xBD\xF0\x90\x80\x80");
     // after an even number of backslashes it is not escaped: the backslashes stay
     CHECK (xcc::patternForXcc ("a\\\\\tb", nullptr) == "a\\\\\\tb");
     CHECK (xcc::patternForXcc ("\\\\\\\t", nullptr) == "\\\\\\t");

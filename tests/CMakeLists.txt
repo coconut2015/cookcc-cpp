@@ -22,6 +22,7 @@ add_executable (unit_tests
     unit/include_test.cpp
     unit/libclang_test.cpp
     unit/tags_test.cpp
+    unit/utf8_test.cpp
     unit/xtx_test.cpp)
 target_include_directories (unit_tests PRIVATE "${PROJECT_SOURCE_DIR}/include")
 target_link_libraries (unit_tests PRIVATE cookcc_core doctest cookcc_warnings)
@@ -78,6 +79,7 @@ if (COOKCC_JAR)
         "../docs tokens TokensMain tokens.input"
         "../docs comments Comments comments.input"
         "../docs settings Settings settings.input"
+        "../docs utf8names Utf8Names utf8names.input"
         "c c CLexer test.input"
         "trail trail1 Trail1 test.input"
         "trail trail2 Trail2 test.input"
@@ -122,7 +124,10 @@ if (COOKCC_JAR)
         "position poslines PosLines poslines.input"
         "position reset Reset reset.input"
         "position random RandomPos none"
-        "position randomline RandomLine none")
+        "position randomline RandomLine none"
+        "utf8 utf8 Utf8 utf8.input"
+        "utf8 utf8case Utf8Case utf8case.input"
+        "utf8 utf8pos Utf8Pos none")
     foreach (entry ${lexer_tests})
         separate_arguments (entry)
         list (GET entry 0 dir)
@@ -170,7 +175,8 @@ if (COOKCC_JAR)
         "backup gaps Gaps backup.input"
         "bol bol2 Bol2 test.input"
         "longtokens longtokens LongTokens longtokens.input"
-        "longtokens longlines LongLines longlines.input")
+        "longtokens longlines LongLines longlines.input"
+        "utf8 utf8 Utf8 utf8.input")
     foreach (entry ${lexer_buffer_tests})
         separate_arguments (entry)
         list (GET entry 0 dir)

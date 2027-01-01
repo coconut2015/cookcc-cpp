@@ -9,15 +9,25 @@ public:
     std::size_t yyLine () const { return m_yyStart.line; }
 
     /**
+## if lexer.utf8
+     * The column that the current token starts at. Each line starts at column 1, and each character,
+     * a tab too, is one column. So is each byte that is not part of a character.
+## else
      * The column that the current token starts at. Each line starts at column 1, and each char, a
      * tab too, is one column.
+## endif
      *
      * @return  the column of its first char.
      */
     std::size_t yyColumn () const { return m_yyStart.column; }
 
     /**
+## if lexer.utf8
+     * The number of bytes before the current token in its input, with the byte order mark if it has
+     * one.
+## else
      * The number of chars before the current token in its input.
+## endif
      *
      * @return  the offset of its first char.
      */
@@ -140,9 +150,50 @@ private:
             m_yyEnd.column = 1;
             yyBegin = static_cast<std::size_t> (static_cast<const char*> (yyFound) - yyChars) + 1;
         }
+## if lexer.utf8
+        m_yyEnd.column += yyCountChars (yyBegin, yyLimit);
+## else
         m_yyEnd.column += yyLimit - yyBegin;
+## endif
     }
 
+## if lexer.utf8
+    /**
+     * Counts the characters of a part of the buffer. Each byte that is not part of a character
+     * counts as one too.
+     *
+     * @param   yyBegin
+     *          the place of the first byte.
+     * @param   yyLimit
+     *          the place after the last byte.
+     * @return  the number of characters.
+     */
+    std::size_t yyCountChars (std::size_t yyBegin, std::size_t yyLimit) const
+    {
+        std::size_t yyCount = 0;
+        for (; yyBegin < yyLimit; ++yyCount)
+        {
+            yyBegin += yyCharLength (yyBegin, yyLimit);
+        }
+        return yyCount;
+    }
+
+    /**
+     * The length of a character.
+     *
+     * @param   yyPos
+     *          the place of its first byte in the buffer.
+     * @param   yyLimit
+     *          the place after the last byte that it can have.
+     * @return  the number of bytes, 1 if they are not a character.
+     */
+    std::size_t yyCharLength (std::size_t yyPos, std::size_t yyLimit) const
+    {
+        const std::size_t yyCount = yyBytes (m_yyBuffer[yyPos]);
+        return yyCount <= yyLimit - yyPos && yyIsPart (yyPos, yyCount) ? yyCount : 1;
+    }
+
+## endif
     /**
      * Removes the inputs that start within the next chars, which yyAdvance () went over. One that
      * starts right after them stays, for yyStartToken ().

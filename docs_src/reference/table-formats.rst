@@ -17,10 +17,10 @@ Lexer
    * - ``compressed``
      - The smallest and the slowest. The default.
    * - ``ecs``
-     - Characters that always behave the same share a column. Much faster than
+     - Bytes that always behave the same share a column. Much faster than
        ``compressed``, and small enough for most programs.
    * - ``full``
-     - One column for each character. Much larger than ``ecs``, and little faster without
+     - One column for each byte. Much larger than ``ecs``, and little faster without
        ``long_tokens``.
 
 The time of an SQL lexer with 218 keywords for 34 MB of text, compiled with clang 22 and
