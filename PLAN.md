@@ -65,9 +65,9 @@ Decided by the owner, 2026-12-17.
   option takes more than half of the speed.
 - Unicode input (D9). Decided on 2026-12-30, after a benchmark: the lexer matches UTF-8 bytes in its
   tables and does not decode the input. [DESIGN.md](DESIGN.md) section 9 has the numbers. CookCC
-  builds these tables since its PR 266. The option here is `utf8 = true`, in PR 35. Lengths and
-  offsets count bytes, columns count characters, and UTF-16 input is left to the user (owner,
-  2026-12-30; questions 9 and 10 there). The speed of the final lexers is not measured yet.
+  builds these tables since its PR 266. The option here is `utf8 = true`, done in PR 35, 2026-12-31.
+  Lengths and offsets count bytes, columns count characters, and UTF-16 input is left to the user
+  (owner, 2026-12-30; questions 9 and 10 there). The speed of the final lexers is not measured yet.
 - An unrolled scanning loop in `yyLex ()`, which tests for the end of the buffer once for every 4
   characters. It takes the place of CookCC's end-of-buffer marker (`-eob`), a `\0` after the last
   character read, which does not pay off in C++ (owner, 2026-12-30). Done in PR 34, 2026-12-31. The
