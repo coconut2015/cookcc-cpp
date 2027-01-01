@@ -76,9 +76,10 @@ So the build writes ``calc_parser.hpp`` next to ``calc.hpp``, in the source dire
 You can commit it, or add it to ``.gitignore``. Like other generated files, it is
 deleted by the ``clean`` target and written again by the next build.
 
-CMake looks for the option in the text of the file, so write it there as it is, not with
-a macro. It takes the first one, even one that ``#if 0`` leaves out, so remove old grammar
-classes instead of leaving them out that way.
+CMake looks for the option in the text of the file, so write the name there as a plain
+string, without a macro, a prefix such as ``R`` or an escape such as ``\x2e``. It takes
+the first one, even one that ``#if 0`` leaves out, so remove old grammar classes instead of
+leaving them out that way.
 
 Using one grammar in several targets
 ------------------------------------

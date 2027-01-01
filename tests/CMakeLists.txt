@@ -331,7 +331,16 @@ set_tests_properties (cli.no_args PROPERTIES WILL_FAIL ON)
 add_test (NAME cli.unknown_option COMMAND cookcc-cpp --no-such-option)
 set_tests_properties (cli.unknown_option PROPERTIES WILL_FAIL ON)
 
-add_test (NAME cli.no_output COMMAND cookcc-cpp grammar.hpp)
+add_test (NAME cli.no_grammar COMMAND cookcc-cpp no-such-file.hpp)
+set_tests_properties (cli.no_grammar PROPERTIES
+    PASS_REGULAR_EXPRESSION "^cookcc-cpp: error: cannot read 'no-such-file.hpp'")
+
+add_test (NAME cli.grammar_directory COMMAND cookcc-cpp ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties (cli.grammar_directory PROPERTIES
+    PASS_REGULAR_EXPRESSION "^cookcc-cpp: error: cannot read '[^\n]*tests'")
+
+add_test (NAME cli.no_output
+          COMMAND cookcc-cpp ${CMAKE_CURRENT_SOURCE_DIR}/grammar/calculator.hpp)
 set_tests_properties (cli.no_output PROPERTIES
     PASS_REGULAR_EXPRESSION "no output file: name it with \\[\\[cookcc::option \\(output = \"<file>\"\\)\\]\\] on the grammar class, relative to its file")
 

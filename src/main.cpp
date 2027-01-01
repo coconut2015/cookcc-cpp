@@ -102,7 +102,9 @@ namespace
     readFile (const std::string& name, std::string& text)
     {
         std::ifstream in (name, std::ios::binary);
-        if (!in)
+        std::error_code ec;
+        // a directory can be opened on some systems, but not read
+        if (!in || std::filesystem::is_directory (name, ec))
         {
             return false;
         }
@@ -404,6 +406,13 @@ main (int argc, char** argv)
         return 1;
     };
 
+    std::string source;
+    if (!readFile (header, source))
+    {
+        std::fprintf (stderr, "cookcc-cpp: error: cannot read '%s'\n", header.c_str ());
+        return 1;
+    }
+
     // The output is relative to the grammar file; -o replaces it. The grammar file includes it,
     // but it may not exist yet, and an old one may not match the grammar: the parse gets a
     // stand-in in memory, and -include of it when the grammar file does not include it yet.
@@ -424,12 +433,6 @@ main (int argc, char** argv)
         std::fprintf (stderr,
                       "cookcc-cpp: error: no output file: name it with [[cookcc::option (output "
                       "= \"<file>\")]] on the grammar class, relative to its file\n");
-        return 1;
-    }
-    std::string source;
-    if (!readFile (header, source))
-    {
-        std::fprintf (stderr, "cookcc-cpp: error: cannot read '%s'\n", header.c_str ());
         return 1;
     }
     std::vector<cookcc::output::Include> includes;
