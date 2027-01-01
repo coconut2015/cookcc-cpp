@@ -51,20 +51,28 @@ set (COOKCC_JAR "${_cookcc_jar}" CACHE FILEPATH "The CookCC jar (1.0.0 or newer)
 
 # The output option of the grammar class in a file, as an absolute path. The tool may not be built yet
 # when CMake needs the name, so this looks in the text for cookcc::option, or for option after "using
-# cookcc:".
+# cookcc:". The name can be in several strings, as the compiler joins them.
 function (_cookcc_output grammar result)
     file (READ "${grammar}" text)
+    # a backslash at the end of a line joins it with the next one
+    string (REGEX REPLACE "\\\\\r?\n" "" text "${text}")
     # Leave out the comments, but not what looks like one in a string. Each leaves its first '/', which
     # counts as a space below: in CMake 3.20, \1 has to be a group that always matches.
     string (REGEX REPLACE
-            "(\"[^\"\\\n]*(\\\\.[^\"\\\n]*)*\"|/)(/[^\n]*|\\*[^*]*\\*+([^/*][^*]*\\*+)*/)?" "\\1"
+            "(\"[^\"\\\n]*(\\\\.[^\"\\\n]*)*\"/?|/)(/[^\n]*|\\*[^*]*\\*+([^/*][^*]*\\*+)*/)?" "\\1"
             text "${text}")
     set (space "[ \t\r\n/]*")
-    string (REGEX MATCH
-            "cookcc${space}::?${space}option${space}\\(([^\"()]|\"[^\"]*\")*output${space}=${space}\"([^\"]+)\""
-            found "${text}")
-    set (name "${CMAKE_MATCH_2}")
-    if (NOT found)
+    set (option
+         "cookcc${space}::?${space}option${space}\\(([^\"()]|\"[^\"]*\")*output${space}=${space}")
+    string (REGEX MATCH "${option}((\"[^\"]*\"${space})+)[,)]" found "${text}")
+    string (REGEX REPLACE "\"([^\"]*)\"${space}" "\\1" name "${CMAKE_MATCH_2}")
+    string (REPLACE "\\\\" "/" name "${name}")
+    if ((NOT found AND text MATCHES "${option}") OR name MATCHES "\\\\")
+        message (FATAL_ERROR "cookcc_generate: CMake cannot read the output option of the grammar "
+                             "class in '${grammar}'; write its name as a plain string, without a "
+                             "prefix, an escape or a macro")
+    endif ()
+    if (name STREQUAL "")
         message (FATAL_ERROR "cookcc_generate: the grammar class in '${grammar}' does not name the "
                              "header to generate; add output = \"<file>\" to its "
                              "[[cookcc::option (...)]]")

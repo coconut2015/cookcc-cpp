@@ -32,7 +32,6 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
-#include <sstream>
 #include <string>
 #include <string_view>
 #ifdef _WIN32
@@ -102,14 +101,19 @@ namespace
     readFile (const std::string& name, std::string& text)
     {
         std::ifstream in (name, std::ios::binary);
-        if (!in)
+        std::error_code ec;
+        // a directory can be opened on some systems, but not read
+        if (!in || std::filesystem::is_directory (name, ec))
         {
             return false;
         }
-        std::ostringstream s;
-        s << in.rdbuf ();
-        text = s.str ();
-        return true;
+        text.clear ();
+        char buffer[16384];
+        while (in.read (buffer, sizeof (buffer)) || in.gcount () > 0)
+        {
+            text.append (buffer, static_cast<std::size_t> (in.gcount ()));
+        }
+        return !in.bad ();
     }
 
     bool
@@ -122,7 +126,7 @@ namespace
     }
 
     // Writes text unless the file already holds it, so that its time stamp moves only when it
-    // changes. Refuses to replace a file cookcc-cpp did not write.
+    // changes. Refuses to replace a file cookcc-cpp did not write, or that it cannot read.
     std::string
     updateFile (const std::string& name, const std::string& text)
     {
@@ -138,6 +142,10 @@ namespace
                 return "'" + name +
                        "' exists and was not written by cookcc-cpp; it is not replaced";
             }
+        }
+        else if (std::error_code ec; std::filesystem::exists (name, ec))
+        {
+            return "cannot read '" + name + "', which exists; it is not replaced";
         }
         return writeFile (name, text) ? "" : "cannot write '" + name + "'";
     }
@@ -404,6 +412,13 @@ main (int argc, char** argv)
         return 1;
     };
 
+    std::string source;
+    if (!readFile (header, source))
+    {
+        std::fprintf (stderr, "cookcc-cpp: error: cannot read '%s'\n", header.c_str ());
+        return 1;
+    }
+
     // The output is relative to the grammar file; -o replaces it. The grammar file includes it,
     // but it may not exist yet, and an old one may not match the grammar: the parse gets a
     // stand-in in memory, and -include of it when the grammar file does not include it yet.
@@ -424,12 +439,6 @@ main (int argc, char** argv)
         std::fprintf (stderr,
                       "cookcc-cpp: error: no output file: name it with [[cookcc::option (output "
                       "= \"<file>\")]] on the grammar class, relative to its file\n");
-        return 1;
-    }
-    std::string source;
-    if (!readFile (header, source))
-    {
-        std::fprintf (stderr, "cookcc-cpp: error: cannot read '%s'\n", header.c_str ());
         return 1;
     }
     std::vector<cookcc::output::Include> includes;

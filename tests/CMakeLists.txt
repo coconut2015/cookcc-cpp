@@ -286,7 +286,7 @@ if (COOKCC_JAR)
                   unreachable keep_grammar other_class
                   moved not_ours old_header dash_o read_only no_base no_base_include
                   no_base_derived no_base_old no_base_no_include parse_error comment_above left_out
-                  other_option spelling)
+                  other_option spelling unreadable)
         add_test (NAME output.${case}
                   COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=${COOKCC_JAR}
                           -DTESTS=${CMAKE_CURRENT_SOURCE_DIR} -DCASE=${case}
@@ -316,6 +316,13 @@ else ()
     message (WARNING "COOKCC_JAR is not set: the tests that run CookCC are left out")
 endif ()
 
+# a grammar file that cannot be read; this does not need CookCC
+add_test (NAME output.no_grammar
+          COMMAND "${CMAKE_COMMAND}" -DTOOL=$<TARGET_FILE:cookcc-cpp> -DJAR=none
+                  -DTESTS=${CMAKE_CURRENT_SOURCE_DIR} -DCASE=no_grammar
+                  -DWORK=${CMAKE_CURRENT_BINARY_DIR}/output/no_grammar
+                  -P ${CMAKE_CURRENT_SOURCE_DIR}/output/output.cmake)
+
 # the command line
 add_test (NAME cli.version COMMAND cookcc-cpp --version)
 set_tests_properties (cli.version PROPERTIES
@@ -331,7 +338,8 @@ set_tests_properties (cli.no_args PROPERTIES WILL_FAIL ON)
 add_test (NAME cli.unknown_option COMMAND cookcc-cpp --no-such-option)
 set_tests_properties (cli.unknown_option PROPERTIES WILL_FAIL ON)
 
-add_test (NAME cli.no_output COMMAND cookcc-cpp grammar.hpp)
+add_test (NAME cli.no_output
+          COMMAND cookcc-cpp ${CMAKE_CURRENT_SOURCE_DIR}/grammar/calculator.hpp)
 set_tests_properties (cli.no_output PROPERTIES
     PASS_REGULAR_EXPRESSION "no output file: name it with \\[\\[cookcc::option \\(output = \"<file>\"\\)\\]\\] on the grammar class, relative to its file")
 

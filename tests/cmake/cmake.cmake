@@ -228,6 +228,48 @@ class [[cookcc::option (base = B, /* \"old\" */ output = \"b.hpp\")]] A {}; // *
     output /**/ = /* \"old\" */ \"gen/b.hpp\" // c
     )]] A {};"
                "${WORK}/gen/b.hpp")
+    # a name in several strings, also with what looks like the end of one and the start of the next
+    output_of ("class [[cookcc::option (output = \"calc_\" \"b.hpp\", base = B)]] A {};"
+               "${WORK}/calc_b.hpp")
+    output_of ("class [[cookcc::option (base = B, output = \"gen\" // c
+    \"/\"/* d */\"\"\"b.hpp\")]] A {};"
+               "${WORK}/gen/b.hpp")
+    output_of ("class [[cookcc::option (output = \"gen\\\\b.hpp\")]] A {};" "${WORK}/gen/b.hpp")
+
+    # a comment right after a string
+    output_of ("class [[cookcc::option (bol = true, lexer_table = \"ecs\"/* c */,
+    output = \"b.hpp\"/* d */)]] A;"
+               "${WORK}/b.hpp")
+
+    # a backslash at the end of a line joins it with the next one
+    output_of ("// old \\\n[[cookcc::option (output = \"1.hpp\")]]
+class [[cookcc::option (output = \"b.\\\r\nhpp\" \\\n)]] A {};"
+               "${WORK}/b.hpp")
+
+    # names that CMake cannot read are errors, and not other names
+    file (WRITE "${WORK}/find.cmake" "set (COOKCC_JAR x)
+include (\"${SOURCE}/cmake/CookCC.cmake\")
+_cookcc_output (\"${WORK}/grammar.hpp\" found)
+message (\"found \${found}\")
+")
+    function (no_output_of text expect)
+        file (WRITE "${WORK}/grammar.hpp" "${text}")
+        execute_process (COMMAND "${CMAKE_COMMAND}" -P "${WORK}/find.cmake"
+                         RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE out)
+        string (REGEX REPLACE "[ \r\n]+" " " out "${out}")
+        if (code EQUAL 0 OR NOT out MATCHES "${expect}")
+            message (FATAL_ERROR "no '${expect}' in:\n${out}\nfor:\n${text}")
+        endif ()
+    endfunction ()
+    set (plain "write its name as a plain string")
+    no_output_of ("class [[cookcc::option (output = \"b\\x2ehpp\")]] A {};" "${plain}")
+    no_output_of ("class [[cookcc::option (output = R\"(b.hpp)\", base = B)]] A {};" "${plain}")
+    no_output_of ("class [[cookcc::option (output = u8\"b.hpp\")]] A {};" "${plain}")
+    no_output_of ("class [[cookcc::option (output = \"b\" R\"(.hpp)\")]] A {};" "${plain}")
+    no_output_of ("class [[cookcc::option (output = NAME)]] A {};" "${plain}")
+    no_output_of ("class [[cookcc::option (output = \"b\" NAME)]] A {};" "${plain}")
+    no_output_of ("class [[cookcc::option (output = \"\")]] A {};" "does not name the header")
+    no_output_of ("class [[cookcc::option (base = B)]] A {};" "does not name the header")
 
 elseif (CASE STREQUAL "no_output")
     file (COPY "${SOURCE}/examples/calculator" DESTINATION "${WORK}")
