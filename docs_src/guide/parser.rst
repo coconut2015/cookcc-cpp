@@ -59,9 +59,10 @@ The right-hand side can use these operators, which save writing helper rules:
 
 See :ref:`values-operators` for the values they give.
 
-A choice does not need the parentheses, but it is not the same as the alternatives of
-yacc. ``"A B | C"`` is ``"(A B | C)"``, one symbol, so there is only one value for the
-function to take. For alternatives with values of their own, write a tag for each:
+Alternatives do not need the parentheses: ``"A B | C"`` is the same as ``"(A B | C)"``.
+Unlike in yacc, ``|`` does not start another rule. All the alternatives together are one
+symbol, so there is only one value for the function to take. To give each alternative
+its own values, write a tag for each:
 
 .. code-block:: cpp
 
