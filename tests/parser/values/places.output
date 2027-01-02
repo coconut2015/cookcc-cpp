@@ -1,0 +1,25 @@
+a: captured 2 and 1, no value
+  line: no value, captured 0
+b: captured 0 and 0, no value
+  line: no value, captured 0
+pair c+d
+  line: no value, captured 0
+error: no value, captured 0
+  line: no value, captured 0
+h: captured 0 and 0, no value
+  line: no value, captured 0
+result 0
+live 0, assigned 0
+a: captured 2 and 1, no value
+  line: no value, captured 0
+b: captured 0 and 0, no value
+  line: no value, captured 0
+pair c+d
+  line: no value, captured 0
+dropped 1
+error: no value, captured 0
+  line: no value, captured 0
+h: captured 0 and 0, no value
+  line: no value, captured 0
+result 0
+live 0, assigned 0

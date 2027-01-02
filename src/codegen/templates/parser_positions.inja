@@ -137,17 +137,17 @@ private:
      */
     void yyFindRule ()
     {
-        m_yyRuleEnd = m_yyStateStack.back ().end;
+        m_yyRuleEnd.set (m_yyStateStack.back ().end);
         for (std::size_t yyI = m_yyArgStart + 1; yyI < m_yyStateStack.size (); ++yyI)
         {
             if (!m_yyStateStack[yyI].isEmpty)
             {
-                m_yyRuleStart = m_yyStateStack[yyI].start;
+                m_yyRuleStart.set (m_yyStateStack[yyI].start);
                 m_yyRuleEmpty = false;
                 return;
             }
         }
-        m_yyRuleStart = m_yyRuleEnd;
+        m_yyRuleStart.set (m_yyRuleEnd);
         m_yyRuleEmpty = true;
     }
 
