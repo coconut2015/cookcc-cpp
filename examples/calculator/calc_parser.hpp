@@ -1438,6 +1438,8 @@ public:
         {
             m_yyStateStack.emplace_back (0, 0);
         }
+        // the state at the top of the stack; the compiler can keep it in a register
+        int yyTopState = m_yyStateStack.back ().state;
         for (;;)
         {
             if (m_yyLookaheadCount == 0)
@@ -1473,7 +1475,7 @@ public:
                     yyColumnIndex = 1;
                 }
             }
-            int yyState = yyParserAction (m_yyStateStack.back ().state, yyColumnIndex);
+            int yyState = yyParserAction (yyTopState, yyColumnIndex);
 
             if (yyState > 0)
             {
@@ -1487,6 +1489,7 @@ public:
                 // shift
                 yyShift (yyState);
                 yyDropLookahead ();
+                yyTopState = yyState;
                 if constexpr (yy_recovery)
                 {
                     if (yyColumnIndex == 1)
@@ -1524,6 +1527,7 @@ public:
                         }
                         yySaveStates (m_yyStateStack.size () - 1);
                         m_yyStateStack.pop_back ();
+                        yyTopState = m_yyStateStack.back ().state;
                     }
                     else
                     {
@@ -1563,6 +1567,7 @@ public:
                 m_yyStateStack.pop_back ();
             }
             m_yyStateStack.emplace_back (-yyRule, yyState, std::move (yyValueRef ()));
+            yyTopState = yyState;
         }
     }
 
