@@ -227,6 +227,7 @@ if (COOKCC_JAR)
         "error reserved Reserved none"
         "error lexererror LexerError none"
         "error norecovery NoRecovery none"
+        "error expected Expected expected.input"
         "book lr0 Lr0 lr0.input"
         "tokenname tokenname TokenName tokenname.input"
         "ignore calc1 calc1::Calc test.input"

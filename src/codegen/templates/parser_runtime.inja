@@ -28,6 +28,8 @@ public:
         {
             if (m_yyLookaheadStack.empty ())
             {
+                // before the lexer, whose actions can call yyGetExpectedTokens () too
+                yyMarkStates ();
                 yyValueRef ().template emplace<0> ();
                 int yyToken = self ().yyLex ();
                 int yyColumnIndex = yyTokenColumn (yyToken);
@@ -81,6 +83,14 @@ public:
                 m_yyLookaheadStack.back ().state = yyState;
                 m_yyStateStack.push_back (std::move (m_yyLookaheadStack.back ()));
                 m_yyLookaheadStack.pop_back ();
+                if constexpr (yy_recovery)
+                {
+                    if (yyColumnIndex == 1)
+                    {
+                        // the next token was read before
+                        yyMarkStates ();
+                    }
+                }
                 continue;
             }
             if (yyState == 0)
@@ -121,6 +131,7 @@ public:
 ## if positions
                         yyCoverBefore (m_yyLookaheadStack.back (), m_yyStateStack.back ());
 ## endif
+                        yySaveStates (m_yyStateStack.size () - 1);
                         m_yyStateStack.pop_back ();
                     }
                     else
@@ -171,6 +182,7 @@ public:
             {
                 return yyResult;
             }
+            yySaveStates (m_yyArgStart + 1);
             while (m_yyStateStack.size () > m_yyArgStart + 1)
             {
                 m_yyStateStack.pop_back ();
@@ -227,6 +239,8 @@ public:
                 return "'\\t'";
             case '\\':
                 return "'\\\\'";
+            case '\'':
+                return "'\\''";
             default:
                 break;
         }
@@ -343,7 +357,8 @@ public:
     }
 
     /**
-     * The tokens that the parser can continue with. For yyParseError ().
+     * The tokens that can come next. In yyParseError (), they are those that could have come
+     * instead of the token that caused the error. The actions of the lexer can call this too.
      *
      * @return  the tokens in ascending order; 0 is the end of the input.
      */
@@ -354,6 +369,13 @@ public:
         {
             return yyTokens;
         }
+        // the states from before the reductions on the last token, which are not right for others
+        std::vector<int> yyStates;
+        for (std::size_t yyI = 0; yyI < m_yyKeptStates; ++yyI)
+        {
+            yyStates.push_back (m_yyStateStack[yyI].state);
+        }
+        yyStates.insert (yyStates.end (), m_yySavedStates.rbegin (), m_yySavedStates.rend ());
         for (int yyI = 0; yyI <= yy_maxTerminal; ++yyI)
         {
             int yyColumnIndex = yy_parser_ecs[yyI];
@@ -363,7 +385,7 @@ public:
             {
                 continue;
             }
-            if (yyIsExpected (yyColumnIndex))
+            if (yyIsExpected (yyStates, yyColumnIndex))
             {
                 yyTokens.push_back (yyI);
             }
@@ -440,17 +462,14 @@ private:
      * Whether the parser can shift a token, or accept. It goes through the reductions on a copy of
      * the states.
      *
+     * @param   yyStates
+     *          the states.
      * @param   yyColumnIndex
      *          the column of the token.
      * @return  true if it can.
      */
-    bool yyIsExpected (int yyColumnIndex) const
+    static bool yyIsExpected (std::vector<int> yyStates, int yyColumnIndex)
     {
-        std::vector<int> yyStates;
-        for (const YYSymbol& yySymbol : m_yyStateStack)
-        {
-            yyStates.push_back (yySymbol.state);
-        }
         // the limit is for ambiguous grammars that can reduce forever
         for (std::size_t yySteps = yyStates.size () + 10000; yySteps > 0; --yySteps)
         {
@@ -468,6 +487,27 @@ private:
             yyStates.push_back (yyParserGoto (yyStates.back (), yyRule));
         }
         return false;
+    }
+
+    /** Keeps the states for yyGetExpectedTokens () as they are now, before the next token. */
+    void yyMarkStates ()
+    {
+        m_yyKeptStates = m_yyStateStack.size ();
+        m_yySavedStates.clear ();
+    }
+
+    /**
+     * Saves the states that are about to be removed, for yyGetExpectedTokens ().
+     *
+     * @param   yySize
+     *          the number of states that stay.
+     */
+    void yySaveStates (std::size_t yySize)
+    {
+        while (m_yyKeptStates > yySize)
+        {
+            m_yySavedStates.push_back (m_yyStateStack[--m_yyKeptStates].state);
+        }
     }
 
     /**
@@ -639,6 +679,8 @@ private:
     {
         m_yyLookaheadStack.clear ();
         m_yyStateStack.clear ();
+        m_yyKeptStates = 0;
+        m_yySavedStates.clear ();
         m_yyCaptured.clear ();
         m_yyArgStart = 0;
         m_yyInError = false;
@@ -650,6 +692,10 @@ private:
     std::vector<YYSymbol> m_yyLookaheadStack;
     /** The symbols that were parsed, with the states after them. */
     std::vector<YYSymbol> m_yyStateStack;
+    /** The number of states on the stack that were there before the next token. */
+    std::size_t m_yyKeptStates = 0;
+    /** The states that were above them at that time, the last one first. */
+    std::vector<int> m_yySavedStates;
     /** The tokens of the capture list since the last other token. */
     std::vector<YYCaptured> m_yyCaptured;
     /** The place in the state stack before the first symbol of the rule. */
