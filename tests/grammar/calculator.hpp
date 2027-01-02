@@ -50,6 +50,9 @@ namespace calc
         [[cookcc::ignore (list = "SPACE COMMENT", capture = "COMMENT")]]
         int parseProgram () { return 0; }
 
+        [[cookcc::rule (stmt, "'.'", value = false)]]
+        int parseStop () { return 2; }
+
         [[cookcc::rule (stmt, "VARIABLE ASSIGN expr SEMICOLON", args = (1, 3))]]
         NodePtr parseAssign (const std::string& var, NodePtr&& expr);
 

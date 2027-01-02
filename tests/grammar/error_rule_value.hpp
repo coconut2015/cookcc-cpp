@@ -20,6 +20,10 @@ public:
     [[cookcc::rule (s, "D", value = 0)]]
     int zero ();
 
+    // both mistakes are reported
+    [[cookcc::rule (s, "D", args = 2, value = false)]]
+    long both (int a);
+
     [[cookcc::lex ("e", value = false)]]
     int lexer ();
 

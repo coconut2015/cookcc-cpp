@@ -489,10 +489,13 @@ namespace cookcc::codegen
                 if (known)
                 {
                     // an int needs no lookup, which an overload without a tag can make ambiguous
-                    add (key (m.result), m.result.kind == model::Type::Kind::Int
-                                             ? "int"
-                                             : "yyBare<decltype (yySignature<" + params +
-                                                   ">::result (&Derived::" + m.name + "))>");
+                    std::string code = "int";
+                    if (m.result.kind != model::Type::Kind::Int)
+                    {
+                        code = "yyBare<decltype (yySignature<" + params +
+                               ">::result (&Derived::" + m.name + "))>";
+                    }
+                    add (key (m.result), code);
                     more = true;
                 }
             }

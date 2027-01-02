@@ -22,7 +22,7 @@ public:
     [[cookcc::lex ("<<EOF>>", token = $)]]
     void eof ();
 
-    [[cookcc::rule (program, "a b c d e f g h i")]]
+    [[cookcc::rule (program, "a b c d e f g h i k")]]
     int program ();
 
     // another type
@@ -59,6 +59,13 @@ public:
 
     [[cookcc::rule (j, "'j'")]]
     int j ();
+
+    // no value from a rule
+    [[cookcc::rule (k, "'k' l", args = 2)]]
+    void k (long value);
+
+    [[cookcc::rule (l, "'l'")]]
+    void l ();
 
     // an action cannot return any value
     [[cookcc::rule (g, "'g'")]]
