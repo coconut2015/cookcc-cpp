@@ -192,16 +192,7 @@ public:
                 return yyResult;
             }
             yySaveStates (m_yyArgStart + 1);
-            while (m_yyStateStack.size () > m_yyArgStart + 1)
-            {
-                m_yyStateStack.pop_back ();
-            }
-            m_yyStateStack.emplace_back (-yyRule, yyState, std::move (yyValueRef ()));
-## if positions
-            m_yyStateStack.back ().start = std::move (m_yyRuleStart);
-            m_yyStateStack.back ().end = std::move (m_yyRuleEnd);
-            m_yyStateStack.back ().isEmpty = m_yyRuleEmpty;
-## endif
+            yyReplaceRule (yyRule, yyState);
             yyTopState = yyState;
         }
     }
@@ -582,6 +573,52 @@ private:
         yyTop.start = std::move (yyNext.start);
         yyTop.end = std::move (yyNext.end);
         yyTop.isEmpty = yyNext.isEmpty;
+## endif
+    }
+
+    /**
+     * Replaces the symbols of a rule with its nonterminal, which takes the value of the action. It
+     * takes the place of the first symbol, which is faster than to remove that one too.
+     *
+     * @param   yyRule
+     *          the rule.
+     * @param   yyState
+     *          the state after the nonterminal.
+     */
+    void yyReplaceRule (int yyRule, int yyState)
+    {
+        // not for an empty rule, nor if moving the value can throw: then no symbol may be left
+        const bool yyReuse = std::is_nothrow_move_constructible_v<YYValue> &&
+                             m_yyStateStack.size () > m_yyArgStart + 1;
+        const std::size_t yySize = m_yyArgStart + (yyReuse ? 2 : 1);
+        while (m_yyStateStack.size () > yySize)
+        {
+            m_yyStateStack.pop_back ();
+        }
+        if (!yyReuse)
+        {
+            m_yyStateStack.emplace_back (-yyRule, yyState, std::move (yyValueRef ()));
+        }
+        else
+        {
+            YYSymbol& yyFirst = m_yyStateStack.back ();
+            yyFirst.token = -yyRule;
+            yyFirst.state = yyState;
+            yyFirst.serial = 0;
+            yyFirst.isError = false;
+            // emptied first, so that the new value is constructed: an assignment could write to what
+            // the old one refers to
+            yyFirst.value.template emplace<0> ();
+            yyFirst.value.yyMoveFrom (yyValueRef ());
+## if parser.capture
+            yyFirst.captured.clear ();
+## endif
+        }
+## if positions
+        YYSymbol& yyTop = m_yyStateStack.back ();
+        yyTop.start = std::move (m_yyRuleStart);
+        yyTop.end = std::move (m_yyRuleEnd);
+        yyTop.isEmpty = m_yyRuleEmpty;
 ## endif
     }
 

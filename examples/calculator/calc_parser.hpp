@@ -1562,11 +1562,7 @@ public:
                 return yyResult;
             }
             yySaveStates (m_yyArgStart + 1);
-            while (m_yyStateStack.size () > m_yyArgStart + 1)
-            {
-                m_yyStateStack.pop_back ();
-            }
-            m_yyStateStack.emplace_back (-yyRule, yyState, std::move (yyValueRef ()));
+            yyReplaceRule (yyRule, yyState);
             yyTopState = yyState;
         }
     }
@@ -1919,6 +1915,43 @@ private:
         YYSymbol& yyTop = m_yyStateStack.back ();
         yyTop.serial = yyNext.serial;
         yyTop.isError = yyNext.isError;
+    }
+
+    /**
+     * Replaces the symbols of a rule with its nonterminal, which takes the value of the action. It
+     * takes the place of the first symbol, which is faster than to remove that one too.
+     *
+     * @param   yyRule
+     *          the rule.
+     * @param   yyState
+     *          the state after the nonterminal.
+     */
+    void yyReplaceRule (int yyRule, int yyState)
+    {
+        // not for an empty rule, nor if moving the value can throw: then no symbol may be left
+        const bool yyReuse = std::is_nothrow_move_constructible_v<YYValue> &&
+                             m_yyStateStack.size () > m_yyArgStart + 1;
+        const std::size_t yySize = m_yyArgStart + (yyReuse ? 2 : 1);
+        while (m_yyStateStack.size () > yySize)
+        {
+            m_yyStateStack.pop_back ();
+        }
+        if (!yyReuse)
+        {
+            m_yyStateStack.emplace_back (-yyRule, yyState, std::move (yyValueRef ()));
+        }
+        else
+        {
+            YYSymbol& yyFirst = m_yyStateStack.back ();
+            yyFirst.token = -yyRule;
+            yyFirst.state = yyState;
+            yyFirst.serial = 0;
+            yyFirst.isError = false;
+            // emptied first, so that the new value is constructed: an assignment could write to what
+            // the old one refers to
+            yyFirst.value.template emplace<0> ();
+            yyFirst.value.yyMoveFrom (yyValueRef ());
+        }
     }
 
     /** Keeps the states for yyGetExpectedTokens () as they are now, before the next token. */
