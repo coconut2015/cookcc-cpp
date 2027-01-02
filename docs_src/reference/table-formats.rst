@@ -20,7 +20,7 @@ Lexer
      - Bytes that always behave the same share a column. Much faster than
        ``compressed``, and small enough for most programs.
    * - ``full``
-     - One column for each byte. Much larger than ``ecs``, and little faster without
+     - One column for each byte. Much larger than ``ecs``, and hardly faster without
        ``long_tokens``.
 
 The time of an SQL lexer with 218 keywords for 34 MB of text, compiled with clang 22 and
@@ -38,16 +38,16 @@ The time of an SQL lexer with 218 keywords for 34 MB of text, compiled with clan
      - SQL
      - Code and tables
    * - ``compressed``
-     - 155.9 ms
-     - 167.3 ms
-     - 16 KB
+     - 147.7 ms
+     - 154.6 ms
+     - 17 KB
    * - ``ecs``
-     - 102.2 ms
-     - 118.0 ms
+     - 97.2 ms
+     - 114.0 ms
      - 85 KB
    * - ``full``
-     - 98.7 ms
-     - 113.5 ms
+     - 96.6 ms
+     - 113.0 ms
      - 913 KB
 
 If the speed of the lexer matters, use ``ecs``. :doc:`performance` has more numbers,

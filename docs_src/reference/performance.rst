@@ -8,23 +8,22 @@ lexers of a comparison found the same tokens by the same rules.
 
 In short, for clang, gcc and MSVC on an Intel computer (for a Mac, see `On a Mac`_):
 
-- On ordinary text, where tokens are short, cookcc-cpp is between 2% slower and 17%
-  faster than flex with the same kind of large table, and 8 to 29% faster with the
-  small one.
-- On long tokens, such as comments and strings, it is 2 to 39% faster than flex, if each
+- On ordinary text, where tokens are short, cookcc-cpp is 1 to 28% faster than flex with
+  the same kind of large table, and 13 to 30% faster with the small one.
+- On long tokens, such as comments and strings, it is 6 to 75% faster than flex, if each
   action has code of its own.
-- The option ``long_tokens`` makes cookcc-cpp 2.5 to 3.9 times as fast on long tokens,
-  and 13 to 64% faster on real C, C++ and Java files. It can also make it slower. See
-  :doc:`long-tokens`.
+- The option ``long_tokens`` makes cookcc-cpp 2.2 to 3.1 times as fast on long tokens,
+  and 19 to 72% faster on real C, C++ and Java files. Very short tokens can be a little
+  slower. See :doc:`long-tokens`.
 - cookcc-cpp is faster than RE/flex on ordinary text, with every table. On long tokens,
-  RE/flex ``--fast`` is faster with clang and gcc. With MSVC, cookcc-cpp is faster with
-  the large tables, but not with the small one. With ``long_tokens``, cookcc-cpp is at
-  least as fast with every compiler and table.
+  the large tables are as fast as RE/flex ``--fast`` or faster, but the small one is slower.
+  With ``long_tokens``, cookcc-cpp is faster with every compiler and table.
 - flexc++ is much slower than all others.
 - re2c is by far the fastest on long tokens, except for cookcc-cpp with ``long_tokens``:
-  ``full`` is then 15 to 71% faster than re2c, and ``ecs`` is between 4% slower and 41%
-  faster. On ordinary text, re2c is the fastest with clang and one of the fastest with
-  MSVC, but not with gcc. It writes code instead of tables, as RE/flex ``--fast`` does.
+  ``full`` is then 19 to 77% faster than re2c, and ``ecs`` is as fast or up to 46%
+  faster. On ordinary text, re2c is the fastest with clang and MSVC, if each action has
+  code of its own, but not with gcc. It writes code instead of tables, as RE/flex
+  ``--fast`` does.
 
 The times on this page are in ms, and less is better. A lexer that is *10% faster* reads
 10% more text in the same time.
@@ -54,7 +53,7 @@ the order of their times with clang. flex++ is another name for the C++ class of
 Each table of cookcc-cpp is there with and without ``long_tokens``.
 
 flexc++ is not in the charts, as its bars would be too long. It only reads streams, and
-from a file it takes 2260 to 4250 ms for ordinary text, and 390 to 650 ms for long tokens.
+from a file it takes 2360 to 3920 ms for ordinary text, and 370 to 650 ms for long tokens.
 
 Ordinary text:
 
@@ -73,10 +72,10 @@ Long tokens:
 
 All numbers as tables, also for the other options of flex, SQL text with short tokens,
 and reading from files, are in :source:`tests/benchmark <tests/benchmark/README.md>`.
-Reading from a file is slower for cookcc-cpp and flex, by up to about 10% in WSL and 25%
-on Windows. On the Mac it is up to 13% for cookcc-cpp. With ``long_tokens``, reading
+Reading from a file is slower for cookcc-cpp and flex, by up to about 7% in WSL and 28%
+on Windows. On the Mac it is up to 12% for cookcc-cpp. With ``long_tokens``, reading
 takes a larger part of the time on long tokens: cookcc-cpp is then up to 18% slower from
-a file in WSL, 28% on the Mac and 54% on Windows.
+a file in WSL, 31% on the Mac and 54% on Windows.
 
 Real files
 ----------
@@ -100,60 +99,60 @@ The most important ones as a table:
      - Java, 16.8 MB
      - JSON, 2.4 MB
    * - **cookcc-cpp** ``full``
-     - 12.4
-     - 35.6
-     - 29.1
-     - 2.8
-   * - **cookcc-cpp** ``ecs``
-     - 12.9
-     - 37.0
-     - 29.8
-     - 3.0
-   * - **cookcc-cpp** ``compressed``
-     - 23.6
-     - 61.3
-     - 54.9
-     - 6.7
-   * - **cookcc-cpp** ``full``, ``long_tokens``
-     - 9.3
-     - 31.6
-     - 21.2
-     - 3.1
-   * - **cookcc-cpp** ``ecs``, ``long_tokens``
-     - 9.4
-     - 30.8
-     - 21.2
+     - 12.8
+     - 36.3
+     - 29.4
      - 2.5
+   * - **cookcc-cpp** ``ecs``
+     - 12.1
+     - 35.4
+     - 28.0
+     - 2.7
+   * - **cookcc-cpp** ``compressed``
+     - 23.4
+     - 59.9
+     - 52.9
+     - 6.4
+   * - **cookcc-cpp** ``full``, ``long_tokens``
+     - 8.5
+     - 28.9
+     - 19.7
+     - 2.1
+   * - **cookcc-cpp** ``ecs``, ``long_tokens``
+     - 8.9
+     - 28.9
+     - 20.3
+     - 2.1
    * - **cookcc-cpp** ``compressed``, ``long_tokens``
-     - 15.4
-     - 48.2
-     - 34.6
-     - 5.2
+     - 14.1
+     - 43.8
+     - 32.3
+     - 4.7
    * - flex ``-Cf``
-     - 13.3
-     - 36.8
-     - 30.8
+     - 13.4
+     - 36.9
+     - 31.2
      - 3.1
    * - flex ``-Cfe``
-     - 15.8
-     - 42.9
-     - 37.2
+     - 16.0
+     - 43.1
+     - 37.5
      - 3.6
    * - flex ``-Cem``
-     - 28.9
-     - 71.7
-     - 66.4
+     - 29.3
+     - 72.5
+     - 67.1
      - 6.7
    * - RE/flex ``--fast``
-     - 16.7
-     - 55.2
-     - 38.0
+     - 16.8
+     - 55.0
+     - 38.3
      - 5.7
    * - re2c
      - 7.4
-     - 23.5
-     - 16.2
-     - 1.3
+     - 23.4
+     - 16.5
+     - 1.4
 
 - The C files are headers of the Linux kernel, the C++ files headers of libstdc++ and LLVM,
   and the Java files sources of the JDK. The JSON files are data of iso-codes and of the
@@ -162,14 +161,14 @@ The most important ones as a table:
   has 13 rules.
 - Tokens differ a lot in length. In the C files, 17% of the tokens have 8 chars or more, but
   80% of the text is in them. The longest is a comment of 169 KB.
-- re2c is the fastest. With ``long_tokens``, ``ecs`` is at least 19% faster than any table
-  of flex, and at least 46% faster than RE/flex, with each compiler and on all these files.
+- re2c is the fastest. With ``long_tokens``, ``ecs`` is at least 28% faster than any table
+  of flex, and at least 55% faster than RE/flex, with each compiler and on all these files.
 
 The option long_tokens
 ----------------------
 
-``long_tokens`` makes cookcc-cpp faster on long tokens, but can make it slower on
-short ones. It pays off for source code whose comments are tokens, and is on by default.
+``long_tokens`` makes cookcc-cpp faster on long tokens, but can make it a little slower
+on very short ones. It pays off for source code whose comments are tokens, and is on by default.
 :doc:`long-tokens` has the numbers, and helps you to decide.
 
 Size
@@ -198,7 +197,7 @@ library that it uses. Less is better:
      - 88
      - 86
    * - **cookcc-cpp** ``compressed``
-     - 16
+     - 17
      - 20
      - 18
    * - flex ``-Cf``
@@ -234,8 +233,8 @@ library that it uses. Less is better:
      - 459
      - 351
    * - re2c
-     - 228
-     - 133
+     - 216
+     - 107
      - 150
 
 Sharing a function
@@ -243,8 +242,8 @@ Sharing a function
 
 Rules that call the same function share their code, with a table of their tokens. So a
 lexer with one function for all rules is faster than one with a function for each: on
-ordinary text, on the Intel computer and without ``long_tokens``, by 5 to 13% with the
-large tables, and by 2 to 5% with ``compressed``. clang and gcc turn the ``switch`` of
+ordinary text, on the Intel computer and without ``long_tokens``, by 9 to 17% with the
+large tables, and by 3 to 4% with ``compressed``. clang and gcc turn the ``switch`` of
 flex into a table lookup too, if its actions only return a token, but MSVC does not.
 
 On a Mac
@@ -252,7 +251,7 @@ On a Mac
 
 The same lexers on an Apple M6, compiled with Apple clang. RE/flex was left out. These
 times are from another computer, so do not compare them with those above. flexc++ takes
-about 5000 ms for ordinary text, and 450 ms for long tokens.
+about 5200 ms for ordinary text, and 460 ms for long tokens.
 
 cookcc-cpp compared with flex, as above:
 
@@ -274,14 +273,16 @@ Long tokens:
 .. raw:: html
    :file: performance/mac/long.svg
 
-On ordinary text, cookcc-cpp is 3 to 26% faster than flex with the same kind of table,
-and on long tokens 9 to 44%, if each action has code of its own. ``ecs`` is its fastest
-table on long tokens, but with ``long_tokens`` it is ``full``, which is then nearly as
-fast as re2c. re2c is the fastest on all texts. With ``long_tokens``, the large tables
-are 11 to 17% slower on ordinary text, and then slower than the fastest tables of flex.
+On ordinary text, cookcc-cpp is 11 to 25% faster than flex with the same kind of table,
+and on long tokens 27 to 69%, if each action has code of its own. ``ecs`` is its fastest
+table on long tokens, but with ``long_tokens`` it is ``full``, which is then 9% faster
+than re2c. On ordinary text, re2c is the fastest if each action has code of its own, and
+``full`` with ``long_tokens`` if the actions only return their token. ``long_tokens`` makes
+``full`` 7 to 13% faster there, and ``ecs`` between 2% slower and 3% faster.
 
 Real files, as above but from the Mac: C and C++ headers of its SDK, Java sources of a
-JDK, and JSON files of macOS. The time in ms for text in memory:
+JDK, and JSON files of macOS and Apple's developer tools. The time in ms for text in
+memory:
 
 .. raw:: html
    :file: performance/mac/real-files.svg
@@ -294,76 +295,82 @@ JDK, and JSON files of macOS. The time in ms for text in memory:
      - C, 16.8 MB
      - C++, 12.2 MB
      - Java, 16.8 MB
-     - JSON, 16.2 MB
+     - JSON, 16.8 MB
    * - **cookcc-cpp** ``full``
      - 26.1
      - 21.6
-     - 27.5
-     - 16.1
+     - 27.8
+     - 10.8
    * - **cookcc-cpp** ``ecs``
-     - 24.0
-     - 21.0
-     - 25.2
-     - 14.4
+     - 24.4
+     - 21.3
+     - 25.7
+     - 10.8
    * - **cookcc-cpp** ``compressed``
-     - 52.3
-     - 38.3
-     - 51.8
-     - 25.4
+     - 46.0
+     - 34.9
+     - 45.1
+     - 20.4
    * - **cookcc-cpp** ``full``, ``long_tokens``
-     - 17.4
-     - 19.1
-     - 17.7
-     - 10.0
+     - 14.9
+     - 16.5
+     - 15.7
+     - 6.3
    * - **cookcc-cpp** ``ecs``, ``long_tokens``
-     - 18.1
-     - 19.6
-     - 18.6
-     - 10.2
+     - 15.9
+     - 17.4
+     - 16.8
+     - 7.3
    * - **cookcc-cpp** ``compressed``, ``long_tokens``
-     - 30.7
-     - 30.4
-     - 30.6
-     - 23.9
+     - 28.4
+     - 27.6
+     - 28.5
+     - 20.0
    * - flex ``-Cf``
-     - 28.8
+     - 28.9
      - 24.3
      - 30.2
-     - 22.3
+     - 24.4
    * - flex ``-Cfe``
-     - 32.7
+     - 32.6
      - 27.2
-     - 34.2
-     - 25.3
+     - 34.1
+     - 27.8
    * - flex ``-Cem``
-     - 57.8
+     - 57.9
      - 44.7
      - 58.6
-     - 46.5
+     - 51.3
    * - re2c
      - 11.2
-     - 11.2
+     - 11.1
      - 11.7
      - 7.8
 
-Here ``long_tokens`` makes every table faster on all files. Without it, ``ecs`` is 3 to 12%
-faster than ``full``, and with it ``full`` is 2 to 5% faster. With it, ``ecs`` is at least
-23% faster than any table of flex, and re2c is 31 to 74% faster than ``ecs``.
+Here ``long_tokens`` makes every table faster on all files. Without it, ``ecs`` is up to
+8% faster than ``full``, and with it ``full`` is 5 to 16% faster. With it, ``ecs`` is at
+least 38% faster than any table of flex. re2c is 42 to 56% faster than ``ecs`` on C, C++
+and Java, but 6% slower on JSON.
+
+Half of the JSON text is in strings of 16 to 68 KB. Most JSON files have none that long,
+so these times say little about them. flex starts such a string again each time it fills its
+buffer, so from a file it needs up to 2.4 times as long here. Its C++ class always does, as
+it copies text in memory too.
 
 Choosing a table
 ----------------
 
 Use ``ecs`` when the speed of the lexer matters. ``full`` is ten times as large for the
-SQL lexer. Without ``long_tokens``, it is at most 7% faster on these inputs on the Intel
-computer. On the Mac it is about 2% faster at most, and ``ecs`` is up to 17% faster on
-long tokens. With ``long_tokens``, ``full`` is 14 to 23% faster than ``ecs`` on long
-tokens. But with clang on the Intel computer it is up to 12% slower on ordinary text,
-and 18% on JSON. See :doc:`table-formats`.
+SQL lexer. Without ``long_tokens``, it is between 6% slower and 7% faster on these inputs
+on the Intel computer. On the Mac it is about 1% faster at most, and ``ecs`` is up to 17%
+faster on long tokens. With ``long_tokens``, ``full`` is 19 to 22% faster than ``ecs`` on
+long tokens, and between 4% slower and 16% faster on the other texts. See
+:doc:`table-formats`.
 
 How it was measured
 -------------------
 
-- 2026-12-20, on an Intel Core Ultra 9 275HX
+- 2027-01-01, on an Intel Core Ultra 9 275HX
 - clang 22.1.8 and gcc 15.2.0 with ``-O2 -std=c++17``, in Ubuntu 26.04 in WSL 2
 - MSVC 19.52 with ``/O2 /std:c++17``, on Windows 11
 - On the Mac: Apple clang 21.0.0 with ``-O2 -std=c++17``, on an Apple M6 with macOS 27.3
@@ -373,7 +380,7 @@ How it was measured
 - The code that makes each action different has no instructions with clang and gcc, and
   stores one number with MSVC.
 - The fastest of 14 passes, in 7 runs of each program in changing order. The median
-  run was 1 to 2% slower than the fastest on average, and 7% at most, so small differences
+  run was 1 to 2% slower than the fastest on average, and 6% at most, so small differences
   mean little. For JSON it was 70 passes, as the file is small.
 - flex and RE/flex scan the text in memory in place, and re2c reads it directly.
   cookcc-cpp and the C++ class of flex copy it through a small buffer.

@@ -3,103 +3,103 @@
 <text x="435.3" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">gcc, ms</text>
 <text x="605.7" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">MSVC, ms</text>
 <text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp full long_tokens</text>
-<path d="M265.0 30.0h7.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-7.4z" fill="#257de0"><title>cookcc-cpp full long_tokens, clang, ms: 13.0</title></path>
-<text x="282.4" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">13.0</text>
-<path d="M435.3 30.0h8.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-8.1z" fill="#257de0"><title>cookcc-cpp full long_tokens, gcc, ms: 13.8</title></path>
-<text x="453.4" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">13.8</text>
-<path d="M605.7 30.0h7.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-7.1z" fill="#257de0"><title>cookcc-cpp full long_tokens, MSVC, ms: 12.7</title></path>
-<text x="622.8" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">12.7</text>
-<text x="0.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">re2c</text>
-<path d="M265.0 54.0h9.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-9.7z" fill="#b4b4b4"><title>re2c, clang, ms: 15.7</title></path>
-<text x="284.7" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">15.7</text>
-<path d="M435.3 54.0h16.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-16.7z" fill="#b4b4b4"><title>re2c, gcc, ms: 23.6</title></path>
-<text x="462.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">23.6</text>
-<path d="M605.7 54.0h8.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-8.8z" fill="#b4b4b4"><title>re2c, MSVC, ms: 14.6</title></path>
-<text x="624.5" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">14.6</text>
-<text x="0.0" y="90.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp ecs long_tokens</text>
-<path d="M265.0 78.0h9.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-9.7z" fill="#257de0"><title>cookcc-cpp ecs long_tokens, clang, ms: 15.7</title></path>
-<text x="284.7" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">15.7</text>
-<path d="M435.3 78.0h10.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-10.6z" fill="#257de0"><title>cookcc-cpp ecs long_tokens, gcc, ms: 16.7</title></path>
-<text x="456.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">16.7</text>
-<path d="M605.7 78.0h9.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-9.4z" fill="#257de0"><title>cookcc-cpp ecs long_tokens, MSVC, ms: 15.3</title></path>
-<text x="625.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">15.3</text>
-<text x="0.0" y="114.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp compressed long_tokens</text>
-<path d="M265.0 102.0h29.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-29.8z" fill="#257de0"><title>cookcc-cpp compressed long_tokens, clang, ms: 38.7</title></path>
-<text x="304.8" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">38.7</text>
-<path d="M435.3 102.0h32.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-32.2z" fill="#257de0"><title>cookcc-cpp compressed long_tokens, gcc, ms: 41.4</title></path>
-<text x="477.5" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">41.4</text>
-<path d="M605.7 102.0h36.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-36.9z" fill="#257de0"><title>cookcc-cpp compressed long_tokens, MSVC, ms: 46.8</title></path>
-<text x="652.6" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">46.8</text>
-<text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">RE/flex --fast</text>
-<path d="M265.0 126.0h32.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-32.2z" fill="#b4b4b4"><title>RE/flex --fast, clang, ms: 41.4</title></path>
-<text x="307.2" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">41.4</text>
-<path d="M435.3 126.0h32.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-32.7z" fill="#b4b4b4"><title>RE/flex --fast, gcc, ms: 42.0</title></path>
-<text x="478.1" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">42.0</text>
-<path d="M605.7 126.0h40.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-40.8z" fill="#b4b4b4"><title>RE/flex --fast, MSVC, ms: 51.2</title></path>
-<text x="656.5" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">51.2</text>
+<path d="M265.0 30.0h6.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-6.8z" fill="#257de0"><title>cookcc-cpp full long_tokens, clang, ms: 12.4</title></path>
+<text x="281.8" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">12.4</text>
+<path d="M435.3 30.0h7.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-7.6z" fill="#257de0"><title>cookcc-cpp full long_tokens, gcc, ms: 13.4</title></path>
+<text x="453.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">13.4</text>
+<path d="M605.7 30.0h6.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-6.8z" fill="#257de0"><title>cookcc-cpp full long_tokens, MSVC, ms: 12.4</title></path>
+<text x="622.5" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">12.4</text>
+<text x="0.0" y="66.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp ecs long_tokens</text>
+<path d="M265.0 54.0h9.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-9.1z" fill="#257de0"><title>cookcc-cpp ecs long_tokens, clang, ms: 15.0</title></path>
+<text x="284.1" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">15.0</text>
+<path d="M435.3 54.0h10.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-10.2z" fill="#257de0"><title>cookcc-cpp ecs long_tokens, gcc, ms: 16.2</title></path>
+<text x="455.5" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">16.2</text>
+<path d="M605.7 54.0h9.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-9.0z" fill="#257de0"><title>cookcc-cpp ecs long_tokens, MSVC, ms: 14.9</title></path>
+<text x="624.6" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">14.9</text>
+<text x="0.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">re2c</text>
+<path d="M265.0 78.0h9.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-9.4z" fill="#b4b4b4"><title>re2c, clang, ms: 15.4</title></path>
+<text x="284.4" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">15.4</text>
+<path d="M435.3 78.0h16.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-16.6z" fill="#b4b4b4"><title>re2c, gcc, ms: 23.7</title></path>
+<text x="462.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">23.7</text>
+<path d="M605.7 78.0h9.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-9.0z" fill="#b4b4b4"><title>re2c, MSVC, ms: 14.9</title></path>
+<text x="624.7" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">14.9</text>
+<text x="0.0" y="114.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp ecs</text>
+<path d="M265.0 102.0h27.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-27.9z" fill="#257de0"><title>cookcc-cpp ecs, clang, ms: 36.7</title></path>
+<text x="302.9" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">36.7</text>
+<path d="M435.3 102.0h31.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-31.4z" fill="#257de0"><title>cookcc-cpp ecs, gcc, ms: 40.6</title></path>
+<text x="476.7" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">40.6</text>
+<path d="M605.7 102.0h28.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-28.0z" fill="#257de0"><title>cookcc-cpp ecs, MSVC, ms: 36.8</title></path>
+<text x="643.7" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">36.8</text>
+<text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp compressed long_tokens</text>
+<path d="M265.0 126.0h28.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-28.0z" fill="#257de0"><title>cookcc-cpp compressed long_tokens, clang, ms: 36.7</title></path>
+<text x="303.0" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">36.7</text>
+<path d="M435.3 126.0h28.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-28.3z" fill="#257de0"><title>cookcc-cpp compressed long_tokens, gcc, ms: 37.1</title></path>
+<text x="473.7" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">37.1</text>
+<path d="M605.7 126.0h35.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-35.7z" fill="#257de0"><title>cookcc-cpp compressed long_tokens, MSVC, ms: 45.5</title></path>
+<text x="651.3" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">45.5</text>
 <text x="0.0" y="162.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp full</text>
-<path d="M265.0 150.0h37.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-37.4z" fill="#257de0"><title>cookcc-cpp full, clang, ms: 47.3</title></path>
-<text x="312.4" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">47.3</text>
-<path d="M435.3 150.0h37.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-37.1z" fill="#257de0"><title>cookcc-cpp full, gcc, ms: 47.1</title></path>
-<text x="482.5" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">47.1</text>
-<path d="M605.7 150.0h35.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-35.9z" fill="#257de0"><title>cookcc-cpp full, MSVC, ms: 45.7</title></path>
-<text x="651.6" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">45.7</text>
-<text x="0.0" y="186.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp ecs</text>
-<path d="M265.0 174.0h38.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-38.4z" fill="#257de0"><title>cookcc-cpp ecs, clang, ms: 48.5</title></path>
-<text x="313.4" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">48.5</text>
-<path d="M435.3 174.0h37.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-37.4z" fill="#257de0"><title>cookcc-cpp ecs, gcc, ms: 47.4</title></path>
-<text x="482.8" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">47.4</text>
-<path d="M605.7 174.0h36.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-36.1z" fill="#257de0"><title>cookcc-cpp ecs, MSVC, ms: 45.9</title></path>
-<text x="651.8" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">45.9</text>
+<path d="M265.0 150.0h28.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-28.6z" fill="#257de0"><title>cookcc-cpp full, clang, ms: 37.5</title></path>
+<text x="303.6" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">37.5</text>
+<path d="M435.3 150.0h31.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-31.9z" fill="#257de0"><title>cookcc-cpp full, gcc, ms: 41.2</title></path>
+<text x="477.2" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">41.2</text>
+<path d="M605.7 150.0h29.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-29.1z" fill="#257de0"><title>cookcc-cpp full, MSVC, ms: 38.0</title></path>
+<text x="644.8" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">38.0</text>
+<text x="0.0" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">RE/flex --fast</text>
+<path d="M265.0 174.0h30.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-30.8z" fill="#b4b4b4"><title>RE/flex --fast, clang, ms: 39.9</title></path>
+<text x="305.8" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">39.9</text>
+<path d="M435.3 174.0h31.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-31.8z" fill="#b4b4b4"><title>RE/flex --fast, gcc, ms: 41.1</title></path>
+<text x="477.1" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">41.1</text>
+<path d="M605.7 174.0h40.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-40.9z" fill="#b4b4b4"><title>RE/flex --fast, MSVC, ms: 51.5</title></path>
+<text x="656.5" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">51.5</text>
 <text x="0.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cf</text>
-<path d="M265.0 198.0h39.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-39.1z" fill="#b4b4b4"><title>flex -Cf, clang, ms: 49.4</title></path>
-<text x="314.1" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">49.4</text>
-<path d="M435.3 198.0h43.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-43.0z" fill="#b4b4b4"><title>flex -Cf, gcc, ms: 53.8</title></path>
-<text x="488.3" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">53.8</text>
-<path d="M605.7 198.0h42.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-42.2z" fill="#b4b4b4"><title>flex -Cf, MSVC, ms: 52.9</title></path>
-<text x="657.9" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">52.9</text>
+<path d="M265.0 198.0h38.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-38.0z" fill="#b4b4b4"><title>flex -Cf, clang, ms: 48.2</title></path>
+<text x="313.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">48.2</text>
+<path d="M435.3 198.0h42.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-42.5z" fill="#b4b4b4"><title>flex -Cf, gcc, ms: 53.4</title></path>
+<text x="487.8" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">53.4</text>
+<path d="M605.7 198.0h42.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-42.7z" fill="#b4b4b4"><title>flex -Cf, MSVC, ms: 53.6</title></path>
+<text x="658.3" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">53.6</text>
 <text x="0.0" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">flex -CF</text>
-<path d="M265.0 222.0h48.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-48.4z" fill="#b4b4b4"><title>flex -CF, clang, ms: 59.9</title></path>
-<text x="323.4" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">59.9</text>
-<path d="M435.3 222.0h50.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-50.9z" fill="#b4b4b4"><title>flex -CF, gcc, ms: 62.7</title></path>
-<text x="496.2" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">62.7</text>
-<path d="M605.7 222.0h43.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-43.0z" fill="#b4b4b4"><title>flex -CF, MSVC, ms: 53.8</title></path>
-<text x="658.7" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">53.8</text>
+<path d="M265.0 222.0h47.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-47.1z" fill="#b4b4b4"><title>flex -CF, clang, ms: 58.7</title></path>
+<text x="322.1" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">58.7</text>
+<path d="M435.3 222.0h50.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-50.5z" fill="#b4b4b4"><title>flex -CF, gcc, ms: 62.6</title></path>
+<text x="495.9" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">62.6</text>
+<path d="M605.7 222.0h43.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-43.6z" fill="#b4b4b4"><title>flex -CF, MSVC, ms: 54.6</title></path>
+<text x="659.2" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">54.6</text>
 <text x="0.0" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cfe</text>
-<path d="M265.0 246.0h50.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-50.7z" fill="#b4b4b4"><title>flex -Cfe, clang, ms: 62.6</title></path>
-<text x="325.7" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">62.6</text>
-<path d="M435.3 246.0h53.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-53.3z" fill="#b4b4b4"><title>flex -Cfe, gcc, ms: 65.5</title></path>
-<text x="498.6" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">65.5</text>
-<path d="M605.7 246.0h51.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-51.6z" fill="#b4b4b4"><title>flex -Cfe, MSVC, ms: 63.6</title></path>
-<text x="667.3" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">63.6</text>
+<path d="M265.0 246.0h48.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-48.8z" fill="#b4b4b4"><title>flex -Cfe, clang, ms: 60.6</title></path>
+<text x="323.8" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">60.6</text>
+<path d="M435.3 246.0h53.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-53.1z" fill="#b4b4b4"><title>flex -Cfe, gcc, ms: 65.5</title></path>
+<text x="498.4" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">65.5</text>
+<path d="M605.7 246.0h52.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-52.0z" fill="#b4b4b4"><title>flex -Cfe, MSVC, ms: 64.3</title></path>
+<text x="667.6" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">64.3</text>
 <text x="0.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">flex C++ -Cfe</text>
-<path d="M265.0 270.0h51.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-51.7z" fill="#b4b4b4"><title>flex C++ -Cfe, clang, ms: 63.7</title></path>
-<text x="326.7" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">63.7</text>
-<path d="M435.3 270.0h55.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-55.9z" fill="#b4b4b4"><title>flex C++ -Cfe, gcc, ms: 68.5</title></path>
-<text x="501.2" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">68.5</text>
-<path d="M605.7 270.0h54.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-54.4z" fill="#b4b4b4"><title>flex C++ -Cfe, MSVC, ms: 66.8</title></path>
-<text x="670.1" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">66.8</text>
+<path d="M265.0 270.0h50.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-50.7z" fill="#b4b4b4"><title>flex C++ -Cfe, clang, ms: 62.8</title></path>
+<text x="325.7" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">62.8</text>
+<path d="M435.3 270.0h55.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-55.2z" fill="#b4b4b4"><title>flex C++ -Cfe, gcc, ms: 68.0</title></path>
+<text x="500.5" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">68.0</text>
+<path d="M605.7 270.0h54.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-54.1z" fill="#b4b4b4"><title>flex C++ -Cfe, MSVC, ms: 66.7</title></path>
+<text x="669.7" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">66.7</text>
 <text x="0.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">RE/flex</text>
-<path d="M265.0 294.0h59.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-59.2z" fill="#b4b4b4"><title>RE/flex, clang, ms: 72.3</title></path>
-<text x="334.2" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">72.3</text>
-<path d="M435.3 294.0h70.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-70.5z" fill="#b4b4b4"><title>RE/flex, gcc, ms: 85.2</title></path>
-<text x="515.8" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">85.2</text>
-<path d="M605.7 294.0h68.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-68.0z" fill="#b4b4b4"><title>RE/flex, MSVC, ms: 82.4</title></path>
-<text x="683.7" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">82.4</text>
+<path d="M265.0 294.0h58.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-58.6z" fill="#b4b4b4"><title>RE/flex, clang, ms: 71.9</title></path>
+<text x="333.6" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">71.9</text>
+<path d="M435.3 294.0h70.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-70.7z" fill="#b4b4b4"><title>RE/flex, gcc, ms: 85.8</title></path>
+<text x="516.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">85.8</text>
+<path d="M605.7 294.0h69.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-69.0z" fill="#b4b4b4"><title>RE/flex, MSVC, ms: 83.8</title></path>
+<text x="684.7" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">83.8</text>
 <text x="0.0" y="330.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp compressed</text>
-<path d="M265.0 318.0h86.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-86.6z" fill="#257de0"><title>cookcc-cpp compressed, clang, ms: 103.6</title></path>
-<text x="361.6" y="330.0" fill="#191919" text-anchor="start" font-weight="normal">103.6</text>
-<path d="M435.3 318.0h97.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-97.8z" fill="#257de0"><title>cookcc-cpp compressed, gcc, ms: 116.4</title></path>
-<text x="543.1" y="330.0" fill="#191919" text-anchor="start" font-weight="normal">116.4</text>
-<path d="M605.7 318.0h100.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-100.0z" fill="#257de0"><title>cookcc-cpp compressed, MSVC, ms: 119.0</title></path>
-<text x="715.7" y="330.0" fill="#191919" text-anchor="start" font-weight="normal">119.0</text>
+<path d="M265.0 318.0h76.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-76.7z" fill="#257de0"><title>cookcc-cpp compressed, clang, ms: 92.6</title></path>
+<text x="351.7" y="330.0" fill="#191919" text-anchor="start" font-weight="normal">92.6</text>
+<path d="M435.3 318.0h94.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-94.1z" fill="#257de0"><title>cookcc-cpp compressed, gcc, ms: 112.6</title></path>
+<text x="539.4" y="330.0" fill="#191919" text-anchor="start" font-weight="normal">112.6</text>
+<path d="M605.7 318.0h85.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-85.1z" fill="#257de0"><title>cookcc-cpp compressed, MSVC, ms: 102.3</title></path>
+<text x="700.8" y="330.0" fill="#191919" text-anchor="start" font-weight="normal">102.3</text>
 <text x="0.0" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cem</text>
-<path d="M265.0 342.0h101.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-101.1z" fill="#b4b4b4"><title>flex -Cem, clang, ms: 120.2</title></path>
-<text x="376.1" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">120.2</text>
-<path d="M435.3 342.0h100.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-100.1z" fill="#b4b4b4"><title>flex -Cem, gcc, ms: 119.1</title></path>
-<text x="545.5" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">119.1</text>
-<path d="M605.7 342.0h106.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-106.3z" fill="#b4b4b4"><title>flex -Cem, MSVC, ms: 126.2</title></path>
-<text x="722.0" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">126.2</text>
+<path d="M265.0 342.0h98.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-98.7z" fill="#b4b4b4"><title>flex -Cem, clang, ms: 117.9</title></path>
+<text x="373.7" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">117.9</text>
+<path d="M435.3 342.0h100.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-100.0z" fill="#b4b4b4"><title>flex -Cem, gcc, ms: 119.4</title></path>
+<text x="545.3" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">119.4</text>
+<path d="M605.7 342.0h106.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-106.3z" fill="#b4b4b4"><title>flex -Cem, MSVC, ms: 126.7</title></path>
+<text x="722.0" y="354.0" fill="#191919" text-anchor="start" font-weight="normal">126.7</text>
 <path d="M265.0 24V366.0" stroke="#c2c2c2" stroke-width="1"/>
 <path d="M435.3 24V366.0" stroke="#c2c2c2" stroke-width="1"/>
 <path d="M605.7 24V366.0" stroke="#c2c2c2" stroke-width="1"/>
