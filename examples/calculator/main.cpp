@@ -5,6 +5,6 @@ main ()
 {
     std::ios::sync_with_stdio (false);
     Calc calc;
-    calc.setInput (std::cin);
+    calc.yySetInput (std::cin);
     return calc.yyParse ();
 }

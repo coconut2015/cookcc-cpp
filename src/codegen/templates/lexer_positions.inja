@@ -69,8 +69,8 @@ public:
     /**
      * The name of the input that the current token starts in.
      *
-     * @return  the name given to setInput () or yyPushInput (), or an empty string. It stays valid
-     *          until the next call to yyLex () or reset ().
+     * @return  the name given to yySetInput () or yyPushInput (), or an empty string. It stays
+     *          valid until the next call to yyLex () or yyReset ().
      */
     const std::string& yyInputName () const { return m_yyStart.inputName (); }
 
@@ -116,16 +116,16 @@ private:
     /**
      * Moves m_yyEnd over chars in the buffer.
      *
-     * @param   yyBegin
+     * @param   yyFrom
      *          the place of the first char.
      * @param   yyLimit
      *          the place after the last char.
      * @param   yyNewLine
      *          false if none of them is a newline.
      */
-    void yyAdvance (std::size_t yyBegin, std::size_t yyLimit, bool yyNewLine)
+    void yyAdvance (std::size_t yyFrom, std::size_t yyLimit, bool yyNewLine)
     {
-        std::size_t yyInputStart = yyBegin;
+        std::size_t yyInputStart = yyFrom;
         for (const YYNextInput& yyNext : m_yyNextInputs)
         {
             yyInputStart += yyNext.distance;
@@ -135,25 +135,25 @@ private:
             }
             // the chars from here on are from another input
             m_yyEnd.set (yyNext.start);
-            yyBegin = yyInputStart;
+            yyFrom = yyInputStart;
         }
-        m_yyEnd.offset += yyLimit - yyBegin;
-        while (yyNewLine && yyBegin < yyLimit)
+        m_yyEnd.offset += yyLimit - yyFrom;
+        while (yyNewLine && yyFrom < yyLimit)
         {
             const char* yyChars = m_yyBuffer.data ();
-            const void* yyFound = std::memchr (yyChars + yyBegin, '\n', yyLimit - yyBegin);
+            const void* yyFound = std::memchr (yyChars + yyFrom, '\n', yyLimit - yyFrom);
             if (!yyFound)
             {
                 break;
             }
             ++m_yyEnd.line;
             m_yyEnd.column = 1;
-            yyBegin = static_cast<std::size_t> (static_cast<const char*> (yyFound) - yyChars) + 1;
+            yyFrom = static_cast<std::size_t> (static_cast<const char*> (yyFound) - yyChars) + 1;
         }
 ## if lexer.utf8
-        m_yyEnd.column += yyCountChars (yyBegin, yyLimit);
+        m_yyEnd.column += yyCountChars (yyFrom, yyLimit);
 ## else
-        m_yyEnd.column += yyLimit - yyBegin;
+        m_yyEnd.column += yyLimit - yyFrom;
 ## endif
     }
 
@@ -162,18 +162,18 @@ private:
      * Counts the characters of a part of the buffer. Each byte that is not part of a character
      * counts as one too.
      *
-     * @param   yyBegin
+     * @param   yyFrom
      *          the place of the first byte.
      * @param   yyLimit
      *          the place after the last byte.
      * @return  the number of characters.
      */
-    std::size_t yyCountChars (std::size_t yyBegin, std::size_t yyLimit) const
+    std::size_t yyCountChars (std::size_t yyFrom, std::size_t yyLimit) const
     {
         std::size_t yyCount = 0;
-        for (; yyBegin < yyLimit; ++yyCount)
+        for (; yyFrom < yyLimit; ++yyCount)
         {
-            yyBegin += yyCharLength (yyBegin, yyLimit);
+            yyFrom += yyCharLength (yyFrom, yyLimit);
         }
         return yyCount;
     }

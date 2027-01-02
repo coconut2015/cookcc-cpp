@@ -89,7 +89,7 @@ public:
     bool yyParseError (int token)
     {
         errors.push_back (yyGetErrorMessage (token));
-        return isUnhandledTerminal (token);
+        return yyIsUnhandledTerminal (token);
     }
 
     static int testMain (int, char**)
@@ -97,7 +97,7 @@ public:
         std::cout << "symbols\n";
         const std::string symbols = "x = 1;\n\n  static y =\n 2 + 3;\n";
         Symbols parser;
-        parser.setInput (std::string_view (symbols));
+        parser.yySetInput (std::string_view (symbols));
         std::cout << "  returned " << parser.yyParse () << "\n";
         // "public" is missing: an empty spot after the symbol before it
         parser.print ({"decl", "expr", "decl 1", "decl 2"});
@@ -105,20 +105,20 @@ public:
 
         std::cout << "errors\n";
         Symbols bad;
-        bad.setInput (std::string_view ("a = 1;\n b = 2\n + ) c;\nd = ;e = 3;"));
+        bad.yySetInput (std::string_view ("a = 1;\n b = 2\n + ) c;\nd = ;e = 3;"));
         std::cout << "  returned " << bad.yyParse () << "\n";
         // what the parser had read of the rule and what it skipped, up to the ";"
         bad.print ({"error 1", "error", "decl"});
 
         std::cout << "error at the start\n";
         Symbols start;
-        start.setInput (std::string_view ("\n ;"));
+        start.yySetInput (std::string_view ("\n ;"));
         std::cout << "  returned " << start.yyParse () << "\n";
         start.print ({"error 1", "error"});
 
         std::cout << "input name\n";
         Symbols named;
-        named.setInput (std::string_view ("a = 1; b"), "test.txt");
+        named.yySetInput (std::string_view ("a = 1; b"), "test.txt");
         std::cout << "  returned " << named.yyParse () << "\n";
         named.print ({});
         for (const Record& record : named.records)
@@ -143,7 +143,7 @@ public:
                 input += "x" + space (random) + "=" + expr (random, 3) + space (random) + ";";
             }
             Symbols p;
-            p.setInput (std::string_view (input));
+            p.yySetInput (std::string_view (input));
             if (p.yyParse () != 0)
             {
                 std::cout << "FAILED: does not parse: " << input << "\n";

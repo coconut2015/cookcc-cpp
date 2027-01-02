@@ -5,8 +5,8 @@ StateNames : public StateParser<StateNames>
 {
 public:
     // names that the generated class can have
-    [[cookcc::lex (R"(.|\n)", state = "INITIAL line string value YYINITIAL yes token getCapturedTerminals string_view")]]
-    [[cookcc::lex ("<<EOF>>", state = "INITIAL line string value YYINITIAL yes token getCapturedTerminals string_view", token = $)]]
+    [[cookcc::lex (R"(.|\n)", state = "INITIAL line string value YYINITIAL yes token yyGetCapturedTerminals echo reset string_view")]]
+    [[cookcc::lex ("<<EOF>>", state = "INITIAL line string value YYINITIAL yes token yyGetCapturedTerminals echo reset string_view", token = $)]]
     void good ();
 
     // its data is called yy_scan0
@@ -19,10 +19,10 @@ public:
     [[cookcc::lex ("<<EOF>>", state = "not", token = $)]]
     [[cookcc::lex (R"(.|\n)", state = "int")]]
     [[cookcc::lex ("<<EOF>>", state = "int", token = $)]]
-    [[cookcc::lex (R"(.|\n)", state = "echo")]]
-    [[cookcc::lex ("<<EOF>>", state = "echo", token = $)]]
-    [[cookcc::lex (R"(.|\n)", state = "reset")]]
-    [[cookcc::lex ("<<EOF>>", state = "reset", token = $)]]
+    [[cookcc::lex (R"(.|\n)", state = "yyEcho")]]
+    [[cookcc::lex ("<<EOF>>", state = "yyEcho", token = $)]]
+    [[cookcc::lex (R"(.|\n)", state = "yyReset")]]
+    [[cookcc::lex ("<<EOF>>", state = "yyReset", token = $)]]
     [[cookcc::lex (R"(.|\n)", state = "yy_scan0")]]
     [[cookcc::lex ("<<EOF>>", state = "yy_scan0", token = $)]]
     [[cookcc::lex (R"(.|\n)", state = "yyText")]]
@@ -37,7 +37,7 @@ public:
     [[cookcc::lex ("<<EOF>>", state = "StateParser", token = $)]]
     [[cookcc::lex (R"(.|\n)", state = "Derived")]]
     [[cookcc::lex ("<<EOF>>", state = "Derived", token = $)]]
-    [[cookcc::lex (R"(.|\n)", state = "getLineNumber")]]
-    [[cookcc::lex ("<<EOF>>", state = "getLineNumber", token = $)]]
+    [[cookcc::lex (R"(.|\n)", state = "yyGetLineNumber")]]
+    [[cookcc::lex ("<<EOF>>", state = "yyGetLineNumber", token = $)]]
     void bad ();
 };

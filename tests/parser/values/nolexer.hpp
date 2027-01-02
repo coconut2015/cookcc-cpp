@@ -1,5 +1,5 @@
 // A grammar with only rules: the class has its own yyLex (). Also runs a second input after a syntax
-// error, with reset (). nolexer.output was checked by hand.
+// error, with yyReset (). nolexer.output was checked by hand.
 
 #include "nolexer_parser.hpp"
 
@@ -44,7 +44,7 @@ namespace outer::inner
             {
                 parser.m_text = text;
                 parser.m_at = 0;
-                parser.reset ();
+                parser.yyReset ();
                 int result = parser.yyParse ();
                 std::cout << text << ": " << result << "\n";
             }

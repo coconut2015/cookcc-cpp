@@ -1,8 +1,8 @@
-// CookCC's LexerWrapBOLTest: setBOL () in yyWrap () is for the first token after the switch,
-// although the lexer can call yyWrap () earlier, while it looks past a token. "<mode name>" includes
-// a text and calls setBOL (true), or not with the mode "plain". At its end, yyWrap () goes back and
-// calls setBOL (false) for the mode "mid", setBOL (true) for "nl", and nothing for the others. A
-// number looks ahead for more text and can leave it.
+// CookCC's LexerWrapBOLTest: yySetBOL () in yyWrap () is for the first token after the switch,
+// although the lexer can call yyWrap () earlier, while it looks past a token. "<mode name>"
+// includes a text and calls yySetBOL (true), or not with the mode "plain". At its end, yyWrap ()
+// goes back and calls yySetBOL (false) for the mode "mid", yySetBOL (true) for "nl", and nothing
+// for the others. A number looks ahead for more text and can leave it.
 
 #include "run_input.hpp"
 #include "wrapbol_lexer.hpp"
@@ -35,7 +35,7 @@ public:
         yyPushInput (std::string_view (texts.at (name)));
         if (mode != "plain")
         {
-            setBOL (true);
+            yySetBOL (true);
         }
     }
 
@@ -59,7 +59,7 @@ public:
     void set ()
     {
         add ("SETBOL");
-        setBOL (true);
+        yySetBOL (true);
     }
 
     [[cookcc::lex (R"("!")")]]
@@ -96,7 +96,7 @@ public:
         m_modes.pop_back ();
         if (mode == "mid" || mode == "nl")
         {
-            setBOL (mode == "nl");
+            yySetBOL (mode == "nl");
         }
         return false;
     }
@@ -121,7 +121,7 @@ public:
         for (const char* input : {"<nl reset>#two", "<mid reset>#two"})
         {
             WrapBol lexer;
-            lexer.setInput (std::string_view (input));
+            lexer.yySetInput (std::string_view (input));
             lexer.yyLex ();
             std::cout << input << " ->" << lexer.out << "\n";
         }

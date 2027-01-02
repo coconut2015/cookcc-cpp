@@ -136,7 +136,7 @@ elseif (CASE STREQUAL "operators")
 int main ()
 {
     Lists lists;
-    lists.setInput (\"a: 1 2 3;\");
+    lists.yySetInput (\"a: 1 2 3;\");
     return lists.yyParse ();
 }
 ")

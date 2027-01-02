@@ -19,14 +19,14 @@ public:
     {
         m_files.emplace_back (std::string (yyText ().substr (6)), std::ios::binary);
         yyPushInput (m_files.back ());
-        setBufferSize (2);
+        yySetBufferSize (2);
     }
 
     [[cookcc::lex ("^#end")]]
     void end () { yyPopInput (); }
 
     [[cookcc::lex (R"(.|\n)")]]
-    void other () { echo (); }
+    void other () { yyEcho (); }
 
     [[cookcc::lex ("<<EOF>>")]]
     int eof ()

@@ -77,7 +77,7 @@ public:
         {
             ErrorMode parser;
             parser.m_quiet = input[0] == 'B';
-            parser.setInput (std::string_view (input));
+            parser.yySetInput (std::string_view (input));
             std::cout << input << ":";
             try
             {

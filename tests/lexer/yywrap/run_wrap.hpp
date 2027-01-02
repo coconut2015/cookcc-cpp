@@ -54,7 +54,7 @@ public:
             // only the second switch changes the state
             if (m_wraps == 1)
             {
-                self ().setInput (std::string_view ("2"));
+                self ().yySetInput (std::string_view ("2"));
                 return false;
             }
             return m_wraps > 2 || next ("3a");
@@ -70,7 +70,7 @@ public:
             if (m_wraps == 1)
             {
                 self ().yyPushInput (std::string_view (""));
-                self ().setInput (std::string_view ("1"));
+                self ().yySetInput (std::string_view ("1"));
                 return false;
             }
             if (self ().yyInputStackSize () == 0)
@@ -86,7 +86,7 @@ public:
             {
                 return true;
             }
-            self ().setBOL (m_mode == "bol");
+            self ().yySetBOL (m_mode == "bol");
             return next ("aa");
         }
         if (m_mode == "readfail0" || m_mode == "readfail1")
@@ -98,7 +98,7 @@ public:
             }
             next ("");
             m_failing.reset (new FailingInput ("3a", m_mode == "readfail0" ? 0 : 1));
-            self ().setInput (m_failing->stream);
+            self ().yySetInput (m_failing->stream);
             return false;
         }
         if (m_mode == "poptext")
@@ -124,7 +124,7 @@ public:
         }
         if (m_mode == "reset" && m_wraps == 1)
         {
-            self ().begin (Lexer::INITIAL);
+            self ().yyBegin (Lexer::INITIAL);
             throw std::runtime_error ("wrap");
         }
         if (m_wraps == 1)
@@ -152,8 +152,8 @@ public:
         {
             Lexer lexer;
             lexer.m_mode = mode;
-            lexer.setBufferSize (size);
-            lexer.setInput (std::string_view (input));
+            lexer.yySetBufferSize (size);
+            lexer.yySetInput (std::string_view (input));
             if (lexer.m_mode == "reset")
             {
                 // the token that is interrupted is in the state S
@@ -210,7 +210,7 @@ private:
     bool
     next (std::string_view text)
     {
-        self ().setInput (text);
+        self ().yySetInput (text);
         self ().beginS ();
         return false;
     }
@@ -241,8 +241,8 @@ private:
                 }
                 else if (m_mode == "reset")
                 {
-                    self ().reset ();
-                    self ().setInput (std::string_view ("a"));
+                    self ().yyReset ();
+                    self ().yySetInput (std::string_view ("a"));
                 }
                 else if (m_mode == "poptext")
                 {

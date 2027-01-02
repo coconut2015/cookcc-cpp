@@ -9,7 +9,7 @@ Bol1 : public Bol1Lexer<Bol1>
 {
 public:
     [[cookcc::lex ("^abc")]]
-    void bol () { std::cout << "*" << yyText () << " " << std::boolalpha << isBOL () << "*\n"; }
+    void bol () { std::cout << "*" << yyText () << " " << std::boolalpha << yyIsBOL () << "*\n"; }
 
     [[cookcc::lex ("abc")]]
     [[cookcc::lex (R"(.|\n)")]]

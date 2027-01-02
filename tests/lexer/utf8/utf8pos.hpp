@@ -50,7 +50,7 @@ public:
     {
         token ();
         yyResetBuffer ();
-        setInput (std::string_view ("\xC3\xA9z"), "new");
+        yySetInput (std::string_view ("\xC3\xA9z"), "new");
     }
 
     // the new input is there first, so the buffer has nothing of it
@@ -58,7 +58,7 @@ public:
     void replaceFirst ()
     {
         token ();
-        setInput (std::string_view ("\xC3\xA9z"), "new");
+        yySetInput (std::string_view ("\xC3\xA9z"), "new");
         yyResetBuffer ();
     }
 
@@ -66,7 +66,7 @@ public:
     void startOver ()
     {
         token ();
-        reset ();
+        yyReset ();
     }
 
     [[cookcc::lex (R"(.|\n)")]]
@@ -156,15 +156,15 @@ private:
         std::istringstream in (text);
         if (bufferSize > 0)
         {
-            lexer.setBufferSize (bufferSize);
+            lexer.yySetBufferSize (bufferSize);
         }
         if (memory)
         {
-            lexer.setInput (std::string_view (text), "in");
+            lexer.yySetInput (std::string_view (text), "in");
         }
         else
         {
-            lexer.setInput (in, "in");
+            lexer.yySetInput (in, "in");
         }
         lexer.yyLex ();
         return lexer.m_out;
@@ -239,8 +239,8 @@ private:
                        "in 1:1@0-1:2@1\n" + fresh);
                 check ("new input first" + what, scan ("%\xE4\xB8\xAD", size, memory),
                        "in 1:1@0-1:2@1\n" + fresh);
-                // reset () starts at the character, or after it
-                check ("reset ()" + what, scan ("~\xE4\xB8\xADx", size, memory),
+                // yyReset () starts at the character, or after it
+                check ("yyReset ()" + what, scan ("~\xE4\xB8\xADx", size, memory),
                        "in 1:1@0-1:2@1\n" +
                            std::string (size < 4    ? "in 1:1@0-1:2@3\nin 1:2@3-1:3@4\n"
                                                       "in 1:3@4-1:3@4\n"
@@ -255,19 +255,19 @@ private:
         {
             // the first input is not read until after the second one
             Utf8Pos lexer;
-            lexer.setInput (std::string_view ("\xEF\xBB\xBF\n"), "in");
+            lexer.yySetInput (std::string_view ("\xEF\xBB\xBF\n"), "in");
             lexer.yyPushInput (std::string_view ("\xEF\xBB\xBF "), "inner");
             lexer.yyLex ();
             check ("pushed before the first read", lexer.m_out,
                    "inner 1:1@3-1:2@4\nin 1:1@3-2:1@4\nin 2:1@4-2:1@4\n");
         }
         {
-            // reset () does not rewind the input, but nothing was read from it yet
+            // yyReset () does not rewind the input, but nothing was read from it yet
             Utf8Pos lexer;
-            lexer.setInput (std::string_view ("\xEF\xBB\xBF"
-                                              "a"),
-                            "in");
-            lexer.reset ();
+            lexer.yySetInput (std::string_view ("\xEF\xBB\xBF"
+                                                "a"),
+                              "in");
+            lexer.yyReset ();
             lexer.yyLex ();
             check ("reset", lexer.m_out, "in 1:1@3-1:2@4\nin 1:2@4-1:2@4\n");
         }
@@ -289,7 +289,7 @@ private:
                 Utf8Pos lexer;
                 FailingBuffer buffer (text, failAt);
                 std::istream in (&buffer);
-                lexer.setInput (in, "in");
+                lexer.yySetInput (in, "in");
                 int thrown = 0;
                 for (bool done = false; !done;)
                 {

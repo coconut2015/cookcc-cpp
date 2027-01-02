@@ -23,5 +23,8 @@ public:
     void end () { show ("end"); }
 
 private:
-    void show (const char* kind) { std::cout << getLineNumber () << ": " << kind << " " << yyLength () << "\n"; }
+    void show (const char* kind)
+    {
+        std::cout << yyGetLineNumber () << ": " << kind << " " << yyLength () << "\n";
+    }
 };

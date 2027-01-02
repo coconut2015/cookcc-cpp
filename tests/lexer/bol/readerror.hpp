@@ -19,7 +19,7 @@ public:
     void word () { add ("MID:"); }
 
     [[cookcc::lex (R"(\n)")]]
-    void newLine () { out += " NL" + std::to_string (getLineNumber ()); }
+    void newLine () { out += " NL" + std::to_string (yyGetLineNumber ()); }
 
     [[cookcc::lex (R"(\0)")]]
     void nul () { out += " NUL"; }

@@ -10,25 +10,25 @@ Names : public NamesLexer<Names>
 {
 public:
     [[cookcc::lex ("<")]]
-    void toStart () { begin (start); }
+    void toStart () { yyBegin (start); }
 
     [[cookcc::lex ("[0-9]+", state = "start")]]
     void number () { std::cout << "[start " << yyText () << "]"; }
 
     [[cookcc::lex (">", state = "start")]]
-    void toState () { begin (state); }
+    void toState () { yyBegin (state); }
 
     [[cookcc::lex ("[a-z]+", state = "state")]]
     void word () { std::cout << "[state " << yyText () << "]"; }
 
     [[cookcc::lex ("[{]", state = "state")]]
-    void toEnd () { begin (end); }
+    void toEnd () { yyBegin (end); }
 
     [[cookcc::lex ("[a-z]+", state = "end")]]
     void last () { std::cout << "[end " << yyText () << "]"; }
 
     [[cookcc::lex ("[}]", state = "end")]]
-    void toInitial () { begin (INITIAL); }
+    void toInitial () { yyBegin (INITIAL); }
 
     // a named group and variable trailing context have code of their own
     [[cookcc::lex ("(?<key>[a-z]+)=")]]

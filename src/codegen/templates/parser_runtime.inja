@@ -191,7 +191,7 @@ public:
      *          the position of the symbol in the rule, from 1. It must be a token.
      * @return  the tokens, in the order of the input.
      */
-    const std::vector<YYCaptured>& getCapturedTerminals (int yyArgIndex) const
+    const std::vector<YYCaptured>& yyGetCapturedTerminals (int yyArgIndex) const
     {
         return m_yyStateStack[m_yyArgStart + static_cast<std::size_t> (yyArgIndex)].captured;
     }
@@ -203,7 +203,7 @@ public:
      *          the number of the symbol.
      * @return  its name, such as NUMBER or '+'.
      */
-    static std::string getSymbolName (int yySymbol)
+    static std::string yyGetSymbolName (int yySymbol)
     {
         if (yySymbol == 0)
         {
@@ -249,7 +249,7 @@ public:
      *
      * @param   yyToken
      *          the number of the token.
-     * @return  its [[cookcc::token_name]] if it has one, or getSymbolName ().
+     * @return  its [[cookcc::token_name]] if it has one, or yyGetSymbolName ().
      */
     std::string yyGetTokenName (int yyToken)
     {
@@ -258,7 +258,7 @@ public:
             return "end of input";
         }
         const char* yyName = yyReadableName (yyToken);
-        return yyName ? std::string (yyName) : getSymbolName (yyToken);
+        return yyName ? std::string (yyName) : yyGetSymbolName (yyToken);
     }
 
     /**
@@ -278,7 +278,7 @@ public:
             m_yyErrorSerial = yyPeekLookahead ().serial;
             std::fprintf (stderr, "%s\n", self ().yyGetErrorMessage (yyToken).c_str ());
         }
-        return isUnhandledTerminal (yyToken);
+        return yyIsUnhandledTerminal (yyToken);
     }
 
     /**
@@ -379,7 +379,7 @@ public:
      * @return  true if none does. It is false for 1, the error token, which the lexer can return to
      *          start the error recovery.
      */
-    static bool isUnhandledTerminal (int yyToken)
+    static bool yyIsUnhandledTerminal (int yyToken)
     {
         return yyToken != 1 && yyTokenColumn (yyToken) == 2;
     }
@@ -501,7 +501,7 @@ private:
         {
             throw std::logic_error (
                 "the value of " +
-                getSymbolName (
+                yyGetSymbolName (
                     m_yyStateStack[m_yyArgStart + static_cast<std::size_t> (yyArgIndex)].token) +
                 " does not have the type that its lex action gives it");
         }

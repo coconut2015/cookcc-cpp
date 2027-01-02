@@ -44,7 +44,7 @@ public:
             std::cout << ex.what () << "\n";
         }
         // nothing is left in the buffer now
-        setBufferSize (2);
+        yySetBufferSize (2);
         show ("size");
     }
 
@@ -73,15 +73,15 @@ public:
         std::cout << "before: '" << lexer.yyText () << "'\n";
         for (const char* text : {"push1 after", "a push2", "one drop two"})
         {
-            lexer.reset ();
-            lexer.setInput (std::string_view (text));
+            lexer.yyReset ();
+            lexer.yySetInput (std::string_view (text));
             while (lexer.yyLex () != 0)
             {
             }
         }
         // from a pushed input back to the one before it, in the middle of both
         TokenText nested;
-        nested.setInput (std::string_view ("xy z"));
+        nested.yySetInput (std::string_view ("xy z"));
         nested.yyPushInput (std::string_view ("b pop c "));
         nested.yyLex ();
         return 0;

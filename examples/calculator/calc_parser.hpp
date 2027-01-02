@@ -76,7 +76,7 @@ template <class Derived>
 class CalcParser
 {
 public:
-    /** A lexer state, for begin () and yyPushLexerState (). */
+    /** A lexer state, for yyBegin () and yyPushLexerState (). */
     static constexpr int INITIAL = 0;
 
 private:
@@ -270,7 +270,7 @@ public:
      * @param   is
      *          the stream. It must stay alive while the lexer reads it.
      */
-    void setInput (std::istream& is)
+    void yySetInput (std::istream& is)
     {
         m_yyInput = YYInput{};
         m_yyInput.stream = &is;
@@ -282,7 +282,7 @@ public:
      * @param   yyInputText
      *          the text. It is not copied, and must stay alive while the lexer reads it.
      */
-    void setInput (std::string_view yyInputText)
+    void yySetInput (std::string_view yyInputText)
     {
         m_yyInput = YYInput{};
         m_yyInput.data = yyInputText.data ();
@@ -299,7 +299,7 @@ public:
     void yyPushInput (std::istream& is)
     {
         yyPushCurrentInput ();
-        setInput (is);
+        yySetInput (is);
     }
 
     /**
@@ -312,7 +312,7 @@ public:
     void yyPushInput (std::string_view yyInputText)
     {
         yyPushCurrentInput ();
-        setInput (yyInputText);
+        yySetInput (yyInputText);
     }
 
     /**
@@ -369,7 +369,7 @@ public:
      * The text of the current token.
      *
      * @return  the text. It points into the lexer's buffer and stays valid until the next call to
-     *          yyLex (), yyPopInput () or setBufferSize (). After the last two, call this again.
+     *          yyLex (), yyPopInput () or yySetBufferSize (). After the last two, call this again.
      */
     std::string_view yyText () const
     {
@@ -388,7 +388,7 @@ public:
     }
 
     /** Writes the current token to the standard output. */
-    void echo () const
+    void yyEcho () const
     {
         std::string_view yyInputText = yyText ();
         std::fwrite (yyInputText.data (), 1, yyInputText.size (), stdout);
@@ -429,7 +429,7 @@ public:
      *          one of the constants of this class, such as INITIAL. Their values depend on the
      *          table format.
      */
-    void begin (int yyBaseState)
+    void yyBegin (int yyBaseState)
     {
         m_yyBaseState = yyBaseState;
     }
@@ -443,7 +443,7 @@ public:
     void yyPushLexerState (int yyNewState)
     {
         m_yyLexerStack.push_back (m_yyBaseState);
-        begin (yyNewState);
+        yyBegin (yyNewState);
     }
 
     /**
@@ -458,7 +458,7 @@ public:
         {
             throw std::logic_error ("yyPopLexerState () without yyPushLexerState ()");
         }
-        begin (m_yyLexerStack.back ());
+        yyBegin (m_yyLexerStack.back ());
         m_yyLexerStack.pop_back ();
     }
 
@@ -468,7 +468,7 @@ public:
      *
      * @return  true if it does.
      */
-    bool isBOL () const
+    bool yyIsBOL () const
     {
         return m_yyBOL;
     }
@@ -481,7 +481,7 @@ public:
      * @param   yyBol
      *          true if it does.
      */
-    void setBOL (bool yyBol)
+    void yySetBOL (bool yyBol)
     {
         m_yyIsNextBOL = yyBol;
         m_yyBOLSet = true;
@@ -492,7 +492,7 @@ public:
      *
      * @return  the line number, counted from 1.
      */
-    long getLineNumber () const
+    long yyGetLineNumber () const
     {
         return m_yyLineNumber;
     }
@@ -522,7 +522,7 @@ public:
      * @throws  std::logic_error
      *          if the buffer has chars that were not matched yet.
      */
-    void setBufferSize (std::size_t yyBufferSize)
+    void yySetBufferSize (std::size_t yyBufferSize)
     {
         if (m_yyBufferEnd > m_yyMatchStart)
         {
@@ -773,7 +773,7 @@ public:
                     return 0; // $
                 }
                 case 10: // default
-                    echo ();
+                    yyEcho ();
                     break;
                 case 11: // eof
                     return 0;
@@ -786,7 +786,7 @@ public:
     /**
      * Starts over: the lexer state, the buffer, the input stack and the parser. The input stays.
      */
-    void reset ()
+    void yyReset ()
     {
         m_yyMatchStart = 0;
         m_yyBufferEnd = 0;
@@ -1214,7 +1214,7 @@ private:
     bool m_yyIsNextBOL = true;
     /** Whether the current token starts at the beginning of a line. */
     bool m_yyBOL = true;
-    /** Whether setBOL () was called since the current token was matched. */
+    /** Whether yySetBOL () was called since the current token was matched. */
     bool m_yyBOLSet = false;
     /** The line number in line mode. */
     long m_yyLineNumber = 1;
@@ -1567,7 +1567,7 @@ public:
      *          the position of the symbol in the rule, from 1. It must be a token.
      * @return  the tokens, in the order of the input.
      */
-    const std::vector<YYCaptured>& getCapturedTerminals (int yyArgIndex) const
+    const std::vector<YYCaptured>& yyGetCapturedTerminals (int yyArgIndex) const
     {
         return m_yyStateStack[m_yyArgStart + static_cast<std::size_t> (yyArgIndex)].captured;
     }
@@ -1579,7 +1579,7 @@ public:
      *          the number of the symbol.
      * @return  its name, such as NUMBER or '+'.
      */
-    static std::string getSymbolName (int yySymbol)
+    static std::string yyGetSymbolName (int yySymbol)
     {
         if (yySymbol == 0)
         {
@@ -1625,7 +1625,7 @@ public:
      *
      * @param   yyToken
      *          the number of the token.
-     * @return  its [[cookcc::token_name]] if it has one, or getSymbolName ().
+     * @return  its [[cookcc::token_name]] if it has one, or yyGetSymbolName ().
      */
     std::string yyGetTokenName (int yyToken)
     {
@@ -1634,7 +1634,7 @@ public:
             return "end of input";
         }
         const char* yyName = yyReadableName (yyToken);
-        return yyName ? std::string (yyName) : getSymbolName (yyToken);
+        return yyName ? std::string (yyName) : yyGetSymbolName (yyToken);
     }
 
     /**
@@ -1654,7 +1654,7 @@ public:
             m_yyErrorSerial = yyPeekLookahead ().serial;
             std::fprintf (stderr, "%s\n", self ().yyGetErrorMessage (yyToken).c_str ());
         }
-        return isUnhandledTerminal (yyToken);
+        return yyIsUnhandledTerminal (yyToken);
     }
 
     /**
@@ -1741,7 +1741,7 @@ public:
      * @return  true if none does. It is false for 1, the error token, which the lexer can return to
      *          start the error recovery.
      */
-    static bool isUnhandledTerminal (int yyToken)
+    static bool yyIsUnhandledTerminal (int yyToken)
     {
         return yyToken != 1 && yyTokenColumn (yyToken) == 2;
     }
@@ -1863,7 +1863,7 @@ private:
         {
             throw std::logic_error (
                 "the value of " +
-                getSymbolName (
+                yyGetSymbolName (
                     m_yyStateStack[m_yyArgStart + static_cast<std::size_t> (yyArgIndex)].token) +
                 " does not have the type that its lex action gives it");
         }

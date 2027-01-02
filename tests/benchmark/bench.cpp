@@ -25,6 +25,7 @@
 #include <iterator>
 #include <random>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -61,6 +62,21 @@ namespace
         }
         return text;
     }
+
+    template <class L>
+    auto
+    setText (L& lexer, std::string_view text, int) -> decltype (lexer.yySetInput (text), void ())
+    {
+        lexer.yySetInput (text);
+    }
+
+    // for a tool from before the function got its prefix
+    template <class L>
+    void
+    setText (L& lexer, std::string_view text, long)
+    {
+        lexer.setInput (text);
+    }
 }
 
 int
@@ -83,7 +99,7 @@ main (int argc, char** argv)
     {
         auto start = std::chrono::steady_clock::now ();
         Sql lexer;
-        lexer.setInput (std::string_view (text));
+        setText (lexer, text, 0);
         hash = 0;
         while (lexer.yyLex () != 0)
         {

@@ -77,7 +77,7 @@ public:
         {
             DropEnd parser;
             parser.m_grammar = input[0];
-            parser.setInput (std::string_view (input));
+            parser.yySetInput (std::string_view (input));
             std::cout << input << ":";
             try
             {

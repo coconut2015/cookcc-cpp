@@ -13,7 +13,7 @@ Input
 
    * - Member
      - Meaning
-   * - ``setInput (std::istream&)``, ``setInput (std::string_view)``
+   * - ``yySetInput (std::istream&)``, ``yySetInput (std::string_view)``
      - Sets the input. It has to stay alive while it is read. With the option
        ``position``, a name for the input can follow.
    * - ``yyPushInput (...)``
@@ -23,12 +23,12 @@ Input
      - Goes back to the input before the last ``yyPushInput ()``.
    * - ``yyInputStackSize ()``
      - The number of inputs kept.
-   * - ``setBufferSize (n)``
+   * - ``yySetBufferSize (n)``
      - The size of the buffer, 4096 by default. It grows for longer tokens.
    * - ``yyResetBuffer ()``
      - Drops what was read but not matched yet. With ``utf8 = true``, a character that was
        only read in part stays in the input.
-   * - ``reset ()``
+   * - ``yyReset ()``
      - Starts over. The input stays.
 
 Lexer
@@ -44,7 +44,7 @@ Lexer
      - Returns the next token, ``0`` at the end of the input.
    * - ``yyText ()``
      - The text of the token, valid until the next ``yyLex ()``,
-       ``yyPopInput ()`` or ``setBufferSize ()``. After the last two, call it again.
+       ``yyPopInput ()`` or ``yySetBufferSize ()``. After the last two, call it again.
    * - ``yyText ("name")``
      - The text of a named group. Exists when a pattern has one.
    * - ``yyLength ()``
@@ -58,16 +58,16 @@ Lexer
        class has no parser.
    * - ``yyTokenValue (token)``
      - The number of a token of the enum, as ``yyLex ()`` returns it.
-   * - ``echo ()``
+   * - ``yyEcho ()``
      - Writes the text of the token to the standard output.
-   * - ``begin (state)``
+   * - ``yyBegin (state)``
      - Switches to a lexer state.
    * - ``yyPushLexerState (state)``, ``yyPopLexerState ()``
      - Switches to a state, and goes back.
-   * - ``isBOL ()``, ``setBOL (bol)``
+   * - ``yyIsBOL ()``, ``yySetBOL (bol)``
      - Whether the token starts a line; whether the next one does. In an action,
-       ``setBOL ()`` decides that, and not the end of the token.
-   * - ``getLineNumber ()``
+       ``yySetBOL ()`` decides that, and not the end of the token.
+   * - ``yyGetLineNumber ()``
      - The line of the token, in line mode.
    * - ``yyLine ()``, ``yyColumn ()``, ``yyOffset ()``
      - Where the token starts, with the option ``position``. See
@@ -96,15 +96,15 @@ Parser
      - The message for a syntax error.
    * - ``yyGetExpectedTokens ()``
      - The numbers of the tokens that the parser can go on with.
-   * - ``getSymbolName (symbol)``
+   * - ``yyGetSymbolName (symbol)``
      - The name of a symbol as the grammar writes it.
-   * - ``isUnhandledTerminal (token)``
+   * - ``yyIsUnhandledTerminal (token)``
      - Whether no rule uses the token. ``false`` for 1, the ``error`` token.
    * - ``yyPeekLookahead ()``, ``yyPopLookahead ()``
      - The next token, after an error; drops it.
    * - ``yyClearError ()``
      - Ends the recovery, so that the next error is reported.
-   * - ``getCapturedTerminals (n)``
+   * - ``yyGetCapturedTerminals (n)``
      - The captured tokens before symbol ``n`` of the rule.
    * - ``yyGetLine (n)``, ``yyGetColumn (n)``, ``yyGetOffset (n)``
      - Where symbol ``n`` of the rule starts, or the whole rule for ``0``, with the

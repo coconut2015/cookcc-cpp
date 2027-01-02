@@ -124,7 +124,7 @@ comments that the lexer returns for other uses. It can be on any member function
    [[cookcc::ignore (list = "SPACE COMMENT", capture = "COMMENT")]]
 
 ``list`` drops the tokens. ``capture`` keeps them aside, and
-``getCapturedTerminals (n)`` returns those that came right before symbol ``n`` of
+``yyGetCapturedTerminals (n)`` returns those that came right before symbol ``n`` of
 the rule, which has to be a token. Each one has a ``token`` and a ``value``. A token
 in ``capture`` has to be in ``list`` too.
 
@@ -151,6 +151,6 @@ Tokens have no values in such a parser.
 Parsing again
 -------------
 
-``reset ()`` puts the lexer and the parser back to the start, for example after
-a syntax error. The input stays the same, so call ``setInput ()`` as well for
+``yyReset ()`` puts the lexer and the parser back to the start, for example after
+a syntax error. The input stays the same, so call ``yySetInput ()`` as well for
 another one.

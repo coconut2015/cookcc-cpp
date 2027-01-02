@@ -37,7 +37,7 @@ public:
     void startComment ()
     {
         count ();
-        begin (BLOCKCOMMENT);
+        yyBegin (BLOCKCOMMENT);
     }
 
     [[cookcc::lex (R"("auto")", token = AUTO)]]
@@ -159,7 +159,7 @@ public:
     void endComment ()
     {
         count ();
-        begin (INITIAL);
+        yyBegin (INITIAL);
     }
 
     [[cookcc::lex ("[^*]+", state = "BLOCKCOMMENT")]]
@@ -186,7 +186,7 @@ public:
                 ++m_column;
             }
         }
-        echo ();
+        yyEcho ();
     }
 
     // prints the tokens as c_java.xcc does; checks the value of each constant

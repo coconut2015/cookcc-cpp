@@ -42,14 +42,14 @@ runInput (const std::string& input)
         bool memory = run % 2 == 0;
         std::istringstream stream (input);
         Lexer lexer;
-        lexer.setBufferSize (size);
+        lexer.yySetBufferSize (size);
         if (memory)
         {
-            lexer.setInput (std::string_view (input));
+            lexer.yySetInput (std::string_view (input));
         }
         else
         {
-            lexer.setInput (stream);
+            lexer.yySetInput (stream);
         }
         // an action can return before the end
         while (lexer.yyLex () != 0)

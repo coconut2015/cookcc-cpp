@@ -96,7 +96,7 @@ private:
     static void run (const std::string& input)
     {
         Reserved parser;
-        parser.setInput (std::string_view (input));
+        parser.yySetInput (std::string_view (input));
         std::cout << input << ":";
         int result = parser.yyParse ();
         std::cout << " -> " << result << "\n";

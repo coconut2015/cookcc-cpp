@@ -2,7 +2,7 @@
 ## if length (lexer.states) > 0
 public:
 ## for state in lexer.states
-    /** A lexer state, for begin () and yyPushLexerState (). */
+    /** A lexer state, for yyBegin () and yyPushLexerState (). */
     static constexpr int {{ state.name }} = {{ state.value }};
 ## endfor
 

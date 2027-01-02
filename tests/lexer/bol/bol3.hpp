@@ -10,7 +10,7 @@ Bol3 : public Bol3Lexer<Bol3>
 public:
     [[cookcc::lex ("abc")]]
     [[cookcc::lex (R"(.|\n)")]]
-    void other () { std::cout << "*" << yyText () << " " << std::boolalpha << isBOL () << "*\n"; }
+    void other () { std::cout << "*" << yyText () << " " << std::boolalpha << yyIsBOL () << "*\n"; }
 
     [[cookcc::lex ("<<EOF>>")]]
     int eof () { return 0; }

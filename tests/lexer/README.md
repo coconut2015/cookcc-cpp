@@ -11,16 +11,16 @@ and each table format (`full`, `ecs`, `compressed`), [run_lexer.cmake](run_lexer
 
 `driver.cpp` calls `yyLex ()` once, as the `main ()` of a generated Java lexer does. A grammar
 that defines `GRAMMAR_HAS_MAIN` runs its own `testMain ()` instead. After the input, the driver
-takes a buffer size for `setBufferSize ()`, and `mem` to read the input through
-`setInput (std::string_view)` ([driver_input.hpp](driver_input.hpp)). Eleven grammars also run with
-buffers of 1, 3 and 7 chars and from memory (`lexer.<name>.buf1`, `.buf3`, `.buf7`, `.mem`).
+takes a buffer size for `yySetBufferSize ()`, and `mem` to read the input through
+`yySetInput (std::string_view)` ([driver_input.hpp](driver_input.hpp)). Eleven grammars also run
+with buffers of 1, 3 and 7 chars and from memory (`lexer.<name>.buf1`, `.buf3`, `.buf7`, `.mem`).
 
 The option `long_tokens` is on by default, so all these tests use it. All grammars also run with
 `--no-long-tokens` (`lexer.<name>.plain`), and those eleven with a buffer of 7 chars too
 (`lexer.<name>.plain7`). It must not change the output.
 
 `api/` is not from CookCC. It covers the errors of `yyLess ()`, `yyPopInput ()`,
-`yyPopLexerState ()` and `setBufferSize ()`, and `view` has
+`yyPopLexerState ()` and `yySetBufferSize ()`, and `view` has
 `std::string_view` values, which only a grammar without a parser can have, and `unmatched` has no
 pattern for some characters, which CookCC's default rule copies to the output. Their outputs were
 checked by hand.
@@ -43,10 +43,10 @@ match at each char, and was checked by hand.
 Their outputs are what the Java tests expect. `bol/readerror` and `bol/wraperror` are its
 `LexerReadErrorTest`: an input or a `yyWrap ()` that throws once ([run_error.hpp](bol/run_error.hpp)).
 `bol/readavail` is not from CookCC: it has stream buffers that throw in other places.
-`yywrap/wrapstate` and `yywrap/wrapstatebol` are CookCC's `LexerWrapStateTest`, `begin ()` in `yyWrap ()`,
-with cases for exceptions that were worked out by hand ([run_wrap.hpp](yywrap/run_wrap.hpp)).
-`yywrap/wrapinside` is not from CookCC: `yyWrap ()` changes the input in the middle of a token. Its output
-was worked out by hand.
+`yywrap/wrapstate` and `yywrap/wrapstatebol` are CookCC's `LexerWrapStateTest`, `yyBegin ()` in
+`yyWrap ()`, with cases for exceptions that were worked out by hand
+([run_wrap.hpp](yywrap/run_wrap.hpp)). `yywrap/wrapinside` is not from CookCC: `yyWrap ()` changes
+the input in the middle of a token. Its output was worked out by hand.
 
 `position/` has CookCC's `position` test (`position`, `poslines`, `reset`), and its unit test
 `LexerPositionTest` (`random`, and `randomline` in line mode): random inputs with includes, whose

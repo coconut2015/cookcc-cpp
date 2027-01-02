@@ -8,16 +8,16 @@ public:
     [[cookcc::shortcut (escape, R"(\\(.|\n))")]]
     [[cookcc::lex (R"p(\"([^"\\\n]|{escape})*\")p")]]
     [[cookcc::lex (R"(.|\n)")]]
-    void copy () { echo (); }
+    void copy () { yyEcho (); }
 
     [[cookcc::lex (R"("//"[^\n]*)")]]
     void lineComment () {}
 
     [[cookcc::lex (R"("/*")")]]
-    void startComment () { begin (COMMENT); }
+    void startComment () { yyBegin (COMMENT); }
 
     [[cookcc::lex (R"("*/")", state = "COMMENT")]]
-    void endComment () { begin (INITIAL); }
+    void endComment () { yyBegin (INITIAL); }
 
     [[cookcc::lex (R"([^*]+|"*")", state = "COMMENT")]]
     void comment () {}

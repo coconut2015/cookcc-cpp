@@ -67,7 +67,7 @@ public:
     {
         std::ifstream in (argv[1], std::ios::binary);
         Sums parser;
-        parser.setInput (in, argv[1]);
+        parser.yySetInput (in, argv[1]);
         return parser.yyParse () == 1 ? 0 : 2;
     }
 };

@@ -16,7 +16,7 @@ public:
     void two () { std::cout << 2 << "\n"; }
 
     [[cookcc::lex (R"(.|\n)")]]
-    void other () { std::cout << "line " << getLineNumber () << ": " << yyText () << "\n"; }
+    void other () { std::cout << "line " << yyGetLineNumber () << ": " << yyText () << "\n"; }
 
     [[cookcc::lex ("<<EOF>>")]]
     int eof () { return 0; }

@@ -45,7 +45,7 @@ public:
     bool yyParseError (int token)
     {
         std::cout << "unknown token " << token << ", unhandled = "
-                  << (isUnhandledTerminal (token) ? "true" : "false") << "\n";
+                  << (yyIsUnhandledTerminal (token) ? "true" : "false") << "\n";
         return false;
     }
 };

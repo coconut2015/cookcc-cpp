@@ -17,7 +17,7 @@ public:
     void lineComment () { std::cout << yyText ().substr (2) << "\n"; }
 
     [[cookcc::lex (R"("/"[*]+)")]]
-    void startComment () { begin (BLOCKCOMMENT); }
+    void startComment () { yyBegin (BLOCKCOMMENT); }
 
     [[cookcc::lex (R"({ws}*[^ \t\r])")]]
     [[cookcc::lex ("<<EOF>>")]]
@@ -27,12 +27,12 @@ public:
     void star () {}
 
     [[cookcc::lex (R"({ws}*[*]+[/])", state = "BLOCKCOMMENT")]]
-    void endComment () { begin (INITIAL); }
+    void endComment () { yyBegin (INITIAL); }
 
     [[cookcc::lex ("{ws}+", state = "BLOCKCOMMENT")]]
     [[cookcc::lex (R"([^ \t*/]+)", state = "BLOCKCOMMENT")]]
     [[cookcc::lex (".", state = "BLOCKCOMMENT")]]
-    void text () { echo (); }
+    void text () { yyEcho (); }
 
     [[cookcc::lex ("<<EOF>>", state = "BLOCKCOMMENT")]]
     int endInComment () { return 0; }

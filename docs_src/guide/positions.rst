@@ -41,7 +41,7 @@ For example, this action reports a character that no other pattern matches:
   column of its line.
 - Characters that trailing context or ``yyLess (n)`` gives back are not part of the
   token, so call ``yyLess (n)`` before the functions for the end.
-- The position stays after ``yyLex ()`` returns, until the next call or ``reset ()``.
+- The position stays after ``yyLex ()`` returns, until the next call or ``yyReset ()``.
   Copy the name if you keep it longer.
 
 .. _positions-inputs:
@@ -50,20 +50,20 @@ Names of inputs
 ---------------
 
 Each input has its own positions, starting at line 1. To tell the inputs apart, give
-them names with ``setInput (input, name)`` and ``yyPushInput (input, name)``:
+them names with ``yySetInput (input, name)`` and ``yyPushInput (input, name)``:
 
 .. code-block:: cpp
 
    std::ifstream file (path);
-   parser.setInput (file, path);
+   parser.yySetInput (file, path);
 
 ``yyPopInput ()`` goes back to the name and the position of the input before. If an
 action calls ``yyLess ()`` and one of these functions, ``yyLess ()`` has to come first.
 
-``reset ()`` keeps the input and its name but does not rewind it, so set the input again
+``yyReset ()`` keeps the input and its name but does not rewind it, so set the input again
 after it. Otherwise line 1 starts where the reading goes on.
 
-``getLineNumber ()``, of line mode, counts the lines of all inputs together instead.
+``yyGetLineNumber ()``, of line mode, counts the lines of all inputs together instead.
 
 .. _positions-parser:
 

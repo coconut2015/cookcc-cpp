@@ -1,5 +1,5 @@
 // CookCC's LexerReadErrorTest: yyWrap () throws an exception once, and yyLex () is called again. A
-// setBOL () call before the exception is for the first token after the switch, and not for the
+// yySetBOL () call before the exception is for the first token after the switch, and not for the
 // token being matched.
 
 #include "run_error.hpp"
@@ -28,7 +28,7 @@ public:
     void word () { add ("MID:"); }
 
     [[cookcc::lex (R"(\n)")]]
-    void newLine () { out += " NL" + std::to_string (getLineNumber ()); }
+    void newLine () { out += " NL" + std::to_string (yyGetLineNumber ()); }
 
     [[cookcc::lex (R"(\0)")]]
     void nul () { out += " NUL"; }
@@ -56,8 +56,8 @@ public:
         m_wrapped = true;
         if (m_mode != ' ')
         {
-            setInput (std::string_view ("!cd"));
-            setBOL (m_mode == 'b');
+            yySetInput (std::string_view ("!cd"));
+            yySetBOL (m_mode == 'b');
         }
         throw std::runtime_error ("wrap");
     }
@@ -68,7 +68,7 @@ public:
         run ("ab\n", -1, ' ');
         run ("ab", 1, ' ');
         run (std::string ("\nab\0", 4), 1, ' ');
-        // testSetBOLBeforeWrapError: b is setBOL (true), m is setBOL (false)
+        // testSetBOLBeforeWrapError: b is yySetBOL (true), m is yySetBOL (false)
         for (char mode : {'b', 'm'})
         {
             run (std::string ("\0ab", 3), -1, mode);

@@ -114,15 +114,15 @@ public:
 
     static int testMain (int, char**)
     {
-        // with the same parser: reset () forgets the token that was an error
+        // with the same parser: yyReset () forgets the token that was an error
         Recovery parser;
         for (const char* input :
              {"Aab", "Ab", "Abb", "Aa", "A", "Bxy", "Bzy", "B", "Bxx", "C12", "Cx", "Cyx", "C", "D",
               "Eaa.", "Eb.", "E", "Fa;a;", "Faa;", "F;a;", "Fa;b", "G[nm]", "G[n]", "G[nx",
               "G[nyzx", "G[ny"})
         {
-            parser.reset ();
-            parser.setInput (std::string_view (input));
+            parser.yyReset ();
+            parser.yySetInput (std::string_view (input));
             parser.m_errors = 0;
             std::cout << input << ":";
             try

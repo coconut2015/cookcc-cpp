@@ -23,8 +23,8 @@
 
 /**
  * The input of a lexer test, from the command line: <input> [<buffer size> [mem]]. A buffer size
- * other than 0 goes to setBufferSize (); "mem" reads the whole file first and gives it to
- * setInput () as a std::string_view.
+ * other than 0 goes to yySetBufferSize (); "mem" reads the whole file first and gives it to
+ * yySetInput () as a std::string_view.
  */
 class DriverInput
 {
@@ -56,15 +56,15 @@ public:
     {
         if (m_bufferSize > 0)
         {
-            lexer.setBufferSize (static_cast<std::size_t> (m_bufferSize));
+            lexer.yySetBufferSize (static_cast<std::size_t> (m_bufferSize));
         }
         if (m_memory)
         {
-            lexer.setInput (std::string_view (m_text));
+            lexer.yySetInput (std::string_view (m_text));
         }
         else
         {
-            lexer.setInput (m_in);
+            lexer.yySetInput (m_in);
         }
     }
 

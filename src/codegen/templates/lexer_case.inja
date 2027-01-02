@@ -11,7 +11,7 @@
 ## if c.action == "eof"
                     return 0;
 ## else if c.action == "echo"
-                    echo ();
+                    yyEcho ();
                     break;
 ## else
                 {

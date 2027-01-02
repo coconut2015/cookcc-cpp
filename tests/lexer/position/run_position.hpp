@@ -159,10 +159,10 @@ private:
         lexer->inputs = texts;
         if (bufferSize > 0)
         {
-            lexer->setBufferSize (bufferSize);
+            lexer->yySetBufferSize (bufferSize);
         }
         std::istringstream in (texts.at ("main"));
-        lexer->setInput (in, "main");
+        lexer->yySetInput (in, "main");
         int token = 1;
         while (token != 0)
         {
@@ -297,28 +297,28 @@ private:
     static void
     changedInput ()
     {
-        std::cout << "setInput\n";
+        std::cout << "yySetInput\n";
         Lexer lexer;
         std::cout << "  " << lexer.place ().str () << "\n";
-        lexer.setInput (std::string_view ("\n\nab"), "first");
+        lexer.yySetInput (std::string_view ("\n\nab"), "first");
         while (lexer.yyLex () != 0)
         {
         }
         std::cout << "  " << lexer.place ().str () << "\n";
         // each input starts at line 1
-        lexer.setInput (std::string_view ("\ncd"), "second");
+        lexer.yySetInput (std::string_view ("\ncd"), "second");
         std::cout << "  " << lexer.yyLex () << " " << lexer.place ().str () << "\n";
         // the name is optional, and the one before does not stay
-        lexer.setInput (std::string_view ("ef"));
+        lexer.yySetInput (std::string_view ("ef"));
         std::cout << "  " << lexer.yyLex () << " " << lexer.place ().str () << "\n";
         // the last of several inputs counts
-        lexer.setInput (std::string_view ("\n"), "third");
-        lexer.setInput (std::string_view ("gh"), "fourth");
+        lexer.yySetInput (std::string_view ("\n"), "third");
+        lexer.yySetInput (std::string_view ("gh"), "fourth");
         std::cout << "  " << lexer.yyLex () << " " << lexer.place ().str () << "\n";
         // the chars in the buffer are still from the input before
-        lexer.setInput (std::string_view ("ab cd"), "fifth");
+        lexer.yySetInput (std::string_view ("ab cd"), "fifth");
         std::cout << "  " << lexer.yyLex () << " " << lexer.place ().str () << "\n";
-        lexer.setInput (std::string_view ("ef"), "sixth");
+        lexer.yySetInput (std::string_view ("ef"), "sixth");
         std::cout << "  " << lexer.yyLex () << " " << lexer.place ().str () << "\n";
         checkEnd (lexer);
     }
@@ -336,7 +336,7 @@ private:
         {
             // the chars that are dropped were read from the input
             Lexer lexer;
-            lexer.setInput (std::string_view ("ab\n\ncd"), "main");
+            lexer.yySetInput (std::string_view ("ab\n\ncd"), "main");
             lexer.yyLex ();
             lexer.yyResetBuffer ();
             std::cout << "  " << lexer.place ().str () << "\n";
@@ -346,9 +346,9 @@ private:
         {
             // the next token is the first one of the second input
             Lexer lexer;
-            lexer.setInput (std::string_view ("ab\ncd"), "first");
+            lexer.yySetInput (std::string_view ("ab\ncd"), "first");
             lexer.yyLex ();
-            lexer.setInput (std::string_view ("ef"), "second");
+            lexer.yySetInput (std::string_view ("ef"), "second");
             lexer.yyResetBuffer ();
             std::cout << "  " << lexer.place ().str () << "\n";
             lexer.yyLex ();
@@ -357,23 +357,23 @@ private:
         {
             // nothing was read yet
             Lexer lexer;
-            lexer.setInput (std::string_view ("ab"), "main");
+            lexer.yySetInput (std::string_view ("ab"), "main");
             lexer.yyResetBuffer ();
             lexer.yyLex ();
             std::cout << "  " << lexer.place ().str () << "\n";
         }
         {
             Lexer lexer;
-            lexer.setInput (std::string_view ("ab cd"), "first");
+            lexer.yySetInput (std::string_view ("ab cd"), "first");
             lexer.yyLex ();
-            // the chars still in the buffer are from the old input, and reset () drops them
-            lexer.setInput (std::string_view ("\nef"), "second");
-            lexer.reset ();
+            // the chars still in the buffer are from the old input, and yyReset () drops them
+            lexer.yySetInput (std::string_view ("\nef"), "second");
+            lexer.yyReset ();
             std::cout << "  " << lexer.place ().str () << "\n";
             lexer.yyLex ();
             std::cout << "  " << lexer.place ().str () << "\n";
             // with no new input, the name stays
-            lexer.reset ();
+            lexer.yyReset ();
             std::cout << "  " << lexer.place ().str () << "\n";
         }
     }
@@ -385,7 +385,7 @@ private:
         {
             // an error that changes nothing
             Lexer lexer;
-            lexer.setInput (std::string_view ("\nab cd"), "main");
+            lexer.yySetInput (std::string_view ("\nab cd"), "main");
             lexer.yyLex ();
             try
             {
@@ -407,7 +407,7 @@ private:
             lexer.inputs["main"] = text;
             FailingBuffer buffer (text, failAt);
             std::istream in (&buffer);
-            lexer.setInput (in, "main");
+            lexer.yySetInput (in, "main");
             int thrown = 0;
             for (int token = 1; token != 0;)
             {
@@ -425,7 +425,7 @@ private:
         }
         // an action that throws after the token was matched
         Lexer lexer;
-        lexer.setInput (std::string_view ("a\n!\nb"), "main");
+        lexer.yySetInput (std::string_view ("a\n!\nb"), "main");
         for (int i = 0; i < 2; ++i)
         {
             try
@@ -509,7 +509,7 @@ private:
             };
             if (random () % 2 == 0)
             {
-                lexer.setBufferSize (random () % 8 + 1);
+                lexer.yySetBufferSize (random () % 8 + 1);
             }
             for (int step = 0; step < 30; ++step)
             {
@@ -518,7 +518,7 @@ private:
                     case 0:
                     {
                         auto in = add ();
-                        lexer.setInput (std::string_view (in->second), in->first);
+                        lexer.yySetInput (std::string_view (in->second), in->first);
                         break;
                     }
                     case 1:
@@ -541,9 +541,9 @@ private:
                         if (random () % 4 == 0)
                         {
                             // it does not rewind the input, so set another one
-                            lexer.reset ();
+                            lexer.yyReset ();
                             auto in = add ();
-                            lexer.setInput (std::string_view (in->second), in->first);
+                            lexer.yySetInput (std::string_view (in->second), in->first);
                         }
                         break;
                     default:

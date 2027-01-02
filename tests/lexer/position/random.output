@@ -14,7 +14,7 @@ includes
   inner 3:1@11-2:12@13 zc
   main 3:1@14-3:8@21 #empty;
   main 4:2@24-4:9@31 #empty;
-setInput
+yySetInput
   none 1:1@0-1:1@0
   first 3:3@4-3:3@4
   1 second 2:1@1-2:3@3

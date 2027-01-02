@@ -1,5 +1,5 @@
 // The members of the generated lexer that CookCC's tests do not reach: errors from yyLess (),
-// yyPopInput (), yyPopLexerState () and setBufferSize (), and the state stack. Not from CookCC:
+// yyPopInput (), yyPopLexerState () and yySetBufferSize (), and the state stack. Not from CookCC:
 // api.output was checked by hand.
 
 #include "api_lexer.hpp"
@@ -21,7 +21,7 @@ public:
             tryCall ("yyLess (6)", [this] { yyLess (6); });
             yyLess (2);
             std::cout << "yyLess (2): " << yyText () << ", length " << yyLength () << "\n";
-            tryCall ("setBufferSize (1)", [this] { setBufferSize (1); });
+            tryCall ("yySetBufferSize (1)", [this] { yySetBufferSize (1); });
             tryCall ("yyPopInput ()", [this] { yyPopInput (); });
             tryCall ("yyPopLexerState ()", [this] { yyPopLexerState (); });
             yyPushLexerState (PUSHED);

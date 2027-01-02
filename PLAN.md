@@ -92,8 +92,9 @@ Decided by the owner, 2026-12-17.
 - The runtime fixes of CookCC 49cff66..7f7109b, checked against the C++ templates. Done in PRs 27 and
   28, 2026-12-29, and those for positions after `yyPushInput` and reset (d8fdbae) in PR 31. PR 28 also
   keeps token values 1 to 4 of a lexer apart from the parser's own.
-- Five more bugs, found by a review of PRs 28 and 29: two in error recovery, lost input, `begin ()` in
-  `yyWrap ()`, and the check for old tables. Done in PR 30, 2026-12-29, with CookCC PRs 242 and 243.
+- Five more bugs, found by a review of PRs 28 and 29: two in error recovery, lost input, `yyBegin ()`
+  in `yyWrap ()`, and the check for old tables. Done in PR 30, 2026-12-29, with CookCC PRs 242
+  and 243.
 - The compressed goto tables of CookCC PR 215. Done in PR 29, 2026-12-29: the tool needs a CookCC with
   them for `compressed` parser tables and rejects older tables with an error.
 - Release work: a version in the tool (`--version`) and in the CMake package, a CHANGELOG, the
@@ -253,7 +254,7 @@ Decided by the owner, 2026-12-18:
 - Header with the CRTP base, tables as `static constexpr` arrays with the element type chosen from
   each array's `max`, the pre-multiplied layout for `ecs` and `full` (as cookcc PR 85).
 - Driver: longest match, backup, BOL states, `<<EOF>>`, trailing context (`<trail>` and
-  `<trailsplit>`), named groups (`yyText ("name")`), states (`begin`), line mode, `yywrap`, input
+  `<trailsplit>`), named groups (`yyText ("name")`), states (`yyBegin`), line mode, `yywrap`, input
   stack, `yyLess`, buffer refill on `std::istream` and a pointer/length input.
 - `yyText ()` as `std::string_view` (D8).
 - Differential tests: the CookCC repository's `tests/java/lexer` grammars, rewritten as C++ classes,

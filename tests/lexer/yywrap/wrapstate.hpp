@@ -1,5 +1,5 @@
-// CookCC's LexerWrapStateTest, without ^: begin () in yyWrap () is for the first token of the next
-// input. A token that began before keeps its state, also if an exception interrupts it.
+// CookCC's LexerWrapStateTest, without ^: yyBegin () in yyWrap () is for the first token of the
+// next input. A token that began before keeps its state, also if an exception interrupts it.
 
 #include "run_wrap.hpp"
 #include "wrapstate_lexer.hpp"
@@ -38,7 +38,7 @@ public:
 
     bool yyWrap () { return wrap (); }
 
-    void beginS () { begin (S); }
+    void beginS () { yyBegin (S); }
 
     static int testMain (int, char**)
     {

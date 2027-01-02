@@ -1,4 +1,4 @@
-// CookCC tests/java/lexer/position/reset.xcc: reset (), yyResetBuffer (), setBufferSize (),
+// CookCC tests/java/lexer/position/reset.xcc: yyReset (), yyResetBuffer (), yySetBufferSize (),
 // yyPushInput () without a name and the default rule all keep the positions right.
 #include "reset_lexer.hpp"
 
@@ -62,20 +62,20 @@ public:
     {
         Reset lexer;
         std::ifstream first (argv[1], std::ios::binary);
-        lexer.setInput (first, argv[1]);
+        lexer.yySetInput (first, argv[1]);
         lexer.scan ();
 
         // everything starts again, on the same lexer
-        lexer.reset ();
-        lexer.setBufferSize (16);
+        lexer.yyReset ();
+        lexer.yySetBufferSize (16);
         std::ifstream second (argv[1], std::ios::binary);
-        lexer.setInput (second, "again");
+        lexer.yySetInput (second, "again");
         lexer.scan ();
 
         // the buffer size cannot change while there are characters in the buffer
         try
         {
-            lexer.setBufferSize (32);
+            lexer.yySetBufferSize (32);
         }
         catch (const std::logic_error&)
         {
@@ -97,7 +97,7 @@ private:
     void print (const std::string& text)
     {
         std::cout << "<" << yyInputName () << ":" << yyLine () << ":" << yyColumn () << "@"
-                  << yyOffset () << " line " << getLineNumber () << " " << text << ">\n";
+                  << yyOffset () << " line " << yyGetLineNumber () << " " << text << ">\n";
     }
 
     std::deque<std::ifstream> m_files;

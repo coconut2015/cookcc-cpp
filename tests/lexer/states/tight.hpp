@@ -16,8 +16,8 @@ public:
     [[cookcc::lex (R"("/*")")]]
     void startComment ()
     {
-        echo ();
-        begin (BLOCKCOMMENT);
+        yyEcho ();
+        yyBegin (BLOCKCOMMENT);
     }
 
     [[cookcc::lex ("<<EOF>>")]]
@@ -26,8 +26,8 @@ public:
     [[cookcc::lex (R"("*/")", state = "BLOCKCOMMENT")]]
     void endComment ()
     {
-        echo ();
-        begin (INITIAL);
+        yyEcho ();
+        yyBegin (INITIAL);
     }
 
     [[cookcc::lex ("<<EOF>>", state = "BLOCKCOMMENT")]]

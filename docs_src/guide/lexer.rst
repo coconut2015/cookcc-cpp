@@ -12,7 +12,7 @@ matches. This one counts lines and words:
 .. code-block:: cpp
 
    WordCount counter;
-   counter.setInput (std::cin);
+   counter.yySetInput (std::cin);
    counter.yyLex ();
 
 How matching works
@@ -137,7 +137,7 @@ The text of a token
 
 ``yyText ()`` returns a ``std::string_view`` into the lexer's buffer. It is valid
 until the next call to ``yyLex ()``, so copy what you keep. ``yyPopInput ()`` and
-``setBufferSize ()`` move the text too; call ``yyText ()`` again after them.
+``yySetBufferSize ()`` move the text too; call ``yyText ()`` again after them.
 
 A value can be a ``std::string_view``, as in the example above, only when the
 class has no parser. A parser usually reads the next token before it uses the
@@ -152,7 +152,7 @@ States and shortcuts
 
 Patterns belong to lexer *states*, and only those of the current state are
 active. The lexer starts in ``INITIAL``. The ``state`` argument names one state
-or several, and ``begin ()`` switches to another. This lexer copies C++ code
+or several, and ``yyBegin ()`` switches to another. This lexer copies C++ code
 without its comments:
 
 .. literalinclude:: ../../tests/docs/comments.hpp
@@ -162,12 +162,12 @@ without its comments:
 - A state exists as soon as a tag names it. The generated class has a constant
   for each one. Always use the constants: their values depend on the table
   format. So a state cannot have the name of a C++ keyword, such as ``class``, or of
-  a member of the generated class, such as ``echo``.
+  a member of the generated class, such as ``yyEcho``.
 - ``yyPushLexerState ()`` switches too, and ``yyPopLexerState ()`` goes back.
 - Every state should have an ``<<EOF>>`` pattern, in case the input ends there.
 - ``[[cookcc::shortcut]]`` names a pattern that others use in braces, such as
   ``{escape}``. It can be on any member function.
-- ``echo ()`` writes the text of the token to the standard output.
+- ``yyEcho ()`` writes the text of the token to the standard output.
 
 Named groups
 ------------
@@ -277,9 +277,9 @@ Lines
 
 - The option ``line_mode = true`` is for interactive input: a ``\n`` always ends
   the match, so the lexer never waits for the next line before it has handled
-  this one. ``getLineNumber ()`` is then the line of the current token, counted
+  this one. ``yyGetLineNumber ()`` is then the line of the current token, counted
   from 1.
-- ``isBOL ()`` tells whether the current token starts a line. It needs a pattern
+- ``yyIsBOL ()`` tells whether the current token starts a line. It needs a pattern
   with ``^``, or the option ``bol = true``.
 - For the line and column of each token, use the option ``position = true``; see
   :doc:`positions`. The first example counts the lines itself, in the action that
@@ -294,18 +294,18 @@ in the action of ``<<EOF>>`` while ``yyInputStackSize ()`` is not 0.
 
 With the option ``yywrap = true``, the lexer calls your function
 ``bool yyWrap ()`` at the end of each input. Return ``false`` after you set
-another input with ``setInput ()`` or ``yyPopInput ()``, and ``true`` when there is
+another input with ``yySetInput ()`` or ``yyPopInput ()``, and ``true`` when there is
 no more. The lexer reads ahead, so it can call ``yyWrap ()`` before the action of the
-last token. A ``setBOL ()`` call in ``yyWrap ()`` says whether ``^`` matches at the
+last token. A ``yySetBOL ()`` call in ``yyWrap ()`` says whether ``^`` matches at the
 start of the new input.
 
-If ``yyWrap ()`` calls ``begin ()``, the first token of the new input is matched in the
+If ``yyWrap ()`` calls ``yyBegin ()``, the first token of the new input is matched in the
 new state, or ``<<EOF>>`` if there is no new input. The token that the lexer is reading
 at that time keeps its state, also if it goes on in the new input. Its action runs
-after ``yyWrap ()``, so a ``begin ()`` call there replaces the state. If the token leaves
+after ``yyWrap ()``, so a ``yyBegin ()`` call there replaces the state. If the token leaves
 some of the old text, as with ``yyLess ()``, that text is matched in the new state.
 
 If reading the input or ``yyWrap ()`` throws an exception, you can call ``yyLex ()`` again.
 It goes on at the token that it was reading, in the same state, and ``^`` matches as if
-nothing had happened. If you call ``begin ()`` before that, the token is matched in the
+nothing had happened. If you call ``yyBegin ()`` before that, the token is matched in the
 state you set.
