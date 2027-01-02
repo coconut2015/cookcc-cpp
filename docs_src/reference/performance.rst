@@ -72,9 +72,9 @@ Long tokens:
 
 All numbers as tables, also for the other options of flex, SQL text with short tokens,
 and reading from files, are in :source:`tests/benchmark <tests/benchmark/README.md>`.
-Reading from a file is slower for cookcc-cpp and flex, by up to about 8% in WSL and 28%
+Reading from a file is slower for cookcc-cpp and flex, by up to about 7% in WSL and 28%
 on Windows. On the Mac it is up to 12% for cookcc-cpp. With ``long_tokens``, reading
-takes a larger part of the time on long tokens: cookcc-cpp is then up to 17% slower from
+takes a larger part of the time on long tokens: cookcc-cpp is then up to 18% slower from
 a file in WSL, 31% on the Mac and 54% on Windows.
 
 Real files
