@@ -1464,8 +1464,6 @@ public:
                 }
                 m_yyLookaheadStack.emplace_back (yyToken, 0, std::move (yyValueRef ()));
                 m_yyLookaheadStack.back ().serial = ++m_yySerial;
-                m_yyLookaheadStack.back ().captured = std::move (m_yyCaptured);
-                m_yyCaptured.clear ();
             }
             int yyColumnIndex = yyTokenColumn (m_yyLookaheadStack.back ().token);
             if constexpr (yy_recovery)
@@ -1580,7 +1578,9 @@ public:
      */
     const std::vector<YYCaptured>& yyGetCapturedTerminals (int yyArgIndex) const
     {
-        return m_yyStateStack[m_yyArgStart + static_cast<std::size_t> (yyArgIndex)].captured;
+        // always empty, since the grammar has no capture list
+        (void)yyArgIndex;
+        return m_yyCaptured;
     }
 
     /**
@@ -2275,8 +2275,6 @@ struct CalcParser<Derived>::YYSymbol
     bool isError = false;
     /** Its value. */
     YYValue value;
-    /** The tokens of the capture list that came before the token. */
-    std::vector<YYCaptured> captured;
 };
 
 #endif // __COOKCC__

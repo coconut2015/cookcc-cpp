@@ -197,8 +197,10 @@ struct {{ base }}<Derived>::YYSymbol
     bool isError = false;
     /** Its value. */
     YYValue value;
+##   if parser.capture
     /** The tokens of the capture list that came before the token. */
     std::vector<YYCaptured> captured;
+##   endif
 ##   if positions
     /** Where it starts. */
     YYPosition start;

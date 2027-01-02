@@ -50,8 +50,10 @@ public:
                 }
                 m_yyLookaheadStack.emplace_back (yyToken, 0, std::move (yyValueRef ()));
                 m_yyLookaheadStack.back ().serial = ++m_yySerial;
+## if parser.capture
                 m_yyLookaheadStack.back ().captured = std::move (m_yyCaptured);
                 m_yyCaptured.clear ();
+## endif
 ## if positions
                 yyFindEnd ();
                 m_yyLookaheadStack.back ().start = m_yyStart;
@@ -204,7 +206,13 @@ public:
      */
     const std::vector<YYCaptured>& yyGetCapturedTerminals (int yyArgIndex) const
     {
+## if parser.capture
         return m_yyStateStack[m_yyArgStart + static_cast<std::size_t> (yyArgIndex)].captured;
+## else
+        // always empty, since the grammar has no capture list
+        (void)yyArgIndex;
+        return m_yyCaptured;
+## endif
     }
 
     /**
