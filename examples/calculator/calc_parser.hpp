@@ -2282,7 +2282,8 @@ struct CalcParser<Derived>::YYValue : YYTypes::variant
     bool empty () const { return this->index () == 0; }
 
     /**
-     * Moves the value of a symbol here. The type does not have to be assignable.
+     * Moves the value of a symbol here, or copies it if its type can only be copied. The type does
+     * not have to be assignable.
      *
      * @tparam  I
      *          the first alternative to look at.
@@ -2298,9 +2299,18 @@ struct CalcParser<Derived>::YYValue : YYTypes::variant
         }
         else if constexpr (I < std::variant_size_v<typename YYTypes::variant>)
         {
+            using yyType = std::variant_alternative_t<I, typename YYTypes::variant>;
             if (auto* yyValuePtr = std::get_if<I> (&yyFrom))
             {
-                this->template emplace<I> (std::move (*yyValuePtr));
+                if constexpr (std::is_move_constructible_v<yyType>)
+                {
+                    this->template emplace<I> (std::move (*yyValuePtr));
+                }
+                else
+                {
+                    // the move constructor is deleted
+                    this->template emplace<I> (static_cast<const yyType&> (*yyValuePtr));
+                }
             }
             else
             {

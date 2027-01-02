@@ -247,6 +247,7 @@ if (COOKCC_JAR)
         "values highchar HighChar none"
         "values unnamed outer::Unnamed none"
         "values constmember ConstMember none"
+        "values copyonly CopyOnlyValues none"
         "values places Places none"
         "values writethrough WriteThrough none"
         "values refmethod RefMethod none"
