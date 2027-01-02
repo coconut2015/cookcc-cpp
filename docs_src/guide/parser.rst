@@ -109,6 +109,32 @@ for it, which does not have to appear in any rule:
 Only tokens of the enum can have a precedence. For operators, use named tokens
 such as ``ADD``, not ``'+'``.
 
+An ``if`` with an optional ``else`` is ambiguous too. In ``if (a) if (b) x; else y;``,
+the ``else`` could belong to either ``if``. The parser gives it to the nearest one, but
+with a warning about the conflict. To say that this is what you want, give ``ELSE`` a higher
+precedence than the rule without ``else``. That rule gets its precedence from a token that
+is only there for this, here ``IFX``:
+
+.. code-block:: cpp
+
+   enum class [[cookcc::tokens]]
+   Token
+   {
+       NUMBER, NAME, IF,
+       IFX [[cookcc::nonassoc]],
+       ELSE [[cookcc::nonassoc]]
+   };
+
+   [[cookcc::rule (stmt, "IF '(' expr ')' stmt", precedence = IFX)]]
+   void ifThen () {}
+
+   [[cookcc::rule (stmt, "IF '(' expr ')' stmt ELSE stmt")]]
+   void ifElse () {}
+
+In yacc, ``ELSE`` can be in ``%token`` first and in ``%nonassoc`` later. An enum has each
+token only once, so ``ELSE`` is not with the plain tokens at the start, but where it gets
+its precedence. ``IF`` does not need one.
+
 When precedence does not settle a conflict, the parser shifts, and CookCC prints
 a warning with the rules. See :cookcc:`Parser Overview <parser/overview>` in
 CookCC's documentation for how to read it.
