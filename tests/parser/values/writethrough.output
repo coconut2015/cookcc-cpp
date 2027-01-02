@@ -1,0 +1,18 @@
+live 2
+1 2
+pair 100, values 1 2 3 4 5 6 7
+live 2
+3 4
+no copy of 5
+pair 100, values 1 2 3 4 5 6 7
+live 2
+6 7
+pair 100, values 1 2 3 4 5 6 7
+result 0
+live 0
+live 2
+1 2
+no copy of 100
+syntax error
+result 1
+live 0
