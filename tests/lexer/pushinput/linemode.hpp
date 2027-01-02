@@ -15,10 +15,10 @@ LineModePush : public LineModePushLexer<LineModePush>
 public:
     [[cookcc::shortcut (optws, "[ \t]*")]]
     [[cookcc::lex ("^{optws}#{optws}include{optws}")]]
-    void include () { begin (INCLUDE); }
+    void include () { yyBegin (INCLUDE); }
 
     [[cookcc::lex (R"(.|\n)")]]
-    void other () { echo (); }
+    void other () { yyEcho (); }
 
     [[cookcc::lex ("<<EOF>>")]]
     int eof ()
@@ -32,7 +32,7 @@ public:
     {
         m_files.emplace_back (std::string (yyText ()), std::ios::binary);
         yyPushInput (m_files.back ());
-        begin (INITIAL);
+        yyBegin (INITIAL);
     }
 
     [[cookcc::lex (R"(.|\n)", state = "INCLUDE")]]

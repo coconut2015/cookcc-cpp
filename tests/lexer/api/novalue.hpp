@@ -32,7 +32,7 @@ public:
     static int testMain (int, char**)
     {
         NoValue lexer;
-        lexer.setInput (std::string_view ("+1+23*4"));
+        lexer.yySetInput (std::string_view ("+1+23*4"));
         int token = 0;
         do
         {

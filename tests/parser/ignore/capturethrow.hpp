@@ -1,4 +1,5 @@
-// Captured tokens stay when an action throws and yyParse () is called again, and reset () drops them.
+// Captured tokens stay when an action throws and yyParse () is called again, and yyReset () drops
+// them.
 // Not from CookCC: capturethrow.output was checked by hand.
 
 #include "capturethrow_parser.hpp"
@@ -32,7 +33,7 @@ public:
     void all (const std::string& word)
     {
         std::cout << word << ":";
-        for (const YYCaptured& captured : getCapturedTerminals (1))
+        for (const YYCaptured& captured : yyGetCapturedTerminals (1))
         {
             std::cout << " " << std::get<std::string> (captured.value);
         }
@@ -55,15 +56,15 @@ public:
     static int testMain (int, char**)
     {
         CaptureThrow parser;
-        parser.setInput (std::string_view ("#a#b!#cx"));
+        parser.yySetInput (std::string_view ("#a#b!#cx"));
         parser.parse ();
         parser.parse ();
 
-        parser.reset ();
-        parser.setInput (std::string_view ("#d!"));
+        parser.yyReset ();
+        parser.yySetInput (std::string_view ("#d!"));
         parser.parse ();
-        parser.reset ();
-        parser.setInput (std::string_view ("#ey"));
+        parser.yyReset ();
+        parser.yySetInput (std::string_view ("#ey"));
         parser.parse ();
         return 0;
     }

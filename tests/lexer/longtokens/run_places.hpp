@@ -132,12 +132,12 @@ runPlaces (bool lineMode)
                     std::istringstream in (text);
                     if (size == 0)
                     {
-                        lexer.setInput (std::string_view (text));
+                        lexer.yySetInput (std::string_view (text));
                     }
                     else
                     {
-                        lexer.setBufferSize (size);
-                        lexer.setInput (in);
+                        lexer.yySetBufferSize (size);
+                        lexer.yySetInput (in);
                     }
                     lexer.yyLex ();
                     ++count;
@@ -165,8 +165,8 @@ runPlaces (bool lineMode)
                 OneLineBuffer buffer ("#" + std::string (length, 'x') + tail);
                 std::istream in (&buffer);
                 Lexer lexer;
-                lexer.setBufferSize (size);
-                lexer.setInput (in);
+                lexer.yySetBufferSize (size);
+                lexer.yySetInput (in);
                 lexer.asked = &buffer.asked;
                 lexer.yyLex ();
                 ++lines;

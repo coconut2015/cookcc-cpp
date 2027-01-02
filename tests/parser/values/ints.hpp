@@ -65,7 +65,7 @@ public:
                                  "1; 2; quit; )", "7; )"})
         {
             Ints parser;
-            parser.setInput (std::string_view (text));
+            parser.yySetInput (std::string_view (text));
             std::cout << "'" << text << "': " << parser.yyParse () << "\n";
         }
         return 0;

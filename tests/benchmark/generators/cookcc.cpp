@@ -29,7 +29,7 @@ namespace
     {
         const int first = Sql::yyTokenValue (Sql::Token::T1);
         Sql lexer;
-        lexer.setInput (input);
+        lexer.yySetInput (input);
         Result result;
         while (int token = lexer.yyLex ())
         {

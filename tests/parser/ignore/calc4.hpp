@@ -116,7 +116,7 @@ namespace calc4
         NodePtr print (NodePtr&& a)
         {
             NodePtr node = std::make_unique<Node> ("print", std::move (a));
-            for (const YYCaptured& c : getCapturedTerminals (1))
+            for (const YYCaptured& c : yyGetCapturedTerminals (1))
             {
                 node->name += (node->name.empty () ? "" : "\n") + std::get<std::string> (c.value);
             }

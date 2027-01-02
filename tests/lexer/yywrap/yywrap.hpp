@@ -14,7 +14,7 @@ public:
     void f () { std::cout << "*" << yyText () << "*"; }
 
     [[cookcc::lex (R"(.|\n)")]]
-    void other () { echo (); }
+    void other () { yyEcho (); }
 
     [[cookcc::lex ("<<EOF>>")]]
     int eof ()
@@ -29,7 +29,7 @@ public:
         {
             m_first = false;
             m_file.open ("test.input", std::ios::binary);
-            setInput (m_file);
+            yySetInput (m_file);
             return false;
         }
         return true;

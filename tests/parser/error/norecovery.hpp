@@ -40,7 +40,7 @@ public:
                                   "4", "4a", "a4"})
         {
             NoRecovery parser;
-            parser.setInput (std::string_view (input));
+            parser.yySetInput (std::string_view (input));
             std::cout << input << ":" << parser.yyParse () << "\n";
         }
         return 0;

@@ -51,7 +51,7 @@ public:
     static int testMain (int, char**)
     {
         ConstMember parser;
-        parser.setInput (std::string_view ("a; ; b b; a long name; c;"));
+        parser.yySetInput (std::string_view ("a; ; b b; a long name; c;"));
         return parser.yyParse ();
     }
 };

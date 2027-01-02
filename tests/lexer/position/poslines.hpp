@@ -1,5 +1,5 @@
 // CookCC tests/java/lexer/position/linemode.xcc: positions together with line mode, where
-// getLineNumber () counts the lines of all inputs and yyLine () those of the current one.
+// yyGetLineNumber () counts the lines of all inputs and yyLine () those of the current one.
 #include "poslines_lexer.hpp"
 
 #include <deque>
@@ -25,7 +25,7 @@ public:
     {
         // Java prints null for no name
         std::cout << (yyInputName ().empty () ? "null" : yyInputName ()) << ":" << yyLine () << ":"
-                  << yyColumn () << " line " << getLineNumber () << " " << yyText () << "\n";
+                  << yyColumn () << " line " << yyGetLineNumber () << " " << yyText () << "\n";
     }
 
     [[cookcc::lex (R"(.|\n)")]]

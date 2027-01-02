@@ -23,7 +23,7 @@ public:
     static int testMain (int, char**)
     {
         IntStart parser;
-        parser.setInput (std::string_view (""));
+        parser.yySetInput (std::string_view (""));
         std::cout << parser.yyParse () << "\n";
         return 0;
     }

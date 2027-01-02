@@ -61,10 +61,10 @@ public:
 ## endif
      */
 ## if lexer.position
-    void setInput (std::istream& is, std::string yyName = std::string ())
+    void yySetInput (std::istream& is, std::string yyName = std::string ())
     {
 ## else
-    void setInput (std::istream& is)
+    void yySetInput (std::istream& is)
     {
 ## endif
 ## if lexer.position
@@ -85,10 +85,10 @@ public:
 ## endif
      */
 ## if lexer.position
-    void setInput (std::string_view yyInputText, std::string yyName = std::string ())
+    void yySetInput (std::string_view yyInputText, std::string yyName = std::string ())
     {
 ## else
-    void setInput (std::string_view yyInputText)
+    void yySetInput (std::string_view yyInputText)
     {
 ## endif
 ## if lexer.position
@@ -119,9 +119,9 @@ public:
 ## endif
         yyPushCurrentInput ();
 ## if lexer.position
-        setInput (is, std::move (yyName));
+        yySetInput (is, std::move (yyName));
 ## else
-        setInput (is);
+        yySetInput (is);
 ## endif
     }
 
@@ -145,9 +145,9 @@ public:
 ## endif
         yyPushCurrentInput ();
 ## if lexer.position
-        setInput (yyInputText, std::move (yyName));
+        yySetInput (yyInputText, std::move (yyName));
 ## else
-        setInput (yyInputText);
+        yySetInput (yyInputText);
 ## endif
     }
 
@@ -216,7 +216,7 @@ public:
      * The text of the current token.
      *
      * @return  the text. It points into the lexer's buffer and stays valid until the next call to
-     *          yyLex (), yyPopInput () or setBufferSize (). After the last two, call this again.
+     *          yyLex (), yyPopInput () or yySetBufferSize (). After the last two, call this again.
      */
     std::string_view yyText () const
     {
@@ -240,7 +240,7 @@ public:
     }
 
     /** Writes the current token to the standard output. */
-    void echo () const
+    void yyEcho () const
     {
         std::string_view yyInputText = yyText ();
         std::fwrite (yyInputText.data (), 1, yyInputText.size (), stdout);
@@ -286,7 +286,7 @@ public:
      *          one of the constants of this class, such as INITIAL. Their values depend on the
      *          table format.
      */
-    void begin (int yyBaseState)
+    void yyBegin (int yyBaseState)
     {
         m_yyBaseState = yyBaseState;
 ## if lexer.yywrap
@@ -303,7 +303,7 @@ public:
     void yyPushLexerState (int yyNewState)
     {
         m_yyLexerStack.push_back (m_yyBaseState);
-        begin (yyNewState);
+        yyBegin (yyNewState);
     }
 
     /**
@@ -318,7 +318,7 @@ public:
         {
             throw std::logic_error ("yyPopLexerState () without yyPushLexerState ()");
         }
-        begin (m_yyLexerStack.back ());
+        yyBegin (m_yyLexerStack.back ());
         m_yyLexerStack.pop_back ();
     }
 
@@ -328,7 +328,7 @@ public:
      *
      * @return  true if it does.
      */
-    bool isBOL () const
+    bool yyIsBOL () const
     {
         return m_yyBOL;
     }
@@ -341,7 +341,7 @@ public:
      * @param   yyBol
      *          true if it does.
      */
-    void setBOL (bool yyBol)
+    void yySetBOL (bool yyBol)
     {
         m_yyIsNextBOL = yyBol;
         m_yyBOLSet = true;
@@ -355,7 +355,7 @@ public:
      *
      * @return  the line number, counted from 1.
      */
-    long getLineNumber () const
+    long yyGetLineNumber () const
     {
         return m_yyLineNumber;
     }
@@ -404,7 +404,7 @@ public:
      * @throws  std::logic_error
      *          if the buffer has chars that were not matched yet.
      */
-    void setBufferSize (std::size_t yyBufferSize)
+    void yySetBufferSize (std::size_t yyBufferSize)
     {
         if (m_yyBufferEnd > m_yyMatchStart)
         {
@@ -475,7 +475,7 @@ public:
             if (!m_yyWrapBOLs.empty ())
             {
                 // An input ends after a token that ends there, so yyWrap () decides. For a token
-                // that goes on after it, a setBOL () call in the action does.
+                // that goes on after it, a yySetBOL () call in the action does.
                 YYWrapBOL yyWrapBOL;
                 if (yyReachWrapBOL (yyWrapBOL) && (!m_yyBOLSet || yyWrapBOL.place == yyPlace (0)))
                 {
@@ -630,7 +630,7 @@ public:
     /**
      * Starts over: the lexer state, the buffer, the input stack and the parser. The input stays.
      */
-    void reset ()
+    void yyReset ()
     {
 ## if lexer.utf8
         yyPutBackPart ();
@@ -784,7 +784,7 @@ private:
     };
 
 ## if lexer.wrapBOL
-    /** A setBOL () call in yyWrap (). */
+    /** A yySetBOL () call in yyWrap (). */
     struct YYWrapBOL
     {
         /**
@@ -816,7 +816,7 @@ private:
         /** The chars of it that were read but not matched yet. */
         std::string leftOver;
 ## if lexer.wrapBOL
-        /** The setBOL () calls in yyWrap () for places in leftOver, counted from its start. */
+        /** The yySetBOL () calls in yyWrap () for places in leftOver, counted from its start. */
         std::vector<YYWrapBOL> wrapBOLs;
 ## endif
 ## if lexer.position
@@ -988,7 +988,7 @@ private:
 
 ## if lexer.wrapBOL
     /**
-     * Calls yyWrap (). A setBOL () call in it is for the first token after the switch, which may
+     * Calls yyWrap (). A yySetBOL () call in it is for the first token after the switch, which may
      * come after the token that is being matched and others.
      *
      * @return  what yyWrap () returns.
@@ -1027,7 +1027,7 @@ private:
     }
 
     /**
-     * Keeps the setBOL () call in yyWrap (), if there was one.
+     * Keeps the yySetBOL () call in yyWrap (), if there was one.
      *
      * @param   yyWrapBOL
      *          the place where the input ended.
@@ -1070,7 +1070,7 @@ private:
     }
 
     /**
-     * Removes the setBOL () calls in yyWrap () for places that the lexer has reached.
+     * Removes the yySetBOL () calls in yyWrap () for places that the lexer has reached.
      *
      * @param   yyLast
      *          set to the last one of them.
@@ -1090,9 +1090,9 @@ private:
     }
 
     /**
-     * Removes the setBOL () calls in yyWrap () for places not reached yet. Called before the chars
-     * in the buffer move or go away. The last one that was reached stays, for the start of the next
-     * token.
+     * Removes the yySetBOL () calls in yyWrap () for places not reached yet. Called before the
+     * chars in the buffer move or go away. The last one that was reached stays, for the start of
+     * the next token.
      *
      * @param   yyNewStart
      *          where the next token will start in the buffer.
@@ -1120,7 +1120,7 @@ private:
     }
 
     /**
-     * Adds setBOL () calls in yyWrap (), after those that there are. One at the same place as the
+     * Adds yySetBOL () calls in yyWrap (), after those that there are. One at the same place as the
      * last of those replaces it.
      *
      * @param   yyWrapBOLs
@@ -1501,12 +1501,12 @@ private:
     bool m_yyIsNextBOL = true;
     /** Whether the current token starts at the beginning of a line. */
     bool m_yyBOL = true;
-    /** Whether setBOL () was called since the current token was matched. */
+    /** Whether yySetBOL () was called since the current token was matched. */
     bool m_yyBOLSet = false;
 ## if lexer.wrapBOL
-    /** Whether setBOL () was called, so that a call in yyWrap () is noticed. */
+    /** Whether yySetBOL () was called, so that a call in yyWrap () is noticed. */
     bool m_yyBOLCalled = false;
-    /** The setBOL () calls in yyWrap (), in the order of their places. */
+    /** The yySetBOL () calls in yyWrap (), in the order of their places. */
     std::vector<YYWrapBOL> m_yyWrapBOLs;
 ## endif
     /** The line number in line mode. */

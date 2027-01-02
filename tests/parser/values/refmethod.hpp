@@ -39,7 +39,7 @@ public:
     static int testMain (int, char**)
     {
         RefMethod parser;
-        parser.setInput (std::string_view ("7+5-3"));
+        parser.yySetInput (std::string_view ("7+5-3"));
         return parser.yyParse ();
     }
 };

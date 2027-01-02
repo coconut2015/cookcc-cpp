@@ -24,7 +24,7 @@ public:
 
     // a # at the start of a line skips the next char
     [[cookcc::lex ("^#")]]
-    void skip () { begin (text); }
+    void skip () { yyBegin (text); }
 
     [[cookcc::lex (R"(.|\n)", state = "N,arg,avail,baseState,bol,buffer,bufferEnd,bufferSize,c")]]
     [[cookcc::lex (R"(.|\n)", state = "captured,ch,column,count,curLen,current,data,hex,i,input")]]
@@ -33,7 +33,7 @@ public:
     [[cookcc::lex (R"(.|\n)", state = "pending,pos,ranges,readSize,refresh,result,rule,s,saved")]]
     [[cookcc::lex (R"(.|\n)", state = "sb,serial,size,start,state,states,steps,symbol,t,text")]]
     [[cookcc::lex (R"(.|\n)", state = "toState,token,tokens,total,v,value")]]
-    void back () { begin (INITIAL); }
+    void back () { yyBegin (INITIAL); }
 
     [[cookcc::lex ("[0-9a-f]+h|[ \n]")]]
     void ignore () {}

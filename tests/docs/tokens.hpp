@@ -40,7 +40,7 @@ void
 printTokens (std::istream& in)
 {
     Tokens lexer;
-    lexer.setInput (in);
+    lexer.yySetInput (in);
     while (int token = lexer.yyLex ())
     {
         if (token == Tokens::yyTokenValue (Tokens::Token::NUMBER))

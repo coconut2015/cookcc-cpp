@@ -13,6 +13,6 @@ aa -> LESS:1:0 BOL:1:1 LESS:1:0 MID:1:1
 \\na -> JOIN:1:2 LESS:2:0 MID:2:1
 ~\na -> JOIN:1:2 LESS:2:0 MID:2:1
 4\na -> NONL:1:1 NL:1:1 LESS:2:0 BOL:2:1
-setBOL (false) first -> MID:1:1 NL:1:1 BOL:2:1
-setBOL (true) between -> JOIN:1:2 BOL:2:1
+yySetBOL (false) first -> MID:1:1 NL:1:1 BOL:2:1
+yySetBOL (true) between -> JOIN:1:2 BOL:2:1
 exception -> THROW:1:2 BOL:2:1 MID:2:1

@@ -41,7 +41,7 @@ main (int argc, char** argv)
         return 2;
     }
     GRAMMAR_CLASS parser;
-    parser.setInput (in);
+    parser.yySetInput (in);
     if (parser.yyParse () > 0)
     {
         std::cerr << "parser: fatal error!\n";

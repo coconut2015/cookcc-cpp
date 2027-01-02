@@ -19,7 +19,7 @@ public:
     void newline () { std::cout << 2 << "\n"; }
 
     [[cookcc::lex (".")]]
-    void other () { echo (); }
+    void other () { yyEcho (); }
 
     [[cookcc::lex ("<<EOF>>")]]
     int eof () { return 0; }

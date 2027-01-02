@@ -1,4 +1,4 @@
-// CookCC's LexerStateTest: what setBOL () and yyLess () in an action mean for the next token, for
+// CookCC's LexerStateTest: what yySetBOL () and yyLess () in an action mean for the next token, for
 // yyLength () and for the line number.
 
 #include "run_input.hpp"
@@ -19,18 +19,18 @@ public:
     [[cookcc::lex ("x")]]
     void x () { add ("MID"); }
 
-    // setBOL () decides, also when the token ends with a new line
+    // yySetBOL () decides, also when the token ends with a new line
     [[cookcc::lex (R"(\\\n)")]]
     void join ()
     {
-        setBOL (false);
+        yySetBOL (false);
         add ("JOIN");
     }
 
     [[cookcc::lex (R"(";")")]]
     void next ()
     {
-        setBOL (true);
+        yySetBOL (true);
         add ("NEXT");
     }
 
@@ -38,7 +38,7 @@ public:
     [[cookcc::lex (R"("~"\n)")]]
     int joinAndReturn ()
     {
-        setBOL (false);
+        yySetBOL (false);
         add ("JOIN");
         return 1;
     }
@@ -47,7 +47,7 @@ public:
     [[cookcc::lex ("1x")]]
     void setLess ()
     {
-        setBOL (true);
+        yySetBOL (true);
         yyLess (1);
         add ("SETLESS");
     }
@@ -56,14 +56,14 @@ public:
     void lessSet ()
     {
         yyLess (1);
-        setBOL (true);
+        yySetBOL (true);
         add ("LESSSET");
     }
 
     [[cookcc::lex (R"(3\n)")]]
     void lessAll ()
     {
-        setBOL (false);
+        yySetBOL (false);
         yyLess (2);
         add ("ALL");
     }
@@ -90,21 +90,21 @@ public:
     {
         yyLess (0);
         add ("LESS");
-        begin (S);
+        yyBegin (S);
     }
 
     [[cookcc::lex ("^a", state = "S")]]
     void aAtBOL ()
     {
         add ("BOL");
-        begin (INITIAL);
+        yyBegin (INITIAL);
     }
 
     [[cookcc::lex ("a", state = "S")]]
     void a ()
     {
         add ("MID");
-        begin (INITIAL);
+        yyBegin (INITIAL);
     }
 
     // an action that throws does not lose the new line
@@ -135,21 +135,21 @@ public:
 
         // before the first token
         SetBol first;
-        first.setBOL (false);
-        first.setInput (std::string_view ("x\nx"));
+        first.yySetBOL (false);
+        first.yySetInput (std::string_view ("x\nx"));
         first.yyLex ();
-        std::cout << "setBOL (false) first ->" << first.out << "\n";
+        std::cout << "yySetBOL (false) first ->" << first.out << "\n";
 
         // after a token that was returned
         SetBol between;
-        between.setInput (std::string_view ("~\nx"));
+        between.yySetInput (std::string_view ("~\nx"));
         between.yyLex ();
-        between.setBOL (true);
+        between.yySetBOL (true);
         between.yyLex ();
-        std::cout << "setBOL (true) between ->" << between.out << "\n";
+        std::cout << "yySetBOL (true) between ->" << between.out << "\n";
 
         SetBol thrown;
-        thrown.setInput (std::string_view ("&\nxx"));
+        thrown.yySetInput (std::string_view ("&\nxx"));
         try
         {
             thrown.yyLex ();
@@ -168,7 +168,7 @@ private:
     // the name, the line and the length of the token
     void add (const std::string& name)
     {
-        out += " " + name + ":" + std::to_string (getLineNumber ()) + ":" +
+        out += " " + name + ":" + std::to_string (yyGetLineNumber ()) + ":" +
                std::to_string (yyLength ());
     }
 };

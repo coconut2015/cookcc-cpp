@@ -29,13 +29,13 @@ public:
     {
         const std::string text = "\xe9\xff" "A'\n+";
         HighChar tokens;
-        tokens.setInput (std::string_view (text));
+        tokens.yySetInput (std::string_view (text));
         for (int i = 0; i < 7; ++i)
         {
             std::cout << tokens.yyLex () << "\n";
         }
         HighChar parser;
-        parser.setInput (std::string_view (text));
+        parser.yySetInput (std::string_view (text));
         return parser.yyParse ();
     }
 };

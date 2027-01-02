@@ -1,4 +1,4 @@
-// CookCC's LexerWrapStateTest, with ^ and setBOL () in yyWrap (). See wrapstate.hpp.
+// CookCC's LexerWrapStateTest, with ^ and yySetBOL () in yyWrap (). See wrapstate.hpp.
 
 #include "run_wrap.hpp"
 #include "wrapstatebol_lexer.hpp"
@@ -44,7 +44,7 @@ public:
 
     bool yyWrap () { return wrap (); }
 
-    void beginS () { begin (S); }
+    void beginS () { yyBegin (S); }
 
     static int testMain (int, char**)
     {

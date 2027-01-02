@@ -1,4 +1,5 @@
-// CookCC's tests/java/parser/api/reset: parses twice with the same parser, with reset () in between.
+// CookCC's tests/java/parser/api/reset: parses twice with the same parser, with yyReset () in
+// between.
 
 #include "reset_parser.hpp"
 
@@ -38,7 +39,7 @@ public:
     {
         // Java gives null when the grammar captures nothing
         std::cout << m_count << ": " << sum << ", captured "
-                  << (getCapturedTerminals (1).empty () ? "null" : "something") << "\n";
+                  << (yyGetCapturedTerminals (1).empty () ? "null" : "something") << "\n";
     }
 
     [[cookcc::rule (stmt, "error ';'")]]
@@ -56,8 +57,8 @@ public:
         for (int i = 0; i < 2; ++i)
         {
             std::ifstream in (argv[1], std::ios::binary);
-            parser.reset ();
-            parser.setInput (in);
+            parser.yyReset ();
+            parser.yySetInput (in);
             parser.m_count = 1;
             int result = parser.yyParse ();
             std::cout << "returned " << result << "\n";

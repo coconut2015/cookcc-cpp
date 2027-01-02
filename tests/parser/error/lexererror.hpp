@@ -39,7 +39,7 @@ public:
     bool yyParseError (int token)
     {
         std::cout << "  " << yyGetErrorMessage (token) << "\n";
-        return isUnhandledTerminal (token);
+        return yyIsUnhandledTerminal (token);
     }
 
     static int testMain (int, char**)
@@ -48,7 +48,7 @@ public:
              {"a;#;a;", "#;", "a#;a;", "a###;a;", "a;#", "x;a;", "2;a;", "3;a;", "4;a;"})
         {
             LexerError parser;
-            parser.setInput (std::string_view (input));
+            parser.yySetInput (std::string_view (input));
             std::cout << input << "\n";
             int result = parser.yyParse ();
             std::cout << "  -> " << result << "\n";

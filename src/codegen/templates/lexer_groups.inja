@@ -6,7 +6,7 @@ public:
      * @param   yyName
      *          the name of the group.
      * @return  the text. It points into the lexer's buffer and stays valid until the next call to
-     *          yyLex (), yyPopInput () or setBufferSize ().
+     *          yyLex (), yyPopInput () or yySetBufferSize ().
      * @throws  std::invalid_argument
      *          if the pattern that matched has no such group.
      */

@@ -107,9 +107,9 @@ The class is an ordinary object. Give it an input, then call ``yyParse ()``, or
 .. code-block:: cpp
 
    Calc calc;
-   calc.setInput (std::string_view (text));
+   calc.yySetInput (std::string_view (text));
    int result = calc.yyParse ();
 
-``setInput ()`` takes a ``std::istream`` or a ``std::string_view``. Both have to
+``yySetInput ()`` takes a ``std::istream`` or a ``std::string_view``. Both have to
 stay alive while they are read. The generated code has no global state, so any
 number of objects can be used at the same time.

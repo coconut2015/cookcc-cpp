@@ -11,8 +11,8 @@ public:
     [[cookcc::lex ("^abc")]]
     void bol ()
     {
-        std::cout << "*" << yyText () << " " << std::boolalpha << isBOL () << "*\n";
-        begin (TEST);
+        std::cout << "*" << yyText () << " " << std::boolalpha << yyIsBOL () << "*\n";
+        yyBegin (TEST);
     }
 
     [[cookcc::lex ("abc")]]
@@ -23,7 +23,10 @@ public:
     int eof () { return 0; }
 
     [[cookcc::lex ("^abc", state = "TEST")]]
-    void testBol () { std::cout << "-" << yyText () << " " << std::boolalpha << isBOL () << "-\n"; }
+    void testBol ()
+    {
+        std::cout << "-" << yyText () << " " << std::boolalpha << yyIsBOL () << "-\n";
+    }
 
     [[cookcc::lex ("abc", state = "TEST")]]
     [[cookcc::lex (R"(.|\n)", state = "TEST")]]

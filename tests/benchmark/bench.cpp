@@ -83,7 +83,7 @@ main (int argc, char** argv)
     {
         auto start = std::chrono::steady_clock::now ();
         Sql lexer;
-        lexer.setInput (std::string_view (text));
+        lexer.yySetInput (std::string_view (text));
         hash = 0;
         while (lexer.yyLex () != 0)
         {

@@ -97,7 +97,7 @@ std::string
 runError (Lexer& lexer, std::streambuf& buffer)
 {
     std::istream stream (&buffer);
-    lexer.setInput (stream);
+    lexer.yySetInput (stream);
     int errors = 0;
     for (;;)
     {

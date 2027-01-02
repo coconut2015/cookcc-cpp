@@ -29,14 +29,14 @@ public:
     void head ()
     {
         add ("HEAD:" + std::to_string (yyLength ()));
-        begin (HASH);
+        yyBegin (HASH);
     }
 
     [[cookcc::lex (R"(!\n)")]]
     void notBOL ()
     {
         add ("NOTBOL");
-        setBOL (false);
+        yySetBOL (false);
     }
 
     [[cookcc::lex (R"("?"/#)")]]
@@ -44,7 +44,7 @@ public:
     {
         add ("LESS");
         yyLess (0);
-        begin (HASH2);
+        yyBegin (HASH2);
     }
 
     [[cookcc::lex (R"(\n)")]]
@@ -58,7 +58,7 @@ public:
     {
         if (yyInputStackSize () == 0)
         {
-            add ("EOF:" + std::to_string (getLineNumber ()));
+            add ("EOF:" + std::to_string (yyGetLineNumber ()));
             return 0;
         }
         add ("POP");
@@ -85,7 +85,7 @@ public:
         {
             runInput<EmptyMatch> (input);
         }
-        // setBOL (false) in the action before
+        // yySetBOL (false) in the action before
         runInput<EmptyMatch> ("!\n#");
         runInput<EmptyMatch> ("!\n#\n#");
         // yyLess (0)
@@ -110,6 +110,6 @@ private:
     void found (const char* text)
     {
         add (text);
-        begin (INITIAL);
+        yyBegin (INITIAL);
     }
 };

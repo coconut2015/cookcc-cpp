@@ -6,7 +6,7 @@
 ## include "value"
 public:
     /** Starts over. */
-    void reset () { yyResetParser (); }
+    void yyReset () { yyResetParser (); }
 
 private:
     /**

@@ -48,8 +48,8 @@ public:
             for (std::size_t size : {4096, 1})
             {
                 Nested lexer;
-                lexer.setBufferSize (size);
-                lexer.setInput (std::string_view (input));
+                lexer.yySetBufferSize (size);
+                lexer.yySetInput (std::string_view (input));
                 std::cout << "'" << input << "' ->";
                 lexer.yyLex ();
             }

@@ -43,7 +43,7 @@ public:
             return true;
         }
         m_text = std::exchange (m_more, "");
-        setInput (std::string_view (m_text));
+        yySetInput (std::string_view (m_text));
         return false;
     }
 
@@ -70,9 +70,9 @@ public:
             lexer.m_more = more;
             if (argc > 2 && std::atoi (argv[2]) > 0)
             {
-                lexer.setBufferSize (static_cast<std::size_t> (std::atoi (argv[2])));
+                lexer.yySetBufferSize (static_cast<std::size_t> (std::atoi (argv[2])));
             }
-            lexer.setInput (std::string_view (text));
+            lexer.yySetInput (std::string_view (text));
             while (int token = lexer.yyLex ())
             {
                 int number = token - yyTokenValue (Token::DECIMAL);

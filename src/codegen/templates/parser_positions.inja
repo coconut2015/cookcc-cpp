@@ -74,8 +74,8 @@ public:
      *
      * @param   yyArgIndex
      *          the position of the symbol in the rule, from 1, or 0 for the whole rule.
-     * @return  the name given to setInput () or yyPushInput (), or an empty string. It stays valid
-     *          until the action returns.
+     * @return  the name given to yySetInput () or yyPushInput (), or an empty string. It stays
+     *          valid until the action returns.
      * @throws  std::out_of_range
      *          if the rule has no such symbol.
      */

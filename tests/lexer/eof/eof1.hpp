@@ -12,7 +12,7 @@ public:
     void f () { std::cout << "*" << yyText () << "*"; }
 
     [[cookcc::lex (R"(.|\n)")]]
-    void other () { echo (); }
+    void other () { yyEcho (); }
 
     [[cookcc::lex ("<<EOF>>")]]
     int eof ()

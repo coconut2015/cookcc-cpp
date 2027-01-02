@@ -1,6 +1,6 @@
 // Positions that CookCC's tests do not cover, or only in part: error tokens that cover nothing,
 // that grow and whose token was dropped, the values 1 to 4 from the lexer, symbols that match
-// nothing, symbols that a rule does not have, inputs in inputs, and reset (). The first char of
+// nothing, symbols that a rule does not have, inputs in inputs, and yyReset (). The first char of
 // each input picks the rule.
 #include "spots_parser.hpp"
 
@@ -42,7 +42,7 @@ public:
     {
         // an empty token, but still a token
         yyLess (0);
-        begin (REST);
+        yyBegin (REST);
         return '%';
     }
 
@@ -152,10 +152,10 @@ public:
                 {
                     continue;
                 }
-                parser.reset ();
+                parser.yyReset ();
                 parser.m_errors = 0;
                 parser.m_drop = drop;
-                parser.setInput (std::string_view (input), "in");
+                parser.yySetInput (std::string_view (input), "in");
                 for (const char* c = input; *c; ++c)
                 {
                     if (*c == '\n')

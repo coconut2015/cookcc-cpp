@@ -1,5 +1,5 @@
-// As tokentext in tests/lexer/api, with positions, yyWrap (), setBOL () in it, and patterns with ^:
-// the places that the lexer keeps have to move with the text in the buffer. Not from CookCC:
+// As tokentext in tests/lexer/api, with positions, yyWrap (), yySetBOL () in it, and patterns with
+// ^: the places that the lexer keeps have to move with the text in the buffer. Not from CookCC:
 // textbol.output was checked by hand.
 
 #include "textbol_lexer.hpp"
@@ -52,7 +52,7 @@ public:
             return true;
         }
         yyPopInput ();
-        setBOL (m_bol);
+        yySetBOL (m_bol);
         return false;
     }
 
@@ -75,7 +75,7 @@ private:
         std::cout << "-- " << bol << "\n";
         TextBol lexer;
         lexer.m_bol = bol;
-        lexer.setInput (std::string_view (inputs[0]), "input 1");
+        lexer.yySetInput (std::string_view (inputs[0]), "input 1");
         for (std::size_t i = 1; i < inputs.size (); ++i)
         {
             lexer.yyPushInput (std::string_view (inputs[i]), "input " + std::to_string (i + 1));

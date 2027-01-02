@@ -61,7 +61,7 @@ namespace outer
             static int testMain (int, char**)
             {
                 Unnamed parser;
-                parser.setInput (std::string_view ("(a b) c7 8 9"));
+                parser.yySetInput (std::string_view ("(a b) c7 8 9"));
                 return parser.yyParse ();
             }
         };

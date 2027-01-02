@@ -58,8 +58,8 @@ public:
             else
             {
                 yyResetBuffer ();
-                setBufferSize (1);
-                setInput (std::string_view ("bcdefghijk!"));
+                yySetBufferSize (1);
+                yySetInput (std::string_view ("bcdefghijk!"));
             }
             return false;
         }
@@ -83,7 +83,7 @@ public:
                 WrapInside lexer (next);
                 lexer.push = push;
                 const std::string first (length, 'a');
-                lexer.setInput (std::string_view (first));
+                lexer.yySetInput (std::string_view (first));
                 std::cout << (push ? "push " : "reset ") << length << ":";
                 lexer.yyLex ();
                 std::cout << "\n";

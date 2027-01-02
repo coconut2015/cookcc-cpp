@@ -11,7 +11,7 @@ PushFirst : public PushFirstLexer<PushFirst>
 {
 public:
     [[cookcc::lex (R"(.|\n)")]]
-    void other () { echo (); }
+    void other () { yyEcho (); }
 
     [[cookcc::lex ("<<EOF>>")]]
     int eof ()
@@ -37,7 +37,7 @@ public:
         std::ifstream in (argv[1], std::ios::binary);
         std::ifstream first ("pushfirst.txt", std::ios::binary);
         PushFirst lexer;
-        lexer.setInput (in);
+        lexer.yySetInput (in);
         lexer.yyPushInput (first);
         lexer.yyLex ();
         return 0;
