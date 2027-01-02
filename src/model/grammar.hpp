@@ -61,7 +61,9 @@ namespace cookcc::model
         None,
         Left,
         Right,
-        Nonassoc
+        Nonassoc,
+        /** like Nonassoc, but no precedence if it is the first level */
+        Group
     };
 
     /**

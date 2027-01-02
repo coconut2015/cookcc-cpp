@@ -1119,6 +1119,7 @@ namespace cookcc::reader
                             group.pos = level->pos;
                             group.assoc = level->name == "left"    ? model::Assoc::Left
                                           : level->name == "right" ? model::Assoc::Right
+                                          : level->name == "group" ? model::Assoc::Group
                                                                    : model::Assoc::Nonassoc;
                         }
                         g.tokenGroups.push_back (std::move (group));

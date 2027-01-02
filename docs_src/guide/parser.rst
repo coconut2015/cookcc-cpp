@@ -94,8 +94,9 @@ grouped in two ways. The tags on the tokens settle that, as ``%left`` and
   tag, share the level. Here ``ADD`` and ``SUB`` do.
 - Later levels bind tighter.
 - With ``left``, ``1 - 2 - 3`` is ``(1 - 2) - 3``. With ``right``, it is
-  ``1 - (2 - 3)``. With ``nonassoc``, it is a syntax error. ``group`` starts a
-  level without any of these.
+  ``1 - (2 - 3)``. With ``nonassoc``, it is a syntax error.
+- ``group`` is for tokens that are not operators. On the first enumerator, it starts
+  tokens without precedence. Anywhere else, it is the same as ``nonassoc``.
 - Enumerators before the first tag have no precedence.
 
 A rule has the precedence of its last token. ``precedence`` names another token

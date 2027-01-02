@@ -239,6 +239,8 @@ if (COOKCC_JAR)
         "api unknown Unknown unknown.input"
         "conflict nonassoc NonAssoc nonassoc.input"
         "conflict dangling Dangling dangling.input"
+        "conflict firstlevel FirstLevel none"
+        "conflict groups Groups none"
         "values values Values values.input"
         "values nolexer outer::inner::NoLexer none"
         "values highchar HighChar none"

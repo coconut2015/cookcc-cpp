@@ -186,6 +186,14 @@ namespace cookcc::xcc
         void
         Writer::writeTokens ()
         {
+            if (!m_g.tokenGroups.empty () &&
+                m_g.tokenGroups.front ().assoc == model::Assoc::Nonassoc)
+            {
+                // CookCC gives a first group that is nonassoc no precedence, so another one goes
+                // before it. It cannot be empty, but a character has no precedence anyway, and one
+                // that no rule uses does not change the tables.
+                line ("\t<tokens>'\\x05'</tokens>");
+            }
             for (std::size_t i = 0; i < m_g.tokenGroups.size (); ++i)
             {
                 const model::TokenGroup& group = m_g.tokenGroups[i];
@@ -217,6 +225,7 @@ namespace cookcc::xcc
                         type = " type=\"nonassoc\"";
                         break;
                     case model::Assoc::None:
+                    case model::Assoc::Group:
                         break;
                 }
                 std::string id = "t" + std::to_string (i);

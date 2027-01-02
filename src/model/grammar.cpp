@@ -103,6 +103,8 @@ namespace cookcc::model
                     return "right";
                 case Assoc::Nonassoc:
                     return "nonassoc";
+                case Assoc::Group:
+                    return "group";
                 case Assoc::None:
                     break;
             }
