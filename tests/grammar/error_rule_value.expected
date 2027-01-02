@@ -1,0 +1,9 @@
+exit 1
+--- stdout
+--- stderr
+error_rule_value.hpp:10:37: error: 'value' is for a function that returns int, but 'nothing' returns 'void'
+error_rule_value.hpp:13:37: error: 'value' is for a function that returns int, but 'text' returns 'std::string'
+error_rule_value.hpp:17:37: error: 'value' is for a function that returns int, but 'number' returns 'long'
+error_rule_value.hpp:20:37: error: 'value' must be true or false
+error_rule_value.hpp:23:25: error: unknown argument 'value' for 'cookcc::lex'; it takes pattern, token, state, nocase
+5 errors.

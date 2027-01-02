@@ -226,7 +226,8 @@ namespace cookcc::model
     };
 
     /**
-     * What the generated parser does with a rule action's result (as the Java front end).
+     * What the generated parser does with a rule action's result. In the Java front end an int
+     * always ends the parse, and an Integer is a value; C++ has only int, so the tag tells.
      *
      * @author  Heng Yuan
      */
@@ -234,9 +235,9 @@ namespace cookcc::model
     {
         /** void: the LHS has no value */
         NoValue,
-        /** int: yyParse () returns the result */
+        /** int with value = false: yyParse () ends, and returns the result */
         EndParse,
-        /** another type: the result is the LHS's value */
+        /** another type, or int without value = false: the result is the LHS's value */
         Value
     };
 

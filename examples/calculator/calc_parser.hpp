@@ -1427,8 +1427,9 @@ public:
     /**
      * Parses the input.
      *
-     * @return  what the action that ended the parse returned, or without one:
-     *          0   if the input was accepted, or
+     * @return  what an action with value = false returned, which ends the parse, or without one:
+     *          the value of the start symbol if the input was accepted and the value is an int,
+     *          0   if the input was accepted and it is not, or
      *          1   on a syntax error that was not recovered from.
      */
     int yyParse ()

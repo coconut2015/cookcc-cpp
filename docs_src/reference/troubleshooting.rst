@@ -39,8 +39,8 @@ The base class calls the actions. Make them ``public``, or add
 The parse ends after the first rule
 -----------------------------------
 
-A rule function that returns ``int`` ends the parse. Use another type for values;
-see :ref:`values-int`.
+Its tag has ``value = false``, which ends the parse. Leave it out to make the ``int``
+that the function returns a value; see :ref:`values-int`.
 
 A value of type std::string_view is an error
 --------------------------------------------
@@ -57,8 +57,8 @@ The program waits for more input
 --------------------------------
 
 For input from a terminal, use the option ``line_mode = true``. A grammar whose
-start rule is complete still waits for the end of the input, unless a rule function
-returns ``int``.
+start rule is complete still waits for the end of the input, unless a rule with
+``value = false`` ends the parse; see :ref:`values-int`.
 
 A pattern with a slash is an error
 ----------------------------------

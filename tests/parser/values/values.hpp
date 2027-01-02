@@ -60,7 +60,7 @@ public:
     [[cookcc::lex ("<<EOF>>", token = $)]]
     void eof () {}
 
-    [[cookcc::rule (program, "stmts STOP", args = 1)]]
+    [[cookcc::rule (program, "stmts STOP", args = 1, value = false)]]
     int program (Count count)
     {
         std::cout << "stopped after " << count.value << "\n";

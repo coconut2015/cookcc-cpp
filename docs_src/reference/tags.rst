@@ -79,6 +79,10 @@ Arguments of rule
        or ``(1, 3)``.
    * - ``precedence``
      - The token whose precedence the rule has.
+   * - ``value``
+     - Only for a function that returns ``int``. ``true``, the default, makes the
+       ``int`` the value of the left-hand side. ``false`` ends the parse, and
+       ``yyParse ()`` returns the ``int``. See :ref:`values-int`.
 
 Options
 -------

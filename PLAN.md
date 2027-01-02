@@ -48,7 +48,8 @@ Decided by the owner, 2026-12-17.
 0.1 has:
 
 - C++17 attribute spelling only (D3): `option`, `tokens` with `left`/`right`/`nonassoc`/`group`,
-  `shortcut`, `lex` (pattern, token, state, nocase), `rule` (lhs, rhs, args, precedence), `ignore` (list, capture).
+  `shortcut`, `lex` (pattern, token, state, nocase), `rule` (lhs, rhs, args, precedence, value),
+  `ignore` (list, capture).
 - Lexer: all three table formats, lexer states, BOL, `<<EOF>>`, fixed and variable trailing context,
   named groups, line mode, `yywrap`, push and pop of inputs, byte input (`char` buffer).
 - Parser: both table formats, error recovery with the `error` token, the extended grammar (`?`, `*`,
@@ -164,7 +165,8 @@ Done when: CI is green with an empty test suite plus one smoke test that loads l
 - Tag parser over Clang tokens: positional and `name = value` arguments, raw strings, bare
   identifiers, `(1, 3)` lists, `$`. Unknown tag names and arguments are errors at their position.
 - Token enum: enumerators in order, precedence groups from `left`/`right`/`nonassoc`/`group`.
-- Methods: return type and parameters give the action kind (void, int, value) as in Java.
+- Methods: return type and parameters give the action kind (void, int, value) as in Java, except
+  that a rule's `int` is a value unless the tag has `value = false`.
 - Negative tests: unknown tag, missing pattern, `token =` naming no enumerator, `args` out of range,
   `args` count not matching the parameters, two token enums, tag on a non-method, tag hidden by a
   macro (found both through macro expansions and through Clang's unknown-attribute warnings, see

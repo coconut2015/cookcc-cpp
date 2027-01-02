@@ -10,5 +10,6 @@ types.hpp:41:15: error: parameter 1 ('value') of 'd' takes 'long', but symbol 2 
 types.hpp:45:15: error: parameter 1 ('value') of 'e' takes 'long', but symbol 2 of the rule, a, is 'double' (types.hpp:29:15)
 types.hpp:49:15: error: parameter 1 ('value') of 'f' takes 'long', but symbol 2 of the rule, @2, is 'ASTListNode'
 types.hpp:53:15: error: parameter 1 ('value') of 'h' takes 'ASTListNode', but symbol 2 of the rule, @3, is 'ASTNode'
-types.hpp:57:15: error: 'g' returns YYValue; an action returns a value of one type
-8 errors.
+types.hpp:57:15: error: parameter 1 ('value') of 'i' takes 'long', but symbol 2 of the rule, j, is 'int' (types.hpp:60:15)
+types.hpp:64:15: error: 'g' returns YYValue; an action returns a value of one type
+9 errors.

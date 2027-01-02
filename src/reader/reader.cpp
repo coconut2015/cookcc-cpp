@@ -1409,9 +1409,13 @@ namespace cookcc::reader
                 return;
             }
             tags::BoundArgs bound;
-            if (!tags::bindArguments (
-                    tag, {{"lhs", true}, {"rhs", true}, {"args", false}, {"precedence", false}},
-                    bound, m_diags))
+            if (!tags::bindArguments (tag,
+                                      {{"lhs", true},
+                                       {"rhs", true},
+                                       {"args", false},
+                                       {"precedence", false},
+                                       {"value", false}},
+                                      bound, m_diags))
             {
                 return;
             }
@@ -1486,17 +1490,24 @@ namespace cookcc::reader
                 }
             }
 
-            switch (m.result.kind)
+            bool isValue = true;
+            if (const tags::Value* v = bound.get ("value"))
             {
-                case model::Type::Kind::Void:
-                    rule.action = model::RuleAction::NoValue;
-                    break;
-                case model::Type::Kind::Int:
-                    rule.action = model::RuleAction::EndParse;
-                    break;
-                default:
-                    rule.action = model::RuleAction::Value;
-                    break;
+                ok = m_values.boolean (*v, "value", isValue) && ok;
+                if (m.result.kind != model::Type::Kind::Int)
+                {
+                    m_diags.error (v->pos, "'value' is for a function that returns int, but '" +
+                                               m.name + "' returns '" + m.result.spelling + "'");
+                    ok = false;
+                }
+            }
+            if (m.result.kind == model::Type::Kind::Void)
+            {
+                rule.action = model::RuleAction::NoValue;
+            }
+            else
+            {
+                rule.action = isValue ? model::RuleAction::Value : model::RuleAction::EndParse;
             }
             if (ok)
             {

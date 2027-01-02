@@ -87,8 +87,9 @@ Parser
    * - Member
      - Meaning
    * - ``yyParse ()``
-     - Parses the input. Returns ``0``, ``1`` after a syntax error, or what an
-       action that returns ``int`` returned.
+     - Parses the input. Returns ``0``, ``1`` after a syntax error, the ``int`` value
+       of the start symbol, or what a rule with ``value = false`` returned. See
+       :ref:`values-int`.
    * - ``YYValue``, ``ASTNode``, ``ASTListNode``
      - The types of :ref:`values of lists and options <values-operators>`.
    * - ``yyGetErrorMessage (token)``

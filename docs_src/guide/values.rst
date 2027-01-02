@@ -31,22 +31,34 @@ rule, and names both places:
 
 .. _values-int:
 
-Returning int ends the parse
-----------------------------
+Ending the parse
+----------------
 
-A rule function that returns ``int`` ends the parse, and ``yyParse ()`` returns that
-number. This is for the start rule, or for a command that stops the program:
+``yyParse ()`` returns when it has read the whole input. To end it earlier, for
+example for a command that stops the program, add ``value = false`` to a rule whose
+function returns ``int``. The ``int`` is then not a value: the parse ends, and
+``yyParse ()`` returns it:
 
 .. code-block:: cpp
 
-   [[cookcc::rule (program, "statements QUIT")]]
+   [[cookcc::rule (line, "quit '\\n'")]]
+   void line () {}
+
+   [[cookcc::rule (quit, "QUIT", value = false)]]
    int quit () { return 2; }
 
-So ``int`` cannot be the type of a value in a rule. Use another type, such as
-``long``, also for the tokens.
+The parser reads one more token before it calls the function of a rule. Here, that is
+the ``'\\n'``. With a single rule ``line : QUIT '\\n'``, it would be the first token of
+the next line, and a program that reads from a terminal would wait for it.
 
-Without such a function, ``yyParse ()`` returns ``0`` when it has read the whole
-input, and ``1`` after a syntax error it could not recover from.
+Without ``value = false``, an ``int`` is a value like any other.
+
+``yyParse ()`` returns:
+
+- what a function with ``value = false`` returned;
+- else ``1`` after a syntax error it could not recover from;
+- else the value of the start symbol, if it is an ``int``;
+- else ``0``.
 
 .. _values-operators:
 
