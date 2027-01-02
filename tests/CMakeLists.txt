@@ -336,6 +336,18 @@ set_tests_properties (cli.version PROPERTIES
 add_test (NAME cli.help COMMAND cookcc-cpp --help)
 set_tests_properties (cli.help PROPERTIES PASS_REGULAR_EXPRESSION "^Usage: cookcc-cpp ")
 
+# what is printed to stdout cannot be written
+if (EXISTS /dev/full)
+    foreach (option help version dump-model dump-xcc)
+        add_test (NAME cli.full.${option}
+                  COMMAND sh -c "\"$1\" --$2 \"$3\" > /dev/full; echo \"exit $?\"" sh
+                          $<TARGET_FILE:cookcc-cpp> ${option}
+                          ${CMAKE_CURRENT_SOURCE_DIR}/grammar/calculator.hpp)
+        set_tests_properties (cli.full.${option} PROPERTIES
+            PASS_REGULAR_EXPRESSION "error: cannot write to the standard output: .*exit 1")
+    endforeach ()
+endif ()
+
 # bad input must fail
 add_test (NAME cli.no_args COMMAND cookcc-cpp)
 set_tests_properties (cli.no_args PROPERTIES WILL_FAIL ON)
