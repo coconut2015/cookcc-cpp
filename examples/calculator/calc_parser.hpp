@@ -1440,7 +1440,7 @@ public:
         }
         for (;;)
         {
-            if (m_yyLookaheadStack.empty ())
+            if (m_yyLookaheadCount == 0)
             {
                 // before the lexer, whose actions can call yyGetExpectedTokens () too
                 yyMarkStates ();
@@ -1462,13 +1462,12 @@ public:
                         continue;
                     }
                 }
-                m_yyLookaheadStack.emplace_back (yyToken, 0, std::move (yyValueRef ()));
-                m_yyLookaheadStack.back ().serial = ++m_yySerial;
+                yyAddLookahead (yyToken, false);
             }
-            int yyColumnIndex = yyTokenColumn (m_yyLookaheadStack.back ().token);
+            int yyColumnIndex = yyTokenColumn (yyLookahead ().token);
             if constexpr (yy_recovery)
             {
-                if (m_yyLookaheadStack.back ().isError)
+                if (yyLookahead ().isError)
                 {
                     // the error token, which comes before the token that caused the error
                     yyColumnIndex = 1;
@@ -1487,7 +1486,7 @@ public:
                 }
                 // shift
                 yyShift (yyState);
-                m_yyLookaheadStack.pop_back ();
+                yyDropLookahead ();
                 if constexpr (yy_recovery)
                 {
                     if (yyColumnIndex == 1)
@@ -1508,14 +1507,12 @@ public:
                 {
                     if (!m_yyInError)
                     {
-                        if (self ().yyParseError (m_yyLookaheadStack.back ().token))
+                        if (self ().yyParseError (yyLookahead ().token))
                         {
                             return 1;
                         }
                         // the error token comes before the lookahead
-                        m_yyLookaheadStack.emplace_back (1, 0);
-                        m_yyLookaheadStack.back ().serial = ++m_yySerial;
-                        m_yyLookaheadStack.back ().isError = true;
+                        yyAddLookahead (1, true);
                         m_yyInError = true;
                     }
                     else if (yyColumnIndex == 1)
@@ -1535,7 +1532,7 @@ public:
                         {
                             return 1;
                         }
-                        m_yyLookaheadStack.pop_back ();
+                        yyDropLookahead ();
                     }
                     continue;
                 }
@@ -1776,11 +1773,11 @@ public:
      */
     YYSymbol& yyPeekLookahead ()
     {
-        if (m_yyLookaheadStack.empty ())
+        if (m_yyLookaheadCount == 0)
         {
             throw std::logic_error ("yyPeekLookahead () without a lookahead token");
         }
-        return m_yyLookaheadStack.back ();
+        return yyLookahead ();
     }
 
     /**
@@ -1793,13 +1790,13 @@ public:
      */
     void yyPopLookahead ()
     {
-        if (m_yyLookaheadStack.empty ())
+        if (m_yyLookaheadCount == 0)
         {
             throw std::logic_error ("yyPopLookahead () without a lookahead token");
         }
-        if (m_yyLookaheadStack.back ().token != 0)
+        if (yyLookahead ().token != 0)
         {
-            m_yyLookaheadStack.pop_back ();
+            yyDropLookahead ();
         }
     }
 
@@ -1851,6 +1848,58 @@ private:
     }
 
     /**
+     * The next token. There must be one.
+     *
+     * @return  the token, or the error token.
+     */
+    YYSymbol& yyLookahead () { return m_yyLookaheadStack[m_yyLookaheadCount - 1]; }
+
+    /**
+     * Adds a token that comes before the other lookahead tokens. A token of the input takes the value
+     * of the lexer. The caller sets the captured tokens and the position.
+     *
+     * The place has no value before that, so the new one is constructed and not assigned. An
+     * assignment could write to what the old value refers to.
+     *
+     * @param   yyToken
+     *          the token.
+     * @param   yyIsError
+     *          whether it is the error token.
+     * @return  the new symbol.
+     */
+    YYSymbol& yyAddLookahead (int yyToken, bool yyIsError)
+    {
+        if (m_yyLookaheadCount == m_yyLookaheadStack.size ())
+        {
+            m_yyLookaheadStack.emplace_back (0, 0);
+        }
+        YYSymbol& yyNext = m_yyLookaheadStack[m_yyLookaheadCount];
+        yyNext.token = yyToken;
+        yyNext.serial = ++m_yySerial;
+        yyNext.isError = yyIsError;
+        if (!yyIsError)
+        {
+            yyNext.value.yyMoveFrom (yyValueRef ());
+        }
+        // not before, since moving the value can throw
+        ++m_yyLookaheadCount;
+        return yyNext;
+    }
+
+    /** Removes the value of the next token, and the captured tokens before it. */
+    void yyClearLookahead ()
+    {
+        yyLookahead ().value.template emplace<0> ();
+    }
+
+    /** Drops the next token, with its value. */
+    void yyDropLookahead ()
+    {
+        yyClearLookahead ();
+        --m_yyLookaheadCount;
+    }
+
+    /**
      * Puts the next token on the state stack. It sets the members one by one, which is faster than
      * to move the whole symbol: compilers copy several members at once then, and the processor has
      * to wait if they were only just written one by one.
@@ -1860,7 +1909,7 @@ private:
      */
     void yyShift (int yyState)
     {
-        YYSymbol& yyNext = m_yyLookaheadStack.back ();
+        YYSymbol& yyNext = yyLookahead ();
         m_yyStateStack.emplace_back (yyNext.token, yyState, std::move (yyNext.value));
         YYSymbol& yyTop = m_yyStateStack.back ();
         yyTop.serial = yyNext.serial;
@@ -2010,12 +2059,13 @@ private:
      */
     bool yySkipFailed ()
     {
-        if (m_yyLookaheadStack.size () < 2)
+        if (m_yyLookaheadCount < 2)
         {
             // yyParseError () dropped the token
             return true;
         }
-        const YYSymbol& yyFailed = m_yyLookaheadStack[m_yyLookaheadStack.size () - 2];
+        YYSymbol& yyError = m_yyLookaheadStack[m_yyLookaheadCount - 1];
+        YYSymbol& yyFailed = m_yyLookaheadStack[m_yyLookaheadCount - 2];
         const int yyState = m_yyStateStack.back ().state;
         if (yyFailed.serial != m_yyFailedSerial || m_yyStateStack.size () < m_yyFailedSize)
         {
@@ -2035,11 +2085,12 @@ private:
         {
             return false;
         }
-        // not with erase (), since a value may not be assignable
-        YYSymbol yyError = std::move (m_yyLookaheadStack.back ());
-        m_yyLookaheadStack.pop_back ();
-        m_yyLookaheadStack.pop_back ();
-        m_yyLookaheadStack.push_back (std::move (yyError));
+        // the error token takes the place of the token
+        yyFailed.token = yyError.token;
+        yyFailed.serial = yyError.serial;
+        yyFailed.isError = true;
+        yyDropLookahead ();
+        yyClearLookahead ();
         return true;
     }
 
@@ -2047,6 +2098,7 @@ private:
     void yyResetParser ()
     {
         m_yyLookaheadStack.clear ();
+        m_yyLookaheadCount = 0;
         m_yyStateStack.clear ();
         m_yyKeptStates = 0;
         m_yySavedStates.clear ();
@@ -2057,8 +2109,13 @@ private:
         yyValueRef ().template emplace<0> ();
     }
 
-    /** The tokens that were read but not shifted yet; the next one is last. */
+    /**
+     * The places for the tokens that were read but not shifted yet; the next one is last. They stay
+     * when a token is shifted, since it is faster to use them again than to make new ones.
+     */
     std::vector<YYSymbol> m_yyLookaheadStack;
+    /** The number of places that have such a token. */
+    std::size_t m_yyLookaheadCount = 0;
     /** The symbols that were parsed, with the states after them. */
     std::vector<YYSymbol> m_yyStateStack;
     /** The number of states on the stack that were there before the next token. */
