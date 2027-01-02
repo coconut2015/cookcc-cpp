@@ -227,6 +227,7 @@ if (COOKCC_JAR)
         "error reserved Reserved none"
         "error lexererror LexerError none"
         "error norecovery NoRecovery none"
+        "error expected Expected expected.input"
         "book lr0 Lr0 lr0.input"
         "tokenname tokenname TokenName tokenname.input"
         "ignore calc1 calc1::Calc test.input"
@@ -239,6 +240,8 @@ if (COOKCC_JAR)
         "api unknown Unknown unknown.input"
         "conflict nonassoc NonAssoc nonassoc.input"
         "conflict dangling Dangling dangling.input"
+        "conflict firstlevel FirstLevel none"
+        "conflict untagged Untagged none"
         "values values Values values.input"
         "values nolexer outer::inner::NoLexer none"
         "values highchar HighChar none"
@@ -332,6 +335,18 @@ set_tests_properties (cli.version PROPERTIES
 
 add_test (NAME cli.help COMMAND cookcc-cpp --help)
 set_tests_properties (cli.help PROPERTIES PASS_REGULAR_EXPRESSION "^Usage: cookcc-cpp ")
+
+# what is printed to stdout cannot be written
+if (EXISTS /dev/full)
+    foreach (option help version dump-model dump-xcc)
+        add_test (NAME cli.full.${option}
+                  COMMAND sh -c "\"$1\" --$2 \"$3\" > /dev/full; echo \"exit $?\"" sh
+                          $<TARGET_FILE:cookcc-cpp> ${option}
+                          ${CMAKE_CURRENT_SOURCE_DIR}/grammar/calculator.hpp)
+        set_tests_properties (cli.full.${option} PROPERTIES
+            PASS_REGULAR_EXPRESSION "error: cannot write to the standard output: .*exit 1")
+    endforeach ()
+endif ()
 
 # bad input must fail
 add_test (NAME cli.no_args COMMAND cookcc-cpp)

@@ -10,7 +10,7 @@ public:
     Token
     {
         A [[cookcc::left, cookcc::rule (s, "A")]],
-        B
+        B [[cookcc::group]]
     };
 
     [[cookcc::lexx ("a")]]

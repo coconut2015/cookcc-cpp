@@ -68,9 +68,9 @@ public:
     enum class [[cookcc::tokens]]
     Token
     {
-        VARIABLE [[cookcc::group]], INTEGER, WHILE, IF, PRINT, ASSIGN, SEMICOLON,
-        IFX      [[cookcc::group]],
-        ELSE     [[cookcc::group]],
+        VARIABLE, INTEGER, WHILE, IF, PRINT, ASSIGN, SEMICOLON,
+        IFX      [[cookcc::nonassoc]],
+        ELSE     [[cookcc::nonassoc]],
         GE       [[cookcc::left]], LE, EQ, NE, LT, GT,
         ADD      [[cookcc::left]], SUB,
         MUL      [[cookcc::left]], DIV,
@@ -111,7 +111,7 @@ Mapping:
 |---|---|---|
 | `@CookCCOption (...)` on class | `[[cookcc::option(...)]]` on class | Same option names, in snake_case (open question 8). |
 | `@CookCCToken` enum | `[[cookcc::tokens]]` on an `enum class` | Attributes on enumerators are legal since C++17. |
-| `@TokenGroup (type = LEFT)` | `[[cookcc::left]]`, `right`, `nonassoc`, `group` on the first enumerator of a level | Shorter than a `type =` argument. |
+| `@TokenGroup (type = LEFT)` | `[[cookcc::left]]`, `right`, `nonassoc` on the first enumerator of the group | Shorter than a `type =` argument. |
 | `@Shortcut`, `@Shortcuts` | repeated `[[cookcc::shortcut(name, pattern)]]` | C++ allows repeating an attribute, so the `@Lexs` / `@Rules` / `@Shortcuts` containers disappear. |
 | `@Lex`, `@Lexs` | repeated `[[cookcc::lex(pattern, token =, state =, nocase =)]]` | |
 | `@Rule`, `@Rules` | repeated `[[cookcc::rule(lhs, rhs, args =, precedence =, value =)]]` | `value` is only in C++, see below. |

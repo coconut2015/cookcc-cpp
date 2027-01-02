@@ -1,0 +1,6 @@
+(a - (b - c))
+= 0
+(a < b)
+= 0
+syntax error: unexpected LT, expecting SUB or end of input
+= 1

@@ -1,0 +1,10 @@
+(a ? b)
+= 0
+((a + b) ? (c + d))
+= 0
+syntax error: unexpected LT, expecting ADD or end of input
+= 1
+syntax error: unexpected GT, expecting ADD or end of input
+= 1
+((a + b) + c)
+= 0

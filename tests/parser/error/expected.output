@@ -1,0 +1,19 @@
+next: end of input '\'' '(' '[' X IF
+syntax error: unexpected ';', expecting ')'
+error
+syntax error: unexpected ';', expecting ']', ELSE or LT
+error
+syntax error: unexpected ';', expecting ']' or ELSE
+error
+syntax error: unexpected LT, expecting ';'
+error
+syntax error: unexpected ';', expecting '\''
+error
+syntax error: unexpected X, expecting ';' or LT
+error
+next: ';' ELSE LT
+next: '\'' '(' X
+next: ';'
+stmt
+syntax error: unexpected end of input, expecting ')'
+parser: fatal error!

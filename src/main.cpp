@@ -82,11 +82,25 @@ namespace
         "@<file> stands for the arguments in a file, one on each line. It has to come before\n"
         "'--'.\n";
 
-    void
+    // Prints what an option asks for, and returns the exit code.
+    int
+    printResult (const std::string& text)
+    {
+        // what is written is only known after the flush
+        if (std::fputs (text.c_str (), stdout) < 0 || std::fflush (stdout) != 0)
+        {
+            std::fprintf (stderr, "cookcc-cpp: error: cannot write to the standard output: %s\n",
+                          std::strerror (errno));
+            return 1;
+        }
+        return 0;
+    }
+
+    int
     printVersion ()
     {
-        std::printf ("cookcc-cpp %s\n", cookcc::VERSION);
-        std::printf ("libclang: %s\n", cookcc::libclangVersion ().c_str ());
+        return printResult (std::string ("cookcc-cpp ") + cookcc::VERSION +
+                            "\nlibclang: " + cookcc::libclangVersion () + "\n");
     }
 
     int
@@ -280,13 +294,11 @@ main (int argc, char** argv)
         std::string_view arg = argv[i];
         if (arg == "--help" || arg == "-h")
         {
-            std::fputs (USAGE, stdout);
-            return 0;
+            return printResult (USAGE);
         }
         if (arg == "--version")
         {
-            printVersion ();
-            return 0;
+            return printVersion ();
         }
         if (arg == "--dump-model")
         {
@@ -577,8 +589,7 @@ main (int argc, char** argv)
     if (dump == Dump::Model)
     {
         diags.print (stderr);
-        std::fputs (cookcc::model::dump (grammar).c_str (), stdout);
-        return 0;
+        return printResult (cookcc::model::dump (grammar));
     }
 
     cookcc::xcc::XccDocument xcc;
@@ -589,8 +600,7 @@ main (int argc, char** argv)
     if (dump == Dump::Xcc)
     {
         diags.print (stderr);
-        std::fputs (xcc.text.c_str (), stdout);
-        return 0;
+        return printResult (xcc.text);
     }
 
     std::string jar;
@@ -623,8 +633,7 @@ main (int argc, char** argv)
     diags.print (stderr);
     if (dump == Dump::Xtx)
     {
-        std::fputs (cookcc::mapping::dump (xtx, grammar, xcc).c_str (), stdout);
-        return 0;
+        return printResult (cookcc::mapping::dump (xtx, grammar, xcc));
     }
     // the messages so far are printed; collect the ones of writing the code apart
     diags = cookcc::Diagnostics ();

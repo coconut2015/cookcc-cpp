@@ -90,12 +90,12 @@ grouped in two ways. The tags on the tokens settle that, as ``%left`` and
        UMINUS [[cookcc::nonassoc]]
    };
 
-- A tag starts a precedence level, and the enumerators after it, up to the next
-  tag, share the level. Here ``ADD`` and ``SUB`` do.
-- Later levels bind tighter.
+- ``left``, ``right`` or ``nonassoc`` on an enumerator starts a group. The group goes
+  up to the next such tag, and all of its tokens have the same associativity and the
+  same precedence level. Here ``ADD`` and ``SUB`` are a group, and both are ``left``.
+- Later groups have a higher precedence: they bind tighter.
 - With ``left``, ``1 - 2 - 3`` is ``(1 - 2) - 3``. With ``right``, it is
-  ``1 - (2 - 3)``. With ``nonassoc``, it is a syntax error. ``group`` starts a
-  level without any of these.
+  ``1 - (2 - 3)``. With ``nonassoc``, it is a syntax error.
 - Enumerators before the first tag have no precedence.
 
 A rule has the precedence of its last token. ``precedence`` names another token

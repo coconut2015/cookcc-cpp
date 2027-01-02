@@ -20,9 +20,9 @@ What the parts do:
 - The ``output`` option names the generated header, relative to this file, and the
   file includes it. Here is :source:`what it looks like
   <examples/calculator/calc_parser.hpp>`.
-- ``[[cookcc::tokens]]`` marks the enum with the tokens. ``left`` starts a
-  precedence level: ``ADD`` and ``SUB`` share one, and ``MUL`` and ``DIV`` bind
-  tighter.
+- ``[[cookcc::tokens]]`` marks the enum with the tokens. ``left`` starts a group of
+  tokens with the same associativity and precedence level: ``ADD`` and ``SUB`` are
+  one, and ``MUL`` and ``DIV`` are another, which binds tighter.
 - ``[[cookcc::lex]]`` gives a function a pattern. ``number ()`` returns the
   value of the token ``NUMBER``; ``skip ()`` returns nothing, so an operator has
   no value, and spaces are dropped.
