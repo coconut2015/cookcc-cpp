@@ -18,9 +18,9 @@ namespace calc
         enum class [[cookcc::tokens]]
         Token
         {
-            VARIABLE [[cookcc::group]], INTEGER, WHILE, IF, PRINT, ASSIGN, SEMICOLON,
-            IFX      [[cookcc::group]],
-            ELSE     [[cookcc::group]],
+            VARIABLE, INTEGER, WHILE, IF, PRINT, ASSIGN, SEMICOLON,
+            IFX      [[cookcc::nonassoc]],
+            ELSE     [[cookcc::nonassoc]],
             GE       [[cookcc::left]], LE, EQ, NE, LT, GT,
             ADD      [[cookcc::left]], SUB,
             MUL      [[cookcc::left]], DIV,

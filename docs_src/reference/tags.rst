@@ -25,9 +25,9 @@ Tags
    * - ``tokens``
      - The token enum
      - Marks the enum with the tokens. A class has at most one.
-   * - ``left``, ``right``, ``nonassoc``, ``group``
+   * - ``left``, ``right``, ``nonassoc``
      - An enumerator
-     - Starts a precedence level.
+     - Starts a group of tokens with this associativity and the same precedence level.
    * - ``token_name (name)``
      - An enumerator
      - The name of the token in error messages.

@@ -893,7 +893,7 @@ namespace cookcc::reader
                     }
                     else if (tag.name == "option" || tag.name == "tokens" || tag.name == "left" ||
                              tag.name == "token_name" || tag.name == "right" ||
-                             tag.name == "nonassoc" || tag.name == "group")
+                             tag.name == "nonassoc")
                     {
                         notHere ({tag}, "a member function");
                     }
@@ -1031,7 +1031,7 @@ namespace cookcc::reader
                     else if (tag.name == "lex" || tag.name == "rule" || tag.name == "option" ||
                              tag.name == "shortcut" || tag.name == "ignore" || tag.name == "left" ||
                              tag.name == "token_name" || tag.name == "right" ||
-                             tag.name == "nonassoc" || tag.name == "group")
+                             tag.name == "nonassoc")
                     {
                         notHere ({tag}, "an enum");
                     }
@@ -1073,8 +1073,7 @@ namespace cookcc::reader
                             readTokenName (tag, isTokens, readable);
                             continue;
                         }
-                        if (tag.name == "left" || tag.name == "right" || tag.name == "nonassoc" ||
-                            tag.name == "group")
+                        if (tag.name == "left" || tag.name == "right" || tag.name == "nonassoc")
                         {
                             tags::BoundArgs bound;
                             tags::bindArguments (tag, {}, bound, m_diags);
@@ -1102,6 +1101,14 @@ namespace cookcc::reader
                         {
                             notHere ({tag}, "an enumerator");
                         }
+                        else if (tag.name == "group")
+                        {
+                            // CookCC's @TokenGroup without a type
+                            m_diags.error (tag.pos,
+                                           "unknown tag '" + tags::tagName (tag) +
+                                               "'; use nonassoc, or no tag for the first tokens of "
+                                               "the enum, which then have no precedence");
+                        }
                         else
                         {
                             m_diags.error (tag.pos, "unknown tag '" + tags::tagName (tag) + "'");
@@ -1119,7 +1126,6 @@ namespace cookcc::reader
                             group.pos = level->pos;
                             group.assoc = level->name == "left"    ? model::Assoc::Left
                                           : level->name == "right" ? model::Assoc::Right
-                                          : level->name == "group" ? model::Assoc::Group
                                                                    : model::Assoc::Nonassoc;
                         }
                         g.tokenGroups.push_back (std::move (group));

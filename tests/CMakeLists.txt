@@ -241,7 +241,7 @@ if (COOKCC_JAR)
         "conflict nonassoc NonAssoc nonassoc.input"
         "conflict dangling Dangling dangling.input"
         "conflict firstlevel FirstLevel none"
-        "conflict groups Groups none"
+        "conflict untagged Untagged none"
         "values values Values values.input"
         "values nolexer outer::inner::NoLexer none"
         "values highchar HighChar none"

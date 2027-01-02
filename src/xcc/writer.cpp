@@ -225,7 +225,6 @@ namespace cookcc::xcc
                         type = " type=\"nonassoc\"";
                         break;
                     case model::Assoc::None:
-                    case model::Assoc::Group:
                         break;
                 }
                 std::string id = "t" + std::to_string (i);

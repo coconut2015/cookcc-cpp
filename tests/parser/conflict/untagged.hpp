@@ -1,21 +1,20 @@
-// The tag group: a later level is like nonassoc, and the first one has no precedence, so the
-// conflict on SUB is a shift.
+// The tokens before the first tag have no precedence, so the conflict on SUB is a shift.
 
-#include "groups_parser.hpp"
+#include "untagged_parser.hpp"
 
 #include <iostream>
 #include <string>
 #include <string_view>
 
-class [[cookcc::option (base = GroupsParser, output = "groups_parser.hpp")]]
-Groups : public GroupsParser<Groups>
+class [[cookcc::option (base = UntaggedParser, output = "untagged_parser.hpp")]]
+Untagged : public UntaggedParser<Untagged>
 {
 public:
     enum class [[cookcc::tokens]]
     Token
     {
-        SUB [[cookcc::group]], X,
-        LT [[cookcc::group]]
+        SUB, X,
+        LT [[cookcc::nonassoc]]
     };
 
     [[cookcc::lex ("[a-z]", token = X)]]
@@ -48,7 +47,7 @@ public:
     {
         for (std::string_view text : {"a - b - c", "a < b", "a < b < c"})
         {
-            Groups parser;
+            Untagged parser;
             parser.yySetInput (text);
             const int result = parser.yyParse ();
             std::cout << "= " << result << "\n";

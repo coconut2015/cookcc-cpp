@@ -15,8 +15,7 @@ public:
     Token
     {
         LT [[cookcc::nonassoc]], GT,
-        ADD [[cookcc::left]],
-        X [[cookcc::group]]
+        ADD [[cookcc::left]], X
     };
 
     [[cookcc::lex ("[a-z]", token = X)]]
