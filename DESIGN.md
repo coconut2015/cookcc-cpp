@@ -114,7 +114,7 @@ Mapping:
 | `@TokenGroup (type = LEFT)` | `[[cookcc::left]]`, `right`, `nonassoc`, `group` on the first enumerator of a level | Shorter than a `type =` argument. |
 | `@Shortcut`, `@Shortcuts` | repeated `[[cookcc::shortcut(name, pattern)]]` | C++ allows repeating an attribute, so the `@Lexs` / `@Rules` / `@Shortcuts` containers disappear. |
 | `@Lex`, `@Lexs` | repeated `[[cookcc::lex(pattern, token =, state =, nocase =)]]` | |
-| `@Rule`, `@Rules` | repeated `[[cookcc::rule(lhs, rhs, args =, precedence =)]]` | |
+| `@Rule`, `@Rules` | repeated `[[cookcc::rule(lhs, rhs, args =, precedence =, value =)]]` | `value` is only in C++, see below. |
 | `@Ignore` | `[[cookcc::ignore(list =, capture =)]]` | |
 
 Two things get better than in Java:
@@ -126,9 +126,12 @@ Two things get better than in Java:
   `args = (1, 3)` are all legal. The tool parses the tokens itself. (The flip side: the compiler
   checks none of it, see section 6.)
 
-Return types keep the Java meaning: `void` continues lexing / gives the LHS no value, `int` without
-`token =` is the token (lexer) or ends `yyParse` (parser), any other type becomes the token's or the
-LHS's value. Parameters are the `args` values, converted to the declared types.
+Return types keep the Java meaning, except for `int` in a rule: `void` continues lexing / gives the
+LHS no value, `int` without `token =` is the token (lexer), any other type becomes the token's or the
+LHS's value. In Java, a rule's `int` always ends `yyParse`, and an `Integer` is a value. C++ has no
+such pair of types, so an `int` is the LHS's value, and ends `yyParse` only with `value = false`. An
+`int` value of the start symbol is what `yyParse` returns. Parameters are the `args` values, converted
+to the declared types.
 
 ### Structured comments as a fallback
 

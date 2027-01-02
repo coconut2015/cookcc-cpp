@@ -22,7 +22,7 @@ public:
     [[cookcc::lex ("<<EOF>>", token = $)]]
     void eof ();
 
-    [[cookcc::rule (program, "a b c d e f g h")]]
+    [[cookcc::rule (program, "a b c d e f g h i k")]]
     int program ();
 
     // another type
@@ -52,6 +52,20 @@ public:
     // a group with alternatives is not a list
     [[cookcc::rule (h, "'h' ( NUMBER NUMBER | NUMBER NAME )", args = 2)]]
     void h (ASTListNode value);
+
+    // an int is the value of a rule too
+    [[cookcc::rule (i, "'i' j", args = 2)]]
+    void i (long value);
+
+    [[cookcc::rule (j, "'j'")]]
+    int j ();
+
+    // no value from a rule
+    [[cookcc::rule (k, "'k' l", args = 2)]]
+    void k (long value);
+
+    [[cookcc::rule (l, "'l'")]]
+    void l ();
 
     // an action cannot return any value
     [[cookcc::rule (g, "'g'")]]

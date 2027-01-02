@@ -245,6 +245,8 @@ if (COOKCC_JAR)
         "values unnamed outer::Unnamed none"
         "values constmember ConstMember none"
         "values refmethod RefMethod none"
+        "values ints Ints none"
+        "values intstart IntStart none"
         "values nodes Nodes nodes.input"
         "names names Names names.input"
         "position nodepos NodePos nodepos.input"

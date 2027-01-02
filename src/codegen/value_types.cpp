@@ -146,7 +146,7 @@ namespace cookcc::codegen
                     {
                         add ("", "", rule->pos);
                     }
-                    // the parse ends with an action that returns int: its symbol is never used
+                    // with value = false, the parse ends in the action: its symbol is never used
                 }
                 else if (const char* node = ValueTypes::made (*r))
                 {
@@ -488,8 +488,14 @@ namespace cookcc::codegen
                 }
                 if (known)
                 {
-                    add (key (m.result), "yyBare<decltype (yySignature<" + params +
-                                             ">::result (&Derived::" + m.name + "))>");
+                    // an int needs no lookup, which an overload without a tag can make ambiguous
+                    std::string code = "int";
+                    if (m.result.kind != model::Type::Kind::Int)
+                    {
+                        code = "yyBare<decltype (yySignature<" + params +
+                               ">::result (&Derived::" + m.name + "))>";
+                    }
+                    add (key (m.result), code);
                     more = true;
                 }
             }

@@ -923,6 +923,8 @@ namespace cookcc::codegen
                 }
             }
             data["rules"] = rules (parser);
+            // where an int is in YYValue, if any action returns one; 0 is no value
+            data["intValue"] = m_values.index ("int");
             return data;
         }
 
