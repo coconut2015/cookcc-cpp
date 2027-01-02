@@ -48,8 +48,10 @@ function returns ``int``. The ``int`` is then not a value: the parse ends, and
    int quit () { return 2; }
 
 The parser reads one more token before it calls the function of a rule. Here, that is
-the ``'\\n'``. With a single rule ``line : QUIT '\\n'``, it would be the first token of
-the next line, and a program that reads from a terminal would wait for it.
+the ``'\n'``. With a single rule ``line : QUIT '\n'``, it would be the first token of
+the next line, and a program that reads from a terminal would wait for it. Such a
+program also needs the option ``line_mode = true``; without it, the lexer itself can
+wait for more input before it returns the ``'\n'``.
 
 Without ``value = false``, an ``int`` is a value like any other.
 
