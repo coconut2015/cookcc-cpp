@@ -2,33 +2,33 @@
 <text x="170.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">Apple clang</text>
 <text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="bold">Ordinary text</text>
 <text x="12.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">full / -Cf</text>
-<path d="M170.0 54.0h120.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-120.1z" fill="#257de0"><title>full / -Cf, Apple clang: +10%</title></path>
-<text x="300.1" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+10%</text>
+<path d="M170.0 54.0h83.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-83.0z" fill="#257de0"><title>full / -Cf, Apple clang: +11%</title></path>
+<text x="263.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+11%</text>
 <text x="12.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">ecs / -Cfe</text>
-<path d="M170.0 78.0h256.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-256.6z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +21%</title></path>
-<text x="436.6" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+21%</text>
+<path d="M170.0 78.0h146.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-146.3z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +19%</title></path>
+<text x="326.3" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+19%</text>
 <text x="12.0" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
-<path d="M170.0 102.0h107.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-107.7z" fill="#257de0"><title>compressed / -Cem, Apple clang: +9%</title></path>
-<text x="287.7" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+9%</text>
+<path d="M170.0 102.0h154.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-154.3z" fill="#257de0"><title>compressed / -Cem, Apple clang: +20%</title></path>
+<text x="334.3" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">+20%</text>
 <text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="bold">Ordinary text, return only</text>
 <text x="12.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">full / -Cf</text>
-<path d="M170.0 150.0h157.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-157.3z" fill="#257de0"><title>full / -Cf, Apple clang: +13%</title></path>
-<text x="337.3" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+13%</text>
+<path d="M170.0 150.0h106.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-106.8z" fill="#257de0"><title>full / -Cf, Apple clang: +14%</title></path>
+<text x="286.8" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">+14%</text>
 <text x="12.0" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">ecs / -Cfe</text>
-<path d="M170.0 174.0h318.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-318.6z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +26%</title></path>
-<text x="498.6" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+26%</text>
+<path d="M170.0 174.0h193.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-193.8z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +25%</title></path>
+<text x="373.8" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">+25%</text>
 <text x="12.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
-<path d="M170.0 198.0h33.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-33.2z" fill="#257de0"><title>compressed / -Cem, Apple clang: +3%</title></path>
-<text x="213.2" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+3%</text>
+<path d="M170.0 198.0h91.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-91.0z" fill="#257de0"><title>compressed / -Cem, Apple clang: +12%</title></path>
+<text x="271.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">+12%</text>
 <text x="0.0" y="234.0" fill="#191919" text-anchor="start" font-weight="bold">Long tokens</text>
 <text x="12.0" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">full / -Cf</text>
-<path d="M170.0 246.0h107.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-107.7z" fill="#257de0"><title>full / -Cf, Apple clang: +9%</title></path>
-<text x="287.7" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+9%</text>
+<path d="M170.0 246.0h209.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-209.7z" fill="#257de0"><title>full / -Cf, Apple clang: +27%</title></path>
+<text x="389.7" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">+27%</text>
 <text x="12.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">ecs / -Cfe</text>
-<path d="M170.0 270.0h542.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-542.0z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +44%</title></path>
-<text x="722.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+44%</text>
+<path d="M170.0 270.0h542.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-542.0z" fill="#257de0"><title>ecs / -Cfe, Apple clang: +69%</title></path>
+<text x="722.0" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">+69%</text>
 <text x="12.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">compressed / -Cem</text>
-<path d="M170.0 294.0h281.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-281.4z" fill="#257de0"><title>compressed / -Cem, Apple clang: +23%</title></path>
-<text x="461.4" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+23%</text>
+<path d="M170.0 294.0h249.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-249.2z" fill="#257de0"><title>compressed / -Cem, Apple clang: +32%</title></path>
+<text x="429.2" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">+32%</text>
 <path d="M170.0 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
 </svg>

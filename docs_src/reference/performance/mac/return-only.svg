@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 324" role="img" aria-label="Ordinary text, actions that only return a token: the time of each lexer in ms" style="width: 100%; max-width: 760px; height: auto; margin-bottom: 24px" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">
 <text x="265.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">Apple clang, ms</text>
-<text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">re2c</text>
-<path d="M265.0 30.0h208.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-208.6z" fill="#b4b4b4"><title>re2c, Apple clang, ms: 52.2</title></path>
-<text x="483.6" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">52.2</text>
-<text x="0.0" y="66.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp full</text>
-<path d="M265.0 54.0h222.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-222.1z" fill="#257de0"><title>cookcc-cpp full, Apple clang, ms: 55.5</title></path>
-<text x="497.1" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">55.5</text>
+<text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp full long_tokens</text>
+<path d="M265.0 30.0h196.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-196.6z" fill="#257de0"><title>cookcc-cpp full long_tokens, Apple clang, ms: 50.0</title></path>
+<text x="471.6" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">50.0</text>
+<text x="0.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">re2c</text>
+<path d="M265.0 54.0h205.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-205.2z" fill="#b4b4b4"><title>re2c, Apple clang, ms: 52.1</title></path>
+<text x="480.2" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">52.1</text>
 <text x="0.0" y="90.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp ecs</text>
-<path d="M265.0 78.0h226.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-226.5z" fill="#257de0"><title>cookcc-cpp ecs, Apple clang, ms: 56.6</title></path>
-<text x="501.5" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">56.6</text>
-<text x="0.0" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cf</text>
-<path d="M265.0 102.0h251.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-251.2z" fill="#b4b4b4"><title>flex -Cf, Apple clang, ms: 62.6</title></path>
-<text x="526.2" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">62.6</text>
-<text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">flex -CF</text>
-<path d="M265.0 126.0h256.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-256.9z" fill="#b4b4b4"><title>flex -CF, Apple clang, ms: 64.0</title></path>
-<text x="531.9" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">64.0</text>
-<text x="0.0" y="162.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp full long_tokens</text>
-<path d="M265.0 150.0h258.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-258.9z" fill="#257de0"><title>cookcc-cpp full long_tokens, Apple clang, ms: 64.5</title></path>
-<text x="533.9" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">64.5</text>
-<text x="0.0" y="186.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp ecs long_tokens</text>
-<path d="M265.0 174.0h273.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-273.5z" fill="#257de0"><title>cookcc-cpp ecs long_tokens, Apple clang, ms: 68.1</title></path>
-<text x="548.5" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">68.1</text>
+<path d="M265.0 78.0h219.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-219.2z" fill="#257de0"><title>cookcc-cpp ecs, Apple clang, ms: 55.6</title></path>
+<text x="494.2" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">55.6</text>
+<text x="0.0" y="114.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp full</text>
+<path d="M265.0 102.0h223.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-223.7z" fill="#257de0"><title>cookcc-cpp full, Apple clang, ms: 56.7</title></path>
+<text x="498.7" y="114.0" fill="#191919" text-anchor="start" font-weight="normal">56.7</text>
+<text x="0.0" y="138.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp ecs long_tokens</text>
+<path d="M265.0 126.0h224.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-224.3z" fill="#257de0"><title>cookcc-cpp ecs long_tokens, Apple clang, ms: 56.8</title></path>
+<text x="499.3" y="138.0" fill="#191919" text-anchor="start" font-weight="normal">56.8</text>
+<text x="0.0" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cf</text>
+<path d="M265.0 150.0h255.7a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-255.7z" fill="#b4b4b4"><title>flex -Cf, Apple clang, ms: 64.6</title></path>
+<text x="530.7" y="162.0" fill="#191919" text-anchor="start" font-weight="normal">64.6</text>
+<text x="0.0" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">flex -CF</text>
+<path d="M265.0 174.0h256.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-256.4z" fill="#b4b4b4"><title>flex -CF, Apple clang, ms: 64.8</title></path>
+<text x="531.4" y="186.0" fill="#191919" text-anchor="start" font-weight="normal">64.8</text>
 <text x="0.0" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cfe</text>
-<path d="M265.0 198.0h287.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-287.3z" fill="#b4b4b4"><title>flex -Cfe, Apple clang, ms: 71.5</title></path>
-<text x="562.3" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">71.5</text>
+<path d="M265.0 198.0h275.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-275.1z" fill="#b4b4b4"><title>flex -Cfe, Apple clang, ms: 69.5</title></path>
+<text x="550.1" y="210.0" fill="#191919" text-anchor="start" font-weight="normal">69.5</text>
 <text x="0.0" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">flex C++ -Cfe</text>
-<path d="M265.0 222.0h288.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-288.3z" fill="#b4b4b4"><title>flex C++ -Cfe, Apple clang, ms: 71.8</title></path>
-<text x="563.3" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">71.8</text>
-<text x="0.0" y="258.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp compressed</text>
-<path d="M265.0 246.0h434.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-434.8z" fill="#257de0"><title>cookcc-cpp compressed, Apple clang, ms: 107.7</title></path>
-<text x="709.8" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">107.7</text>
-<text x="0.0" y="282.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp compressed long_tokens</text>
-<path d="M265.0 270.0h440.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-440.8z" fill="#257de0"><title>cookcc-cpp compressed long_tokens, Apple clang, ms: 109.2</title></path>
-<text x="715.8" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">109.2</text>
+<path d="M265.0 222.0h289.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-289.6z" fill="#b4b4b4"><title>flex C++ -Cfe, Apple clang, ms: 73.1</title></path>
+<text x="564.6" y="234.0" fill="#191919" text-anchor="start" font-weight="normal">73.1</text>
+<text x="0.0" y="258.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp compressed long_tokens</text>
+<path d="M265.0 246.0h371.8a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-371.8z" fill="#257de0"><title>cookcc-cpp compressed long_tokens, Apple clang, ms: 93.6</title></path>
+<text x="646.8" y="258.0" fill="#191919" text-anchor="start" font-weight="normal">93.6</text>
+<text x="0.0" y="282.0" fill="#191919" text-anchor="start" font-weight="bold">cookcc-cpp compressed</text>
+<path d="M265.0 270.0h398.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-398.5z" fill="#257de0"><title>cookcc-cpp compressed, Apple clang, ms: 100.2</title></path>
+<text x="673.5" y="282.0" fill="#191919" text-anchor="start" font-weight="normal">100.2</text>
 <text x="0.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">flex -Cem</text>
-<path d="M265.0 294.0h447.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-447.0z" fill="#b4b4b4"><title>flex -Cem, Apple clang, ms: 110.7</title></path>
-<text x="722.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">110.7</text>
+<path d="M265.0 294.0h447.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-447.0z" fill="#b4b4b4"><title>flex -Cem, Apple clang, ms: 112.3</title></path>
+<text x="722.0" y="306.0" fill="#191919" text-anchor="start" font-weight="normal">112.3</text>
 <path d="M265.0 24V318.0" stroke="#c2c2c2" stroke-width="1"/>
 </svg>

@@ -4,34 +4,34 @@
 <text x="443.0" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">MSVC</text>
 <text x="609.5" y="14.0" fill="#666666" text-anchor="start" font-weight="bold">Apple clang</text>
 <text x="0.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">full</text>
-<path d="M198.6 30.0h-37.7a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h37.7z" fill="#ec4647"><title>full, clang: -14%</title></path>
-<text x="151.0" y="42.0" fill="#191919" text-anchor="end" font-weight="normal">-14%</text>
-<path d="M365.1 30.0h-4.9a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h4.9z" fill="#ec4647"><title>full, gcc: -3%</title></path>
-<text x="350.2" y="42.0" fill="#191919" text-anchor="end" font-weight="normal">-3%</text>
-<path d="M531.6 30.0h2.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-2.0z" fill="#257de0"><title>full, MSVC: +2%</title></path>
-<text x="543.6" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">+2%</text>
-<path d="M698.1 30.0h-28.7a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h28.7z" fill="#ec4647"><title>full, Apple clang: -11%</title></path>
-<text x="659.4" y="42.0" fill="#191919" text-anchor="end" font-weight="normal">-11%</text>
+<path d="M110.0 30.0h0.0a1.0 1.0 0 0 1 1.0 1.0v12.0a1.0 1.0 0 0 1 -1.0 1.0h0.0z" fill="#257de0"><title>full, clang: 0%</title></path>
+<text x="116.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">0%</text>
+<path d="M276.5 30.0h0.0a1.0 1.0 0 0 1 1.0 1.0v12.0a1.0 1.0 0 0 1 -1.0 1.0h0.0z" fill="#257de0"><title>full, gcc: 0%</title></path>
+<text x="282.5" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">0%</text>
+<path d="M443.0 30.0h26.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-26.4z" fill="#257de0"><title>full, MSVC: +2%</title></path>
+<text x="479.4" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">+2%</text>
+<path d="M609.5 30.0h102.5a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-102.5z" fill="#257de0"><title>full, Apple clang: +7%</title></path>
+<text x="722.0" y="42.0" fill="#191919" text-anchor="start" font-weight="normal">+7%</text>
 <text x="0.0" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">ecs</text>
-<path d="M198.6 54.0h2.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-2.0z" fill="#257de0"><title>ecs, clang: +2%</title></path>
-<text x="210.6" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+2%</text>
-<path d="M365.1 54.0h-0.0a3.0 3.0 0 0 0 -3.0 3.0v8.0a3.0 3.0 0 0 0 3.0 3.0h0.0z" fill="#ec4647"><title>ecs, gcc: -1%</title></path>
-<text x="356.2" y="66.0" fill="#191919" text-anchor="end" font-weight="normal">-1%</text>
-<path d="M531.6 54.0h2.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-2.0z" fill="#257de0"><title>ecs, MSVC: +2%</title></path>
-<text x="543.6" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+2%</text>
-<path d="M698.1 54.0h-40.6a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h40.6z" fill="#ec4647"><title>ecs, Apple clang: -15%</title></path>
-<text x="647.5" y="66.0" fill="#191919" text-anchor="end" font-weight="normal">-15%</text>
+<path d="M110.0 54.0h41.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-41.6z" fill="#257de0"><title>ecs, clang: +3%</title></path>
+<text x="161.6" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+3%</text>
+<path d="M276.5 54.0h26.4a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-26.4z" fill="#257de0"><title>ecs, gcc: +2%</title></path>
+<text x="312.9" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+2%</text>
+<path d="M443.0 54.0h11.2a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-11.2z" fill="#257de0"><title>ecs, MSVC: +1%</title></path>
+<text x="464.2" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+1%</text>
+<path d="M609.5 54.0h41.6a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-41.6z" fill="#257de0"><title>ecs, Apple clang: +3%</title></path>
+<text x="661.1" y="66.0" fill="#191919" text-anchor="start" font-weight="normal">+3%</text>
 <text x="0.0" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">compressed</text>
-<path d="M198.6 78.0h-2.0a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h2.0z" fill="#ec4647"><title>compressed, clang: -2%</title></path>
-<text x="186.7" y="90.0" fill="#191919" text-anchor="end" font-weight="normal">-2%</text>
-<path d="M365.1 78.0h0.0a1.0 1.0 0 0 1 1.0 1.0v12.0a1.0 1.0 0 0 1 -1.0 1.0h0.0z" fill="#257de0"><title>compressed, gcc: 0%</title></path>
-<text x="371.1" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">0%</text>
-<path d="M531.6 78.0h13.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-13.9z" fill="#257de0"><title>compressed, MSVC: +6%</title></path>
-<text x="555.5" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+6%</text>
-<path d="M698.1 78.0h-4.9a4.0 4.0 0 0 0 -4.0 4.0v6.0a4.0 4.0 0 0 0 4.0 4.0h4.9z" fill="#ec4647"><title>compressed, Apple clang: -3%</title></path>
-<text x="683.2" y="90.0" fill="#191919" text-anchor="end" font-weight="normal">-3%</text>
-<path d="M198.6 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
-<path d="M365.1 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
-<path d="M531.6 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
-<path d="M698.1 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M110.0 78.0h72.1a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-72.1z" fill="#257de0"><title>compressed, clang: +5%</title></path>
+<text x="192.1" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+5%</text>
+<path d="M276.5 78.0h87.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-87.3z" fill="#257de0"><title>compressed, gcc: +6%</title></path>
+<text x="373.8" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+6%</text>
+<path d="M443.0 78.0h87.3a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-87.3z" fill="#257de0"><title>compressed, MSVC: +6%</title></path>
+<text x="540.3" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+6%</text>
+<path d="M609.5 78.0h56.9a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-56.9z" fill="#257de0"><title>compressed, Apple clang: +4%</title></path>
+<text x="676.4" y="90.0" fill="#191919" text-anchor="start" font-weight="normal">+4%</text>
+<path d="M110.0 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M276.5 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M443.0 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M609.5 24V102.0" stroke="#c2c2c2" stroke-width="1"/>
 </svg>
