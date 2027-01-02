@@ -80,8 +80,7 @@ public:
                     }
                 }
                 // shift
-                m_yyLookaheadStack.back ().state = yyState;
-                m_yyStateStack.push_back (std::move (m_yyLookaheadStack.back ()));
+                yyShift (yyState);
                 m_yyLookaheadStack.pop_back ();
                 if constexpr (yy_recovery)
                 {
@@ -487,6 +486,31 @@ private:
             yyStates.push_back (yyParserGoto (yyStates.back (), yyRule));
         }
         return false;
+    }
+
+    /**
+     * Puts the next token on the state stack. It sets the members one by one, which is faster than
+     * to move the whole symbol: compilers copy several members at once then, and the processor has
+     * to wait if they were only just written one by one.
+     *
+     * @param   yyState
+     *          the state after the token.
+     */
+    void yyShift (int yyState)
+    {
+        YYSymbol& yyNext = m_yyLookaheadStack.back ();
+        m_yyStateStack.emplace_back (yyNext.token, yyState, std::move (yyNext.value));
+        YYSymbol& yyTop = m_yyStateStack.back ();
+        yyTop.serial = yyNext.serial;
+        yyTop.isError = yyNext.isError;
+## if parser.capture
+        yyTop.captured = std::move (yyNext.captured);
+## endif
+## if positions
+        yyTop.start = std::move (yyNext.start);
+        yyTop.end = std::move (yyNext.end);
+        yyTop.isEmpty = yyNext.isEmpty;
+## endif
     }
 
     /** Keeps the states for yyGetExpectedTokens () as they are now, before the next token. */
